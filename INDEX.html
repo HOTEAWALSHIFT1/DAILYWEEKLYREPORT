@@ -1192,7 +1192,7 @@
             <!-- WORKSPACE UTAMA -->
             <main>
                 <!-- Iframe untuk halaman standar -->
-                <iframe id="mainFrame" src="Dash.html"></iframe>
+                <iframe id="mainFrame" src="DASH.html"></iframe>
 
                 <!-- Halaman Khusus Admin & PIC: DASHBOARD INTERAKTIF MONITORING DAILY REPORT -->
                 <section class="eval-workspace" id="adminDailyMonitoringWorkspace">
@@ -1532,7 +1532,7 @@
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // ===========================================================
-        // 0. KONFIGURASI CLOUD STORAGE (DISESUAIKAN SAMA PERSIS DENGAN DATA.HTML)
+        // 0. KONFIGURASI CLOUD STORAGE (DISESUAIKAN SAMA PERSIS DENGAN DATA.html)
         // ===========================================================
         const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
         const CLOUD_SHEETS = {
@@ -2145,7 +2145,7 @@
                 code: '3',
                 key: 'daily_cctv',
                 title: 'PENGAWASAN BERJARAK',
-                file: 'CCTV.HTML',
+                file: 'CCTV.html',
                 isSafetyTalk: false,
                 aliases: ['cctv', 'pengawasan berjarak', 'pengawasan berjarak dms', 'dms berjarak', 'daily_cctv'],
                 storageKeys: ['cctvData', 'dailyCctvData', 'appCctvLogs']
@@ -2190,7 +2190,7 @@
                 code: '8',
                 key: 'daily_safety',
                 title: 'SAFETY TALK',
-                file: 'SAFETY.HTML',
+                file: 'SAFETY.html',
                 isSafetyTalk: true,
                 aliases: ['safety', 'safety talk', 'safety talk (setiap hari rabu)', 'daily_safety'],
                 storageKeys: ['safetyData', 'dailySafetyData', 'appSafetyLogs']
@@ -2199,22 +2199,22 @@
 
         // DAFTAR 16 MODUL WEEKLY REPORT
         const WEEKLY_REPORT_MODULES = [
-            { code: '1', key: 'roster', title: 'Evaluasi Roster Kerja', file: 'roster.html', aliases: ['roster', 'evaluasi roster', 'evaluasi roster kerja'], storageKeys: ['rosterData', 'evaluasiRoster', 'weeklyRosterData'] },
-            { code: '2', key: 'dop', title: 'Evaluasi DOP', file: 'dop.html', aliases: ['dop', 'evaluasi dop'], storageKeys: ['dopData', 'evaluasiDop', 'weeklyDopData'] },
-            { code: '3', key: 'health', title: 'Kesehatan Driver', file: 'health.html', aliases: ['health', 'kesehatan driver'], storageKeys: ['healthData', 'kesehatanDriver', 'weeklyHealthData'] },
-            { code: '4', key: 'sidak', title: 'Kunjungan Tempat Tinggal', file: 'sidak.html', aliases: ['sidak', 'kunjungan tempat tinggal', 'kunjungan mess'], storageKeys: ['sidakData', 'kunjunganMess', 'weeklySidakData'] },
-            { code: '5', key: 'pa_unit', title: 'Evaluasi PA Unit', file: 'paunit.html', aliases: ['pa_unit', 'pa unit', 'evaluasi pa unit'], storageKeys: ['paUnitData', 'weeklyPaUnitData'] },
-            { code: '6', key: 'connect', title: 'Self Assastment Seatbelt', file: 'connect.html', aliases: ['connect', 'seatbelt', 'self assastment seatbelt', 'self assessment seatbelt'], storageKeys: ['connectData', 'seatbeltData', 'weeklyConnectData'] },
-            { code: '7', key: 'inspeksi', title: 'Pelaksanaan Inspeksi', file: 'Inspeksi.html', aliases: ['inspeksi', 'pelaksanaan inspeksi'], storageKeys: ['inspeksiData', 'weeklyInspeksiData'] },
-            { code: '8', key: 'parkir', title: 'Inspeksi Area Parkir', file: 'parkir.html', aliases: ['parkir', 'inspeksi area parkir'], storageKeys: ['parkirData', 'weeklyParkirData'] },
-            { code: '9', key: 'road', title: 'Inspeksi Jalan Negara', file: 'road.html', aliases: ['road', 'inspeksi jalan negara'], storageKeys: ['roadData', 'weeklyRoadData'] },
-            { code: '10', key: 'pm_check', title: 'Evaluasi Pelaksanaan PM Check', file: 'pmcheck.html', aliases: ['pm_check', 'pm check', 'evaluasi pelaksanaan pm check'], storageKeys: ['pmCheckData', 'evaluasiPmCheck', 'weeklyPmCheckData'] },
-            { code: '11', key: 'dermaga', title: 'Inseksi Dermaga', file: 'dermaga.html', aliases: ['dermaga', 'inseksi dermaga', 'inspeksi dermaga'], storageKeys: ['dermagaData', 'weeklyDermagaData'] },
-            { code: '12', key: 'obsunit', title: 'Observasi Pengoprasian Unit', file: 'Obsunit.html', aliases: ['obsunit', 'observasi pengoprasian unit', 'observasi pengoperasian unit'], storageKeys: ['obsunitData', 'weeklyObsunitData'] },
-            { code: '13', key: 'dms', title: 'Observasi Pengawasan Berjarak', file: 'dms.html', aliases: ['dms', 'observasi pengawasan berjarak'], storageKeys: ['dmsData', 'weeklyDmsData'] },
-            { code: '14', key: 'mtms', title: 'Evaluasi MTMS', file: 'mtms.html', aliases: ['mtms', 'evaluasi mtms'], storageKeys: ['mtmsData', 'appMtmsEvaluationLogs', 'weeklyMtmsData'] },
-            { code: '15', key: 'sap', title: 'SAP Performance', file: 'sap.html', aliases: ['sap', 'sap performance'], storageKeys: ['sapData', 'weeklySapData'] },
-            { code: '16', key: 'fgd', title: 'Laporan FGD Weekly', file: 'fgd.html', aliases: ['fgd', 'laporan fgd', 'laporan fgd weekly'], storageKeys: ['fgdData', 'weeklyFgdData'] }
+            { code: '1', key: 'roster', title: 'Evaluasi Roster Kerja', file: 'ROSTER.HTML', aliases: ['roster', 'evaluasi roster', 'evaluasi roster kerja'], storageKeys: ['rosterData', 'evaluasiRoster', 'weeklyRosterData'] },
+            { code: '2', key: 'dop', title: 'Evaluasi DOP', file: 'DOP.HTML', aliases: ['dop', 'evaluasi dop'], storageKeys: ['dopData', 'evaluasiDop', 'weeklyDopData'] },
+            { code: '3', key: 'health', title: 'Kesehatan Driver', file: 'HEALTH.html', aliases: ['health', 'kesehatan driver'], storageKeys: ['healthData', 'kesehatanDriver', 'weeklyHealthData'] },
+            { code: '4', key: 'sidak', title: 'Kunjungan Tempat Tinggal', file: 'SIDAK.html', aliases: ['sidak', 'kunjungan tempat tinggal', 'kunjungan mess'], storageKeys: ['sidakData', 'kunjunganMess', 'weeklySidakData'] },
+            { code: '5', key: 'pa_unit', title: 'Evaluasi PA Unit', file: 'PAUNIT.html', aliases: ['pa_unit', 'pa unit', 'evaluasi pa unit'], storageKeys: ['paUnitData', 'weeklyPaUnitData'] },
+            { code: '6', key: 'connect', title: 'Self Assastment Seatbelt', file: 'CONNECT.html', aliases: ['connect', 'seatbelt', 'self assastment seatbelt', 'self assessment seatbelt'], storageKeys: ['connectData', 'seatbeltData', 'weeklyConnectData'] },
+            { code: '7', key: 'inspeksi', title: 'Pelaksanaan Inspeksi', file: 'INSPEKSI.html', aliases: ['inspeksi', 'pelaksanaan inspeksi'], storageKeys: ['inspeksiData', 'weeklyInspeksiData'] },
+            { code: '8', key: 'parkir', title: 'Inspeksi Area Parkir', file: 'PARKIR.html', aliases: ['parkir', 'inspeksi area parkir'], storageKeys: ['parkirData', 'weeklyParkirData'] },
+            { code: '9', key: 'road', title: 'Inspeksi Jalan Negara', file: 'ROAD.html', aliases: ['road', 'inspeksi jalan negara'], storageKeys: ['roadData', 'weeklyRoadData'] },
+            { code: '10', key: 'pm_check', title: 'Evaluasi Pelaksanaan PM Check', file: 'PMCHECK.html', aliases: ['pm_check', 'pm check', 'evaluasi pelaksanaan pm check'], storageKeys: ['pmCheckData', 'evaluasiPmCheck', 'weeklyPmCheckData'] },
+            { code: '11', key: 'dermaga', title: 'Inseksi Dermaga', file: 'DERMAGA.html', aliases: ['dermaga', 'inseksi dermaga', 'inspeksi dermaga'], storageKeys: ['dermagaData', 'weeklyDermagaData'] },
+            { code: '12', key: 'obsunit', title: 'Observasi Pengoprasian Unit', file: 'OBSUNIT.html', aliases: ['obsunit', 'observasi pengoprasian unit', 'observasi pengoperasian unit'], storageKeys: ['obsunitData', 'weeklyObsunitData'] },
+            { code: '13', key: 'dms', title: 'Observasi Pengawasan Berjarak', file: 'DMS.html', aliases: ['dms', 'observasi pengawasan berjarak'], storageKeys: ['dmsData', 'weeklyDmsData'] },
+            { code: '14', key: 'mtms', title: 'Evaluasi MTMS', file: 'MTMS.html', aliases: ['mtms', 'evaluasi mtms'], storageKeys: ['mtmsData', 'appMtmsEvaluationLogs', 'weeklyMtmsData'] },
+            { code: '15', key: 'sap', title: 'SAP Performance', file: 'SAP.html', aliases: ['sap', 'sap performance'], storageKeys: ['sapData', 'weeklySapData'] },
+            { code: '16', key: 'fgd', title: 'Laporan FGD Weekly', file: 'FGD.html', aliases: ['fgd', 'laporan fgd', 'laporan fgd weekly'], storageKeys: ['fgdData', 'weeklyFgdData'] }
         ];
 
         // -----------------------------------------------------------
@@ -2528,7 +2528,7 @@
         window.refreshMonitoringViewsFromExternal = refreshMonitoringViewsFromExternal;
 
         // -----------------------------------------------------------
-        // MASTER DATA MAPPING (DATA.HTML -> CLOUD SHEET MASTER_DATA)
+        // MASTER DATA MAPPING (DATA.html -> CLOUD SHEET MASTER_DATA)
         // -----------------------------------------------------------
         function getApprovedMasterLogsForPic(picUser) {
             const logs = Array.isArray(masterLogsCache) ? masterLogsCache : [];
@@ -2796,7 +2796,7 @@
             updateHeaderProfileUI(syncedUser);
 
             renderSidebarByRole(syncedUser);
-            showIframeView('Dash.html', 'Dashboard');
+            showIframeView('DASH.html', 'Dashboard');
 
             if (syncedUser.role === 'PIC') {
                 triggerRandomCampaignModal();
@@ -2833,12 +2833,12 @@
                 `).join('');
 
                 navList.innerHTML = `
-                    <li class="nav-item active" data-page="Dash.html" onclick="switchTab(this, 'Dash.html', 'DASHBOARD')">
+                    <li class="nav-item active" data-page="DASH.html" onclick="switchTab(this, 'DASH.html', 'DASHBOARD')">
                         <a href="javascript:void(0)">
                             <span class="nav-link-left"><i class="fa-solid fa-chart-pie"></i> DASHBOARD</span>
                         </a>
                     </li>
-                    <li class="nav-item" data-page="Data.html" onclick="switchTab(this, 'Data.html', 'MASTER DATA')">
+                    <li class="nav-item" data-page="DATA.html" onclick="switchTab(this, 'DATA.html', 'MASTER DATA')">
                         <a href="javascript:void(0)">
                             <span class="nav-link-left"><i class="fa-solid fa-database"></i> MASTER DATA</span>
                         </a>
@@ -2884,7 +2884,7 @@
                     }
                     return `
                         <li class="submenu-item is-not-listed" data-page="${mod.file}" onclick="handleUnlistedDailyClick(event, '${mod.title}')">
-                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.HTML)">
+                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.html)">
                                 <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
                                 <span class="sidebar-not-listed-tag">NOT LISTED</span>
                             </a>
@@ -2911,7 +2911,7 @@
                     }
                     return `
                         <li class="submenu-item is-not-listed" data-page="${mod.file}" onclick="handleUnlistedWeeklyClick(event, '${mod.title}')">
-                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.HTML)">
+                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.html)">
                                 <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
                                 <span class="sidebar-not-listed-tag">NOT LISTED</span>
                             </a>
@@ -2926,12 +2926,12 @@
                 `;
 
                 navList.innerHTML = `
-                    <li class="nav-item active" data-page="Dash.html" onclick="switchTab(this, 'Dash.html', 'Dashboard')">
+                    <li class="nav-item active" data-page="DASH.html" onclick="switchTab(this, 'DASH.html', 'Dashboard')">
                         <a href="javascript:void(0)">
                             <span class="nav-link-left"><i class="fa-solid fa-chart-pie"></i> DASHBOARD</span>
                         </a>
                     </li>
-                    <li class="nav-item" data-page="Data.html" onclick="switchTab(this, 'Data.html', 'Master Data')">
+                    <li class="nav-item" data-page="DATA.html" onclick="switchTab(this, 'DATA.html', 'Master Data')">
                         <a href="javascript:void(0)">
                             <span class="nav-link-left"><i class="fa-solid fa-database"></i> MASTER DATA</span>
                         </a>
