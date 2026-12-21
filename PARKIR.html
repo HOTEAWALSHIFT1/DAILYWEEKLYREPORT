@@ -1,0 +1,4203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspeksi Area Parkir &amp; Pencahayaan - #SIAGASALINGMENJAGA</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF & SheetJS (XLSX) untuk Download Langsung ke Perangkat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #064e3b;
+            --primary-mid: #059669;
+            --primary-light: #10b981;
+            --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
+            --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #0284c7;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 24px 38px -8px rgba(15, 23, 42, 0.14);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            padding: 24px 28px;
+            min-height: 100vh;
+        }
+
+        /* HEADER PAGE */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-title-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--primary-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .page-title h1 {
+            font-size: 1.38rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+        }
+
+        .page-title p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.22);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* SUB MENU TABS */
+        .sub-menu-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid transparent;
+            background: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f0fdf4;
+            color: var(--primary-dark);
+        }
+
+        .tab-btn.active {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: var(--primary-dark);
+        }
+
+        .tab-count-pill {
+            background: var(--primary-mid);
+            color: var(--white);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        /* FILTER BAR */
+        .filter-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        /* KPI CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .kpi-info strong {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        /* TABLE STYLES */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.83rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            padding: 13px 14px;
+            font-weight: 800;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .unit-pill-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .unit-pill-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 0.77rem;
+            line-height: 1.38;
+        }
+
+        .unit-pill-item strong {
+            color: var(--primary-dark);
+        }
+
+        .temuan-pill-item {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.38;
+            margin-bottom: 4px;
+        }
+
+        .temuan-positif-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            line-height: 1.38;
+        }
+
+        .jenis-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 8px;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+
+        .jenis-parkir { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .jenis-cahaya { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-revisi { background: #e0f2fe; color: #0284c7; }
+        .badge-belum { background: #fee2e2; color: #dc2626; }
+
+        /* WEEKLY DEADLINE / STATUS BADGES */
+        .week-status-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .wk-not-send {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .wk-ok {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .wk-late {
+            background: #fef9c3;
+            color: #a16207;
+            border: 1px solid #fde047;
+        }
+
+        .wk-na {
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #0f172a;
+        }
+
+        .approved-action-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #d1fae5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-table {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-detail { background: #475569; color: white; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-revisi { background: #0284c7; color: white; }
+        .btn-edit { background: #f59e0b; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-table:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .eviden-thumb-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .eviden-thumb {
+            width: 52px;
+            height: 40px;
+            border-radius: 7px;
+            object-fit: cover;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .eviden-thumb:hover {
+            transform: scale(1.08);
+            border-color: var(--primary-mid);
+        }
+
+        /* VISUAL DISPLAY MENU */
+        .slide-stage-wrapper {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 24px;
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 22px;
+        }
+
+        .slide-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .slide-counter-badge {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .slide-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-slide {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-slide:hover {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: #34d399;
+        }
+
+        .btn-slide-download {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-slide-download:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
+
+        .slide-card-canvas {
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 18px;
+            padding: 26px;
+            min-height: 410px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .slide-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .slide-grid-2 {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 20px;
+        }
+
+        .slide-evidence-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .slide-evidence-box h4 {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .slide-photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 10px;
+        }
+
+        .slide-photo-grid img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+        }
+
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slide-dot.active {
+            width: 26px;
+            border-radius: 10px;
+            background: #10b981;
+        }
+
+        .format-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .format-choice-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+
+        .format-choice-card:hover {
+            border-color: var(--primary-mid);
+        }
+
+        .format-choice-card.selected {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+        }
+
+        .company-checklist-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .company-check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .company-check-row:last-child {
+            border-bottom: none;
+        }
+
+        .company-check-row:hover {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        /* POP UP INPUT MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        #submitResultModal {
+            z-index: 3000 !important;
+            background: rgba(15, 23, 42, 0.72);
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 840px;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-lg);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            outline: none;
+            background: var(--white);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .form-control[readonly] {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            font-weight: 800;
+            cursor: not-allowed;
+        }
+
+        .week-lock-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .master-checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 9px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            max-height: 165px;
+            overflow-y: auto;
+        }
+
+        .master-chk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 10px;
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.81rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .master-chk-item:hover {
+            border-color: var(--primary-light);
+            background: #f0fdf4;
+        }
+
+        .master-chk-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-mid);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .jenis-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .jenis-option-card {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-light);
+        }
+
+        .jenis-option-card:hover {
+            border-color: var(--primary-light);
+            background: #f0fdf4;
+        }
+
+        .jenis-option-card input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-mid);
+            cursor: pointer;
+        }
+
+        .jenis-option-card.selected {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+        }
+
+        .multi-unit-section {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .multi-unit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-add-unit {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 9px;
+            background: #0284c7;
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-add-unit:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        .unit-entry-card {
+            background: var(--white);
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--primary-mid);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03);
+        }
+
+        .unit-entry-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .unit-entry-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .unit-entry-badge {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .btn-remove-unit {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 7px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-remove-unit:hover {
+            background: #fecaca;
+        }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 0.79rem;
+            line-height: 1.35;
+            transition: var(--transition);
+        }
+
+        .check-item:hover {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .check-item input[type="checkbox"] {
+            margin-top: 2px;
+            accent-color: #d97706;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .upload-category-card {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed #10b981;
+            background: #f0fdf4;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-dropzone:hover {
+            background: #ecfdf5;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            height: 95px;
+            background: #0f172a;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(239, 68, 68, 0.92);
+            color: white;
+            font-size: 0.7rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wizard-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 9px 0;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+
+        .detail-label {
+            width: 220px;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .detail-val {
+            flex: 1;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        /* POP UP HASIL PENGIRIMAN SUBMIT */
+        .notif-banner-box {
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .notif-banner-success {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .notif-banner-error {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .notif-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            color: #ffffff;
+        }
+
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .lightbox-box {
+            max-width: 92vw;
+            max-height: 90vh;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lightbox-box img {
+            max-width: 88vw;
+            max-height: 78vh;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #0f172a;
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 16px 14px; }
+            .slide-grid-2 { grid-template-columns: 1fr; }
+            .format-choice-grid { grid-template-columns: 1fr; }
+            .btn-action { width: 100%; }
+            .detail-row { flex-direction: column; gap: 4px; }
+            .detail-label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER PAGE -->
+    <div class="page-header">
+        <div class="page-title">
+            <div class="page-title-icon">
+                <i class="fa-solid fa-road-barrier"></i>
+            </div>
+            <div>
+                <h1>INSPEKSI AREA PARKIR &amp; PENCAHAYAAN</h1>
+                <p id="headerSubInfo">Inspeksi Jalan Negara &amp; Jalan Hauling — Area Parkir &amp; Pencahayaan</p>
+            </div>
+        </div>
+
+        <button type="button" class="btn-action" id="btnOpenParkirWizard" style="display:none;" onclick="openParkirWizardModal()">
+            <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+        </button>
+    </div>
+
+    <!-- SUB MENU TABS -->
+    <div class="sub-menu-tabs">
+        <button type="button" class="tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span id="lblDashboardTab">Dashboard PIC</span>
+            <span class="tab-count-pill" id="badgeQueueCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabSlideBtn" onclick="switchTab('slide')">
+            <i class="fa-solid fa-tv"></i> Visual Display Menu
+            <span class="tab-count-pill" style="background:#0284c7;" id="badgeSlideCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabLogBtn" onclick="switchTab('log')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Log History Data
+            <span class="tab-count-pill" style="background:#475569;" id="badgeLogCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabStatusBtn" style="display:none;" onclick="switchTab('status')">
+            <i class="fa-solid fa-building-circle-check"></i> Status Pelaporan Perusahaan
+            <span class="tab-count-pill" style="background:#d97706;" id="badgeStatusCount">0</span>
+        </button>
+    </div>
+
+    <!-- FILTER GLOBAL -->
+    <div class="filter-container">
+        <div class="filter-group">
+            <label><i class="fa-solid fa-building"></i> Perusahaan</label>
+            <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Perusahaan --</option>
+                <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
+                <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-clipboard-check"></i> Jenis Inspeksi</label>
+            <select id="filterJenisInspeksi" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Jenis --</option>
+                <option value="AREA PARKIR">AREA PARKIR</option>
+                <option value="PENCAHAYAAN">PENCAHAYAAN</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar"></i> Dari Tanggal</label>
+            <input type="date" id="filterDateStart" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar-check"></i> Sampai Tanggal</label>
+            <input type="date" id="filterDateEnd" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-clock"></i> Status Waktu Weekly</label>
+            <select id="filterWeeklyStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status Weekly --</option>
+                <option value="NOT SEND">NOT SEND</option>
+                <option value="OK">OK (&le; Rabu 17:00 WITA)</option>
+                <option value="LATE_YELLOW">LATE (Rabu 17:01 - 23:59)</option>
+                <option value="N/A">N/A (Lewat Rabu 23:59)</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-filter"></i> Status Review</label>
+            <select id="filterReviewStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status --</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REVISI">REVISI</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+            <input type="text" id="filterKeyword" class="filter-control" placeholder="Pengawas, Driver, Lokasi, Temuan..." onkeyup="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <button type="button" class="btn-secondary" style="height:38px;" onclick="resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- SUB MENU 1: DASHBOARD PIC / ADMIN -->
+    <div id="sectionDashboard">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#f1f5f9; color:#334155;"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-info"><span>Batas Pelaporan</span><strong>RABU 17.00 WITA</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-clipboard-list"></i></div>
+                <div class="kpi-info"><span>Total Laporan</span><strong id="kpiTotalLaporan">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-square-parking"></i></div>
+                <div class="kpi-info"><span>Titik Area Parkir</span><strong id="kpiTotalParkir">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fef3c7; color:#d97706;"><i class="fa-solid fa-lightbulb"></i></div>
+                <div class="kpi-info"><span>Titik Pencahayaan</span><strong id="kpiTotalCahaya">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fee2e2; color:#dc2626;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="kpi-info"><span>Temuan Negatif</span><strong id="kpiTotalNegatif">0</strong></div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                <i class="fa-solid fa-list-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                Log Pelaporan Inspeksi Area Parkir &amp; Pencahayaan
+            </h3>
+            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>HARI, TANGGAL &amp; JAM KIRIM</th>
+                        <th>PERUSAHAAN / PIC</th>
+                        <th>PENGAWAS &amp; DRIVER</th>
+                        <th>JENIS, LOKASI &amp; TEMUAN</th>
+                        <th>EVIDEN FOTO</th>
+                        <th>STATUS WEEKLY &amp; REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardQueueBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SUB MENU 2: VISUAL DISPLAY MENU -->
+    <div id="sectionSlide" style="display:none;">
+        <div class="slide-stage-wrapper">
+            <div class="slide-toolbar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="slide-counter-badge" id="slidePositionLabel">Slide 0 dari 0</span>
+                    <span style="font-size:0.82rem; color:#cbd5e1; font-weight:600;">
+                        Visual Display Menu — Inspeksi Area Parkir &amp; Pencahayaan
+                    </span>
+                </div>
+
+                <div class="slide-controls">
+                    <button type="button" class="btn-slide btn-slide-download" id="btnAdminVisualDownload" style="display:none;" onclick="openDownloadVisualModal()">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <button type="button" class="btn-slide" onclick="prevSlide()">
+                        <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                    </button>
+                    <button type="button" class="btn-slide" id="btnAutoPlaySlide" onclick="toggleAutoPlaySlide()">
+                        <i class="fa-solid fa-play"></i> Auto Slide
+                    </button>
+                    <button type="button" class="btn-slide" onclick="nextSlide()">
+                        Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="slide-card-canvas" id="slideCanvasContainer"></div>
+            <div class="slide-dots" id="slideDotsContainer"></div>
+        </div>
+    </div>
+
+    <!-- SUB MENU 3: LOG HISTORY DATA -->
+    <div id="sectionLog" style="display:none;">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID, HARI, TANGGAL &amp; JAM</th>
+                        <th>PERUSAHAAN / PIC</th>
+                        <th>PENGAWAS &amp; DRIVER</th>
+                        <th>JENIS, LOKASI &amp; TEMUAN</th>
+                        <th>EVIDEN FOTO</th>
+                        <th>STATUS WEEKLY &amp; REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="logHistoryBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SUB MENU 4 (KHUSUS ADMIN): STATUS PELAPORAN PERUSAHAAN -->
+    <div id="sectionStatus" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; background:var(--bg-light); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <div>
+                <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                    <i class="fa-solid fa-building-circle-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                    Monitoring Kelengkapan Laporan Inspeksi Area Parkir &amp; Pencahayaan Perusahaan
+                </h3>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label style="font-size:0.74rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filter Status Pelaporan:</label>
+                <select id="filterCompanyReportStatus" class="filter-control" style="width:230px;" onchange="renderCompanyStatusTable()">
+                    <option value="ALL">-- Semua (Sudah &amp; Belum) --</option>
+                    <option value="SUDAH">SUDAH MELAPORKAN</option>
+                    <option value="BELUM">BELUM MELAPORKAN (NOT SEND)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px;">NO</th>
+                        <th>NAMA PERUSAHAAN</th>
+                        <th>PIC TERDAFTAR</th>
+                        <th>JUMLAH LAPORAN MASUK</th>
+                        <th>TITIK PARKIR &amp; CAHAYA</th>
+                        <th>PELAPORAN TERAKHIR</th>
+                        <th>STATUS WEEKLY</th>
+                        <th>STATUS PELAPORAN</th>
+                    </tr>
+                </thead>
+                <tbody id="companyStatusTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- POP UP NOTIFIKASI HASIL SUBMIT (BERHASIL / GAGAL) -->
+    <div class="modal-overlay" id="submitResultModal" onclick="if(event.target === this) closeModal('submitResultModal')">
+        <div class="modal-card" style="max-width:500px;">
+            <div class="modal-header">
+                <h3 id="submitResultTitle"><i class="fa-solid fa-bell"></i> Pemberitahuan Pengiriman</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('submitResultModal')"></i>
+            </div>
+            <div id="submitResultBody"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="btn-action" onclick="closeModal('submitResultModal')">
+                    <i class="fa-solid fa-check"></i> Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP UP DOWNLOAD VISUAL DISPLAY (KHUSUS ADMIN) -->
+    <div class="modal-overlay" id="downloadVisualModal" onclick="if(event.target === this) closeModal('downloadVisualModal')">
+        <div class="modal-card" style="max-width:600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-arrow-down"></i> Download Laporan Inspeksi Parkir &amp; Pencahayaan</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('downloadVisualModal')"></i>
+            </div>
+
+            <div class="form-group">
+                <label>1. Pilih Format File Download <span style="color:#ef4444;">*</span></label>
+                <div class="format-choice-grid">
+                    <label class="format-choice-card selected" id="cardFormatPdf" onclick="selectDownloadFormat('PDF')">
+                        <input type="radio" name="dlFormatType" value="PDF" checked style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#dc2626;"><i class="fa-solid fa-file-pdf"></i> File PDF (.pdf)</strong>
+                        </div>
+                    </label>
+                    <label class="format-choice-card" id="cardFormatExcel" onclick="selectDownloadFormat('EXCEL')">
+                        <input type="radio" name="dlFormatType" value="EXCEL" style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#059669;"><i class="fa-solid fa-file-excel"></i> File Excel (.xlsx)</strong>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label style="margin-bottom:0;">2. Pilih Perusahaan yang Digabung ke File <span style="color:#ef4444;">*</span></label>
+                    <label style="font-size:0.76rem; font-weight:800; color:var(--primary-mid); cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-transform:none;">
+                        <input type="checkbox" id="chkSelectAllCompanies" checked onchange="toggleAllDownloadCompanies(this)" style="accent-color:#059669; width:15px; height:15px;">
+                        Pilih Semuanya
+                    </label>
+                </div>
+
+                <div class="company-checklist-box" id="downloadCompanyChecklist"></div>
+            </div>
+
+            <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:10px; padding:11px 13px; font-size:0.76rem; color:#065f46; margin-bottom:16px;">
+                <i class="fa-solid fa-circle-info" style="margin-right:5px;"></i>
+                <strong>Catatan Download:</strong>
+                <ul style="margin-left:18px; margin-top:4px; line-height:1.45;">
+                    <li>Data yang terunduh sesuai filter, periode, dan status verifikasi saat ini.</li>
+                </ul>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn-secondary" onclick="closeModal('downloadVisualModal')">Batal</button>
+                <button type="button" class="btn-action" id="btnExecuteDownload" onclick="executeVisualDownload()">
+                    <i class="fa-solid fa-download"></i> Download Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP UP FORM INPUT INSPEKSI AREA PARKIR & PENCAHAYAAN (KHUSUS AKUN PIC) -->
+    <div class="modal-overlay" id="parkirWizardModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="wizardModalTitle"><i class="fa-solid fa-road-barrier"></i> Form Input Inspeksi Area Parkir &amp; Pencahayaan</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('parkirWizardModal')"></i>
+            </div>
+
+            <form id="parkirWizardForm" onsubmit="handleParkirFormSubmit(event)">
+                <input type="hidden" id="editParkirId">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="inpTanggalPelaporan">Tanggal Pelaporan (WITA) <span style="color:#ef4444;">*</span></label>
+                        <input type="date" id="inpTanggalPelaporan" class="form-control" readonly required>
+                        <div class="week-lock-hint" id="dateLockInfoText">
+                            <i class="fa-solid fa-lock"></i> Terkunci Hari Berjalan
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inpPerusahaan">Perusahaan <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inpPerusahaan" class="form-control" readonly required>
+                        <div class="week-lock-hint" id="weekCycleHintText">
+                            <i class="fa-solid fa-calendar-week"></i> Otomatis Mengikuti Master Data &amp; Week
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Pengawas <span style="color:#ef4444;">*</span></label>
+                    <div class="master-checklist-grid" id="boxPengawas"></div>
+                    <div id="pengawasMasterHint" style="font-size:0.72rem; color:#065f46; font-weight:700; margin-top:5px;">
+                        <i class="fa-solid fa-database"></i> Terhubung langsung dengan Master Data Pengawas (DATA.HTML)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Driver <span style="color:#ef4444;">*</span></label>
+                    <div class="master-checklist-grid" id="boxDrivers"></div>
+                    <div id="driverMasterHint" style="font-size:0.72rem; color:#065f46; font-weight:700; margin-top:5px;">
+                        <i class="fa-solid fa-database"></i> Terhubung langsung dengan Master Data Driver (DATA.HTML)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pilih Jenis Inspeksi (Bisa dipilih salah satu atau keduanya) <span style="color:#ef4444;">*</span></label>
+                    <div class="jenis-selector-grid">
+                        <label class="jenis-option-card selected" id="cardJenisParkir">
+                            <input type="checkbox" id="chkJenisParkir" value="AREA PARKIR" checked onchange="toggleJenisInspeksiUI()">
+                            <div>
+                                <strong style="display:block; font-size:0.86rem; color:var(--primary-dark);">
+                                    <i class="fa-solid fa-square-parking" style="color:#0284c7; margin-right:5px;"></i> AREA PARKIR
+                                </strong>
+                            </div>
+                        </label>
+
+                        <label class="jenis-option-card" id="cardJenisCahaya">
+                            <input type="checkbox" id="chkJenisCahaya" value="PENCAHAYAAN" onchange="toggleJenisInspeksiUI()">
+                            <div>
+                                <strong style="display:block; font-size:0.86rem; color:var(--primary-dark);">
+                                    <i class="fa-solid fa-lightbulb" style="color:#d97706; margin-right:5px;"></i> PENCAHAYAAN
+                                </strong>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- DINAMIS: AREA PARKIR -->
+                <div class="multi-unit-section" id="sectionFormParkir">
+                    <div class="multi-unit-header">
+                        <div>
+                            <strong style="font-size:0.84rem; color:var(--primary-dark); text-transform:uppercase;">
+                                <i class="fa-solid fa-square-parking" style="color:#0284c7; margin-right:5px;"></i>
+                                Inspeksi Area Parkir (<span id="parkirCounterLabel">1 Lokasi</span>) <span style="color:#ef4444;">*</span>
+                            </strong>
+                        </div>
+                        <button type="button" class="btn-add-unit" onclick="addParkirRow()">
+                            <i class="fa-solid fa-plus"></i> ADD
+                        </button>
+                    </div>
+                    <div id="multiParkirContainer"></div>
+                </div>
+
+                <!-- DINAMIS: PENCAHAYAAN -->
+                <div class="multi-unit-section" id="sectionFormCahaya" style="display:none;">
+                    <div class="multi-unit-header">
+                        <div>
+                            <strong style="font-size:0.84rem; color:var(--primary-dark); text-transform:uppercase;">
+                                <i class="fa-solid fa-lightbulb" style="color:#d97706; margin-right:5px;"></i>
+                                Inspeksi Pencahayaan (<span id="cahayaCounterLabel">1 Lokasi</span>) <span style="color:#ef4444;">*</span>
+                            </strong>
+                        </div>
+                        <button type="button" class="btn-add-unit" onclick="addCahayaRow()">
+                            <i class="fa-solid fa-plus"></i> ADD
+                        </button>
+                    </div>
+                    <div id="multiCahayaContainer"></div>
+                </div>
+
+                <div class="upload-category-card">
+                    <label style="font-size:0.78rem; font-weight:800; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:8px;">
+                        <i class="fa-solid fa-camera" style="color:var(--primary-mid); margin-right:5px;"></i>
+                        Upload Eviden Area Parkir &amp; Pencahayaan <span style="color:#ef4444;">*</span>
+                    </label>
+                    <div class="upload-dropzone" onclick="document.getElementById('inpEvidenPhotos').click()">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.9rem; color:var(--primary-mid); margin-bottom:6px;"></i>
+                        <div style="font-weight:700; font-size:0.85rem; color:var(--primary-dark);">Klik untuk Upload Foto Eviden Inspeksi</div>
+                        <input type="file" id="inpEvidenPhotos" accept="image/*" multiple style="display:none;" onchange="handleEvidenceUpload(this)">
+                    </div>
+                    <div class="preview-grid" id="evidenPreviewGrid"></div>
+                </div>
+
+                <div class="wizard-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('parkirWizardModal')">Batal</button>
+                    <button type="submit" class="btn-action" id="btnSubmitParkirForm">
+                        <i class="fa-solid fa-paper-plane"></i> SUBMIT
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- POP UP DETAIL LENGKAP INSPEKSI PARKIR & PENCAHAYAAN -->
+    <div class="modal-overlay" id="parkirDetailModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-contract"></i> Detail Inspeksi Area Parkir &amp; Pencahayaan</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('parkirDetailModal')"></i>
+            </div>
+            <div id="parkirDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CATATAN REVISI ADMIN -->
+    <div class="modal-overlay" id="adminNoteModal">
+        <div class="modal-card" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-rotate"></i> Instruksi Revisi Admin</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('adminNoteModal')"></i>
+            </div>
+            <form onsubmit="submitAdminRevisiAction(event)">
+                <input type="hidden" id="noteTargetId">
+                <div class="form-group">
+                    <label>CATATAN REVISI UNTUK PIC <span style="color:#ef4444;">*</span></label>
+                    <textarea id="inpAdminNote" class="form-control" rows="4" placeholder="Tuliskan bagian inspeksi area parkir / pencahayaan yang perlu direvisi..." required></textarea>
+                </div>
+                <button type="submit" class="btn-action" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim Status Revisi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX MODAL UNTUK PERBESAR FOTO -->
+    <div class="lightbox-overlay" id="photoLightboxModal" onclick="closePhotoLightbox()">
+        <div class="lightbox-box" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.85rem; color:var(--primary-dark);">Pratinjau Eviden Inspeksi Area Parkir &amp; Pencahayaan</strong>
+                <button type="button" class="btn-table btn-delete" onclick="closePhotoLightbox()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <img id="lightboxImgEl" src="" alt="Eviden Inspeksi">
+        </div>
+    </div>
+
+    <script>
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'PARKIR_DATA';
+        const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
+
+        const REGISTERED_COMPANIES = [
+            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
+            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
+            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
+        ];
+
+        const PARKIR_NEG_OPTIONS = [
+            '1. Tidak tersedia rambu, garis batas parkir (marka), atau stopper/tanggul pengaman',
+            '2. Unit parkir tidak menggunakan ganjal ban (wheel chock) / posisi parkir tidak mundur',
+            '3. Permukaan area parkir bergelombang, berlumpur, berlubang, atau tergenang air',
+            '4. Jarak antar unit parkir terlalu rapat / menghalangi jalur keluar-masuk & evakuasi',
+            '5. Area parkir berada di dekat tebing rawan longsor, tikungan tajam, atau tanpa bundwall'
+        ];
+
+        const CAHAYA_NEG_OPTIONS = [
+            '1. Lampu penerangan jalan / tower lamp mati, redup, atau berkedip',
+            '2. Area titik kritis (persimpangan, tikungan, jembatan, parkir) gelap / minim pencahayaan',
+            '3. Arah sorot lampu menyilaukan pandangan driver (glare) saat melintas',
+            '4. Tidak terdapat delineator / mata kucing / reflektor pemantul cahaya di tepi jalan',
+            '5. Instalasi kabel, panel listrik, atau genset tower lamp tidak aman / terbuka'
+        ];
+
+        function resolveSessionUser() {
+            const defaultUser = {
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Adil Mursidi Goran',
+                username: 'ODJ39'
+            };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        const currentUser = resolveSessionUser();
+
+        let parkirLogs = [];
+        let masterDataLogs = [];
+        let isCloudSyncing = false;
+        let isMasterSyncing = false;
+
+        let registeredPengawasRecords = [];
+        let registeredPengawasNames = [];
+        let registeredDriverRecords = [];
+        let registeredDriverNames = [];
+        let currentEvidenPhotos = [];
+        let currentSlideIndex = 0;
+        let autoSlideTimer = null;
+
+        function normalizeCloudPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload, sheetName = CLOUD_SHEET_NAME) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchParkirLogsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                parkirLogs = normalizeCloudPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error:', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function fetchMasterDataFromCloud() {
+            if (isMasterSyncing) return;
+            isMasterSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(MASTER_CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                masterDataLogs = normalizeCloudPayload(json);
+            } catch (err) {
+                console.error('Master cloud fetch error:', err);
+            } finally {
+                isMasterSyncing = false;
+            }
+        }
+
+        async function upsertCloudParkirLog(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function deleteCloudParkirLog(id) {
+            await cloudRequest({
+                action: 'delete',
+                id: id
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function saveAndRefreshCloud(entryToSync, deletedId = null) {
+            if (deletedId) {
+                try {
+                    await deleteCloudParkirLog(deletedId);
+                    await fetchParkirLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud delete failed:', err);
+                    alert('Gagal menghapus data di cloud. Periksa koneksi atau deployment Google Apps Script.');
+                }
+            } else if (entryToSync) {
+                try {
+                    await upsertCloudParkirLog(entryToSync);
+                    await fetchParkirLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud sync failed:', err);
+                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                }
+            }
+            renderAllViews();
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({
+                        type: deletedId ? 'REFRESH_MONITORING' : 'WEEKLY_REPORT_SYNC',
+                        payload: entryToSync || { reportKey: 'parkir', deletedId }
+                    }, '*');
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (currentUser.role === 'PIC') {
+                document.getElementById('btnOpenParkirWizard').style.display = 'inline-flex';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard PIC';
+                document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${currentUser.company})`;
+
+                const filterComp = document.getElementById('filterCompany');
+                filterComp.value = currentUser.company;
+                filterComp.disabled = true;
+            } else {
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard Admin';
+                document.getElementById('headerSubInfo').innerText = `Mode Administrator (${currentUser.name}) — Inspeksi Area Parkir & Pencahayaan Semua PIC`;
+                document.getElementById('btnAdminVisualDownload').style.display = 'inline-flex';
+                document.getElementById('tabStatusBtn').style.display = 'inline-flex';
+            }
+
+            renderAllViews();
+            await Promise.all([fetchParkirLogsFromCloud(), fetchMasterDataFromCloud()]);
+            loadMasterDataConnections();
+            renderAllViews();
+        });
+
+        // -----------------------------------------------------------
+        // WAKTU WITA (UTC+8) & SIKLUS ISO WEEK (SESUAI INDEX.HTML)
+        // -----------------------------------------------------------
+        function getWitaNow() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utcMs + (8 * 3600000));
+        }
+
+        function getTodayDateString() {
+            const wita = getWitaNow();
+            const y = wita.getFullYear();
+            const m = String(wita.getMonth() + 1).padStart(2, '0');
+            const d = String(wita.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getCurrentTimeHHMM() {
+            const wita = getWitaNow();
+            return `${String(wita.getHours()).padStart(2, '0')}:${String(wita.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function getIsoWeekInfo(dateObj) {
+            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return { year: d.getUTCFullYear(), week: weekNo };
+        }
+
+        function getWeeksInYear(year) {
+            const dec28 = new Date(Date.UTC(year, 11, 28));
+            return getIsoWeekInfo(dec28).week;
+        }
+
+        function getRunningWeekSchedule(year, runningWeek) {
+            const jan4 = new Date(Date.UTC(year, 0, 4));
+            const jan4Day = jan4.getUTCDay() || 7;
+            const week1Monday = new Date(jan4);
+            week1Monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1);
+
+            const monday = new Date(week1Monday);
+            monday.setUTCDate(week1Monday.getUTCDate() + (runningWeek - 1) * 7);
+
+            const wednesday = new Date(monday);
+            wednesday.setUTCDate(monday.getUTCDate() + 2);
+
+            const sunday = new Date(monday);
+            sunday.setUTCDate(monday.getUTCDate() + 6);
+
+            const wedDeadlineUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                17 - 8, 0, 0, 0
+            );
+
+            const wedEndOfDayUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                23 - 8, 59, 59, 999
+            );
+
+            const reportedWeek = runningWeek > 1 ? runningWeek - 1 : getWeeksInYear(year - 1);
+            const reportedYear = runningWeek > 1 ? year : year - 1;
+
+            const fmtDate = dt => `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+
+            return {
+                year,
+                runningWeek,
+                reportedWeek,
+                reportedYear,
+                mondayStr: fmtDate(monday),
+                wednesdayStr: fmtDate(wednesday),
+                sundayStr: fmtDate(sunday),
+                wedDeadlineUtcMs,
+                wedEndOfDayUtcMs
+            };
+        }
+
+        function extractTimeFromItem(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [item.time, item.jamInput, item.jam, item.waktu, item.submittedAt, item.createdAt];
+            for (const val of candidates) {
+                if (!val) continue;
+                const match = String(val).match(/(\d{1,2}):(\d{2})/);
+                if (match) {
+                    return `${String(match[1]).padStart(2, '0')}:${match[2]}`;
+                }
+            }
+            return '';
+        }
+
+        function parseSubmissionWitaMs(item) {
+            if (!item || typeof item !== 'object') return null;
+            if (item.submittedAt) {
+                const parsed = Date.parse(item.submittedAt);
+                if (!isNaN(parsed)) return parsed;
+            }
+            const dateStr = (item.date || item.tanggal || '').slice(0, 10);
+            const timeStr = extractTimeFromItem(item);
+            if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                let hh = 8;
+                let mm = 0;
+                if (timeStr && timeStr.includes(':')) {
+                    const parts = timeStr.split(':').map(Number);
+                    hh = parts[0];
+                    mm = parts[1];
+                }
+                return Date.UTC(y, m - 1, d, hh - 8, mm, 0, 0);
+            }
+            return null;
+        }
+
+        function computeWeeklyDeadlineStatus(item) {
+            if (!item || !item.tanggal) {
+                return { status: 'NOT SEND', label: 'NOT SEND', subMeta: 'Belum dikirimkan' };
+            }
+            const [y, m, d] = String(item.tanggal).slice(0, 10).split('-').map(Number);
+            const dtWita = new Date(y, (m || 1) - 1, d || 1);
+            const isoInfo = getIsoWeekInfo(dtWita);
+            const runWk = item.runningWeek || isoInfo.week;
+            const sched = getRunningWeekSchedule(isoInfo.year, runWk);
+            const subMs = parseSubmissionWitaMs(item);
+            const timeStr = extractTimeFromItem(item);
+
+            if (subMs !== null) {
+                if (subMs > sched.wedEndOfDayUtcMs) {
+                    return {
+                        status: 'N/A',
+                        label: 'N/A',
+                        subMeta: timeStr ? `Lewat Rabu 23:59 (${timeStr})` : 'Lewat Rabu 23:59 WITA'
+                    };
+                }
+                if (subMs > sched.wedDeadlineUtcMs) {
+                    return {
+                        status: 'LATE_YELLOW',
+                        label: 'LATE',
+                        subMeta: timeStr ? `Rabu ${timeStr} WITA (>17:00)` : 'Rabu > 17:00 WITA'
+                    };
+                }
+                return {
+                    status: 'OK',
+                    label: 'OK',
+                    subMeta: timeStr ? `Jam ${timeStr} WITA (≤ Rabu 17:00)` : 'On Time (≤ Rabu 17:00)'
+                };
+            }
+
+            return { status: 'OK', label: 'OK', subMeta: 'Tercatat' };
+        }
+
+        function buildWeeklyStatusBadge(statusVal) {
+            const st = (statusVal || 'NOT SEND').toUpperCase();
+            if (st === 'OK') {
+                return `<span class="week-status-badge wk-ok"><i class="fa-solid fa-circle-check"></i> OK</span>`;
+            }
+            if (st === 'LATE_YELLOW' || st === 'LATE') {
+                return `<span class="week-status-badge wk-late"><i class="fa-solid fa-clock"></i> LATE</span>`;
+            }
+            if (st === 'N/A') {
+                return `<span class="week-status-badge wk-na"><i class="fa-solid fa-ban"></i> N/A</span>`;
+            }
+            return `<span class="week-status-badge wk-not-send"><i class="fa-solid fa-paper-plane"></i> NOT SEND</span>`;
+        }
+
+        function formatHariTanggalIndo(dtStr) {
+            if (!dtStr) return '-';
+            const datePart = String(dtStr).split('T')[0];
+            const parts = datePart.split('-');
+            if (parts.length !== 3) return dtStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${hariList[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulanList[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        // -----------------------------------------------------------
+        // KONEKSI MASTER DATA (CLOUD MASTER_DATA)
+        // -----------------------------------------------------------
+        function getMasterLogsFromCloud() {
+            return Array.isArray(masterDataLogs) ? masterDataLogs : [];
+        }
+
+        function resolvePicCompanyFromMasterData() {
+            const masterLogs = getMasterLogsFromCloud();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+            const userCompany = (currentUser.company || '').toUpperCase().trim();
+
+            if (userUsername) {
+                const matchByUser = masterLogs.find(m =>
+                    (m.usernamePic || '').toUpperCase().trim() === userUsername && m.company
+                );
+                if (matchByUser && matchByUser.company) {
+                    return matchByUser.company.toUpperCase().trim();
+                }
+            }
+            return userCompany || 'PT MAJAU INTI JAYA';
+        }
+
+        function loadMasterDataConnections() {
+            registeredPengawasRecords = [];
+            registeredPengawasNames = [];
+            registeredDriverRecords = [];
+            registeredDriverNames = [];
+
+            const masterLogs = getMasterLogsFromCloud();
+            const userCompany = resolvePicCompanyFromMasterData();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+
+            masterLogs.forEach(item => {
+                if (!item) return;
+                const itemCompany = (item.company || '').toUpperCase().trim();
+                const itemPicUser = (item.usernamePic || '').toUpperCase().trim();
+                const isSameCompany = !userCompany || itemCompany === userCompany || (userUsername && itemPicUser === userUsername);
+                const isAllowedStatus = item.status === 'APPROVED';
+
+                if (!isAllowedStatus || !isSameCompany) return;
+
+                if (item.type === 'DRIVER') {
+                    const raw = item.raw || {};
+                    const name = (raw.drvName || item.details || '').trim();
+                    const sid = (raw.drvSid || '').trim();
+                    const site = (raw.drvSite || '').trim();
+                    if (name && !registeredDriverNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredDriverNames.push(name);
+                        registeredDriverRecords.push({ name, sid, site, company: itemCompany });
+                    }
+                } else if (item.type === 'PENGAWAS' || item.type === 'LAYER_PENGAWAS') {
+                    const raw = item.raw || {};
+                    const name = (raw.pngName || raw.lpName || item.details || '').trim();
+                    const sid = (raw.pngSid || raw.lpSid || '').trim();
+                    const jabatan = (raw.pngJabatan || raw.lpJabatan || raw.pngLayer || '').trim();
+                    if (name && !registeredPengawasNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredPengawasNames.push(name);
+                        registeredPengawasRecords.push({ name, sid, jabatan, company: itemCompany });
+                    }
+                }
+            });
+        }
+
+        function populateMasterSelectionBoxes(preselected = { pengawas: [], drivers: [] }) {
+            loadMasterDataConnections();
+            const resolvedComp = resolvePicCompanyFromMasterData();
+
+            const boxPengawas = document.getElementById('boxPengawas');
+            const boxDrivers = document.getElementById('boxDrivers');
+            const pengawasHint = document.getElementById('pengawasMasterHint');
+            const driverHint = document.getElementById('driverMasterHint');
+
+            if (registeredPengawasRecords.length === 0) {
+                boxPengawas.innerHTML = `<div style="font-size:0.78rem; color:#dc2626; padding:4px;">Belum ada data Pengawas berstatus APPROVED pada Master Data (DATA.HTML) untuk ${escapeHtml(resolvedComp)}.</div>`;
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#dc2626';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Daftar Pengawas kosong di <strong>DATA.HTML</strong> untuk ${escapeHtml(resolvedComp)}.`;
+                }
+            } else {
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#065f46';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-database"></i> Menampilkan ${registeredPengawasRecords.length} Pengawas terdaftar dari <strong>DATA.HTML</strong> (${escapeHtml(resolvedComp)})`;
+                }
+
+                boxPengawas.innerHTML = registeredPengawasRecords.map((rec, idx) => {
+                    const metaInfo = [rec.sid, rec.jabatan].filter(Boolean).join(' • ');
+                    const checked = preselected.pengawas.includes(rec.name) ? 'checked' : '';
+                    return `
+                        <label class="master-chk-item" for="chkPengawas_${idx}">
+                            <input type="checkbox" id="chkPengawas_${idx}" name="chkPengawas" value="${escapeHtml(rec.name)}" ${checked}>
+                            <span><strong>${escapeHtml(rec.name)}</strong>${metaInfo ? ` <small style="color:var(--text-muted);">(${escapeHtml(metaInfo)})</small>` : ''}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+
+            if (registeredDriverRecords.length === 0) {
+                boxDrivers.innerHTML = `<div style="font-size:0.78rem; color:#dc2626; padding:4px;">Belum ada data Driver berstatus APPROVED pada Master Data (DATA.HTML) untuk ${escapeHtml(resolvedComp)}.</div>`;
+                if (driverHint) {
+                    driverHint.style.color = '#dc2626';
+                    driverHint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Daftar Driver kosong di <strong>DATA.HTML</strong> untuk ${escapeHtml(resolvedComp)}.`;
+                }
+            } else {
+                if (driverHint) {
+                    driverHint.style.color = '#065f46';
+                    driverHint.innerHTML = `<i class="fa-solid fa-database"></i> Menampilkan ${registeredDriverRecords.length} Driver terdaftar dari <strong>DATA.HTML</strong> (${escapeHtml(resolvedComp)})`;
+                }
+
+                boxDrivers.innerHTML = registeredDriverRecords.map((rec, idx) => {
+                    const metaInfo = [rec.sid ? `SID: ${rec.sid}` : '', rec.site].filter(Boolean).join(' • ');
+                    const checked = preselected.drivers.includes(rec.name) ? 'checked' : '';
+                    return `
+                        <label class="master-chk-item" for="chkDrivers_${idx}">
+                            <input type="checkbox" id="chkDrivers_${idx}" name="chkDrivers" value="${escapeHtml(rec.name)}" ${checked}>
+                            <span><strong>${escapeHtml(rec.name)}</strong>${metaInfo ? ` <small style="color:var(--text-muted);">(${escapeHtml(metaInfo)})</small>` : ''}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+        }
+
+        function getSelectedPengawasNames() {
+            return Array.from(document.querySelectorAll('input[name="chkPengawas"]:checked')).map(el => el.value);
+        }
+
+        function getSelectedDriverNames() {
+            return Array.from(document.querySelectorAll('input[name="chkDrivers"]:checked')).map(el => el.value);
+        }
+
+        // -----------------------------------------------------------
+        // FORM DINAMIS: JENIS INSPEKSI (AREA PARKIR / PENCAHAYAAN) + ADD
+        // -----------------------------------------------------------
+        function toggleJenisInspeksiUI() {
+            const isParkir = document.getElementById('chkJenisParkir').checked;
+            const isCahaya = document.getElementById('chkJenisCahaya').checked;
+
+            document.getElementById('cardJenisParkir').classList.toggle('selected', isParkir);
+            document.getElementById('cardJenisCahaya').classList.toggle('selected', isCahaya);
+
+            document.getElementById('sectionFormParkir').style.display = isParkir ? 'block' : 'none';
+            document.getElementById('sectionFormCahaya').style.display = isCahaya ? 'block' : 'none';
+
+            if (isParkir && document.querySelectorAll('#multiParkirContainer .unit-entry-card').length === 0) {
+                addParkirRow();
+            }
+            if (isCahaya && document.querySelectorAll('#multiCahayaContainer .unit-entry-card').length === 0) {
+                addCahayaRow();
+            }
+        }
+
+        function addParkirRow(preset = null) {
+            const container = document.getElementById('multiParkirContainer');
+            const card = document.createElement('div');
+            card.className = 'unit-entry-card parkir-entry-card';
+
+            const negList = preset && Array.isArray(preset.negatifList) ? preset.negatifList : [];
+            const negChecksHtml = PARKIR_NEG_OPTIONS.map(opt => {
+                const checked = negList.includes(opt) ? 'checked' : '';
+                return `
+                    <label class="check-item">
+                        <input type="checkbox" class="parkir-neg-chk" value="${escapeHtml(opt)}" ${checked}>
+                        <span>${escapeHtml(opt)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="unit-entry-top">
+                    <span class="unit-entry-badge">Lokasi Area Parkir #1</span>
+                    <button type="button" class="btn-remove-unit" onclick="removeDynamicRow(this, 'parkir')">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Area Parkir <span style="color:#ef4444;">*</span></label>
+                    <input type="text" class="form-control parkir-lokasi-inp" value="${escapeHtml(preset ? (preset.lokasi || '') : '')}" placeholder="Contoh: Area Parkir Bus / Rest Area KM 12">
+                </div>
+                <div class="form-group">
+                    <label>Temuan Negatif Area Parkir</label>
+                    <div class="checklist-grid">${negChecksHtml}</div>
+                    <input type="text" class="form-control parkir-neg-manual" value="${escapeHtml(preset ? (preset.negatifManual || '') : '')}" placeholder="Isian manual temuan negatif area parkir lainnya (opsional)...">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Temuan Positif Area Parkir <span style="color:#ef4444;">*</span></label>
+                    <textarea class="form-control parkir-pos-inp" rows="2" placeholder="Tuliskan kondisi standar baik pada lokasi area parkir ini...">${escapeHtml(preset ? (preset.temuanPositif || '') : '')}</textarea>
+                </div>
+            `;
+
+            container.appendChild(card);
+            refreshDynamicRowNumbers('parkir');
+        }
+
+        function addCahayaRow(preset = null) {
+            const container = document.getElementById('multiCahayaContainer');
+            const card = document.createElement('div');
+            card.className = 'unit-entry-card cahaya-entry-card';
+
+            const negList = preset && Array.isArray(preset.negatifList) ? preset.negatifList : [];
+            const negChecksHtml = CAHAYA_NEG_OPTIONS.map(opt => {
+                const checked = negList.includes(opt) ? 'checked' : '';
+                return `
+                    <label class="check-item">
+                        <input type="checkbox" class="cahaya-neg-chk" value="${escapeHtml(opt)}" ${checked}>
+                        <span>${escapeHtml(opt)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            card.innerHTML = `
+                <div class="unit-entry-top">
+                    <span class="unit-entry-badge">Lokasi Pencahayaan #1</span>
+                    <button type="button" class="btn-remove-unit" onclick="removeDynamicRow(this, 'cahaya')">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Pencahayaan <span style="color:#ef4444;">*</span></label>
+                    <input type="text" class="form-control cahaya-lokasi-inp" value="${escapeHtml(preset ? (preset.lokasi || '') : '')}" placeholder="Contoh: Simpang 4 Hauling KM 14 / Tower Lamp Jembatan">
+                </div>
+                <div class="form-group">
+                    <label>Temuan Negatif Pencahayaan</label>
+                    <div class="checklist-grid">${negChecksHtml}</div>
+                    <input type="text" class="form-control cahaya-neg-manual" value="${escapeHtml(preset ? (preset.negatifManual || '') : '')}" placeholder="Isian manual temuan negatif pencahayaan lainnya (opsional)...">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Temuan Positif Pencahayaan <span style="color:#ef4444;">*</span></label>
+                    <textarea class="form-control cahaya-pos-inp" rows="2" placeholder="Tuliskan kondisi pencahayaan / tower lamp / reflektor yang baik di lokasi ini...">${escapeHtml(preset ? (preset.temuanPositif || '') : '')}</textarea>
+                </div>
+            `;
+
+            container.appendChild(card);
+            refreshDynamicRowNumbers('cahaya');
+        }
+
+        function removeDynamicRow(btn, kind) {
+            const containerId = kind === 'parkir' ? 'multiParkirContainer' : 'multiCahayaContainer';
+            const container = document.getElementById(containerId);
+            if (container.children.length <= 1) {
+                alert('Minimal harus terdapat 1 lokasi untuk jenis inspeksi yang dipilih.');
+                return;
+            }
+            btn.closest('.unit-entry-card').remove();
+            refreshDynamicRowNumbers(kind);
+        }
+
+        function refreshDynamicRowNumbers(kind) {
+            const isParkir = kind === 'parkir';
+            const containerId = isParkir ? 'multiParkirContainer' : 'multiCahayaContainer';
+            const labelId = isParkir ? 'parkirCounterLabel' : 'cahayaCounterLabel';
+            const prefix = isParkir ? 'Lokasi Area Parkir' : 'Lokasi Pencahayaan';
+
+            const cards = document.querySelectorAll(`#${containerId} .unit-entry-card`);
+            document.getElementById(labelId).innerText = `${cards.length} Lokasi`;
+
+            cards.forEach((card, idx) => {
+                const badge = card.querySelector('.unit-entry-badge');
+                if (badge) badge.innerText = `${prefix} #${idx + 1}`;
+                const removeBtn = card.querySelector('.btn-remove-unit');
+                if (removeBtn) {
+                    removeBtn.style.display = cards.length > 1 ? 'inline-flex' : 'none';
+                }
+            });
+        }
+
+        function collectParkirEntries() {
+            const cards = document.querySelectorAll('#multiParkirContainer .parkir-entry-card');
+            const list = [];
+            let valid = true;
+
+            cards.forEach(card => {
+                const lokasi = card.querySelector('.parkir-lokasi-inp').value.trim();
+                const negatifList = Array.from(card.querySelectorAll('.parkir-neg-chk:checked')).map(c => c.value);
+                const negatifManual = card.querySelector('.parkir-neg-manual').value.trim();
+                const temuanPositif = card.querySelector('.parkir-pos-inp').value.trim();
+
+                if (!lokasi || !temuanPositif) {
+                    valid = false;
+                }
+
+                const combinedNeg = [...negatifList];
+                if (negatifManual) combinedNeg.push(`Manual: ${negatifManual}`);
+
+                list.push({
+                    lokasi,
+                    negatifList,
+                    negatifManual,
+                    combinedNeg,
+                    temuanPositif
+                });
+            });
+
+            if (!valid || list.length === 0) return null;
+            return list;
+        }
+
+        function collectCahayaEntries() {
+            const cards = document.querySelectorAll('#multiCahayaContainer .cahaya-entry-card');
+            const list = [];
+            let valid = true;
+
+            cards.forEach(card => {
+                const lokasi = card.querySelector('.cahaya-lokasi-inp').value.trim();
+                const negatifList = Array.from(card.querySelectorAll('.cahaya-neg-chk:checked')).map(c => c.value);
+                const negatifManual = card.querySelector('.cahaya-neg-manual').value.trim();
+                const temuanPositif = card.querySelector('.cahaya-pos-inp').value.trim();
+
+                if (!lokasi || !temuanPositif) {
+                    valid = false;
+                }
+
+                const combinedNeg = [...negatifList];
+                if (negatifManual) combinedNeg.push(`Manual: ${negatifManual}`);
+
+                list.push({
+                    lokasi,
+                    negatifList,
+                    negatifManual,
+                    combinedNeg,
+                    temuanPositif
+                });
+            });
+
+            if (!valid || list.length === 0) return null;
+            return list;
+        }
+
+        // -----------------------------------------------------------
+        // NAVIGASI TAB & RESET FILTER
+        // -----------------------------------------------------------
+        function switchTab(tabName) {
+            document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
+            document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
+            document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+            if (tabStatusBtn) tabStatusBtn.classList.toggle('active', tabName === 'status');
+
+            document.getElementById('sectionDashboard').style.display = tabName === 'dashboard' ? 'block' : 'none';
+            document.getElementById('sectionSlide').style.display = tabName === 'slide' ? 'block' : 'none';
+            document.getElementById('sectionLog').style.display = tabName === 'log' ? 'block' : 'none';
+            const secStatus = document.getElementById('sectionStatus');
+            if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
+
+            if (tabName !== 'slide' && autoSlideTimer) {
+                stopAutoPlaySlide();
+            }
+
+            renderAllViews();
+        }
+
+        function resetFilters() {
+            if (currentUser.role !== 'PIC') {
+                document.getElementById('filterCompany').value = 'ALL';
+            }
+            document.getElementById('filterJenisInspeksi').value = 'ALL';
+            document.getElementById('filterDateStart').value = '';
+            document.getElementById('filterDateEnd').value = '';
+            document.getElementById('filterWeeklyStatus').value = 'ALL';
+            document.getElementById('filterReviewStatus').value = 'ALL';
+            document.getElementById('filterKeyword').value = '';
+            const statusFilterEl = document.getElementById('filterCompanyReportStatus');
+            if (statusFilterEl) statusFilterEl.value = 'ALL';
+            currentSlideIndex = 0;
+            renderAllViews();
+        }
+
+        // -----------------------------------------------------------
+        // MODAL INPUT / EDIT
+        // -----------------------------------------------------------
+        async function openParkirWizardModal(editItem = null) {
+            if (editItem && editItem.status === 'APPROVED') {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Pengiriman / Perubahan Ditolak',
+                    message: 'Data inspeksi ini sudah berstatus APPROVED dan tidak dapat diubah lagi.',
+                    details: {
+                        id: editItem.id,
+                        company: editItem.company,
+                        date: editItem.tanggal,
+                        time: extractTimeFromItem(editItem) || '-',
+                        weekStatus: computeWeeklyDeadlineStatus(editItem).status
+                    }
+                });
+                return;
+            }
+
+            await fetchMasterDataFromCloud();
+
+            document.getElementById('parkirWizardForm').reset();
+            document.getElementById('multiParkirContainer').innerHTML = '';
+            document.getElementById('multiCahayaContainer').innerHTML = '';
+            currentEvidenPhotos = [];
+            renderEvidencePreviews();
+
+            const todayStr = getTodayDateString();
+            const tglInp = document.getElementById('inpTanggalPelaporan');
+            tglInp.value = todayStr;
+            tglInp.min = todayStr;
+            tglInp.max = todayStr;
+            document.getElementById('dateLockInfoText').innerHTML = `<i class="fa-solid fa-lock"></i> Terkunci Hari Berjalan: ${formatHariTanggalIndo(todayStr)}`;
+
+            const companyMaster = resolvePicCompanyFromMasterData();
+            document.getElementById('inpPerusahaan').value = companyMaster;
+
+            const witaNow = getWitaNow();
+            const isoInfo = getIsoWeekInfo(witaNow);
+            const sched = getRunningWeekSchedule(isoInfo.year, isoInfo.week);
+            document.getElementById('weekCycleHintText').innerHTML = `<i class="fa-solid fa-calendar-week"></i> Week Berjalan ${sched.runningWeek} (Pelaporan Week ${sched.reportedWeek}) • Max Rabu ${sched.wednesdayStr} 17:00 WITA`;
+
+            if (editItem) {
+                document.getElementById('wizardModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Ubah Inspeksi Area Parkir &amp; Pencahayaan (${escapeHtml(editItem.id)})`;
+                document.getElementById('editParkirId').value = editItem.id;
+
+                populateMasterSelectionBoxes({
+                    pengawas: Array.isArray(editItem.pengawas) ? editItem.pengawas : [],
+                    drivers: Array.isArray(editItem.drivers) ? editItem.drivers : []
+                });
+
+                const jenisArr = Array.isArray(editItem.jenisInspeksi) ? editItem.jenisInspeksi : [];
+                const hasParkir = jenisArr.includes('AREA PARKIR');
+                const hasCahaya = jenisArr.includes('PENCAHAYAAN');
+
+                document.getElementById('chkJenisParkir').checked = hasParkir;
+                document.getElementById('chkJenisCahaya').checked = hasCahaya;
+
+                if (hasParkir && Array.isArray(editItem.parkirEntries) && editItem.parkirEntries.length > 0) {
+                    editItem.parkirEntries.forEach(pe => addParkirRow(pe));
+                }
+                if (hasCahaya && Array.isArray(editItem.cahayaEntries) && editItem.cahayaEntries.length > 0) {
+                    editItem.cahayaEntries.forEach(ce => addCahayaRow(ce));
+                }
+
+                toggleJenisInspeksiUI();
+
+                currentEvidenPhotos = Array.isArray(editItem.evidenPhotos) ? [...editItem.evidenPhotos] : [];
+                renderEvidencePreviews();
+            } else {
+                document.getElementById('wizardModalTitle').innerHTML = `<i class="fa-solid fa-road-barrier"></i> Form Input Inspeksi Area Parkir &amp; Pencahayaan`;
+                document.getElementById('editParkirId').value = '';
+                populateMasterSelectionBoxes({ pengawas: [], drivers: [] });
+
+                document.getElementById('chkJenisParkir').checked = true;
+                document.getElementById('chkJenisCahaya').checked = false;
+                toggleJenisInspeksiUI();
+            }
+
+            openModal('parkirWizardModal');
+        }
+
+        function handleEvidenceUpload(input) {
+            if (!input.files || input.files.length === 0) return;
+
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 760;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+                        currentEvidenPhotos.push(compressedDataUrl);
+                        renderEvidencePreviews();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            input.value = '';
+        }
+
+        function removeEvidencePhoto(index) {
+            currentEvidenPhotos.splice(index, 1);
+            renderEvidencePreviews();
+        }
+
+        function renderEvidencePreviews() {
+            const grid = document.getElementById('evidenPreviewGrid');
+            grid.innerHTML = currentEvidenPhotos.map((src, idx) => `
+                <div class="preview-item">
+                    <img src="${src}" alt="Eviden ${idx + 1}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;">
+                    <button type="button" class="preview-remove-btn" onclick="removeEvidencePhoto(${idx})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function showSubmitNotificationModal({ success, title, message, details = {} }) {
+            const titleEl = document.getElementById('submitResultTitle');
+            const bodyEl = document.getElementById('submitResultBody');
+
+            if (success) {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#059669;"></i> ${escapeHtml(title || 'Data Berhasil Terkirim')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-success">
+                        <div class="notif-icon-circle" style="background:#059669;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">BERHASIL DIKIRIM &amp; TERSINKRON KE CLOUD</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">ID Laporan</span>
+                            <strong>${escapeHtml(details.id || '-')}</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">Perusahaan &amp; PIC</span>
+                            <strong>${escapeHtml(details.company || '-')} (${escapeHtml(details.pic || '-')})</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">Hari, Tanggal &amp; Jam WITA</span>
+                            <strong>${escapeHtml(details.hariTanggal || details.date || '-')} • ${escapeHtml(details.time || '-')} WITA</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:6px 0 2px; align-items:center;">
+                            <span style="color:var(--text-muted); font-weight:700;">Status Pelaporan Weekly</span>
+                            ${buildWeeklyStatusBadge(details.weekStatus || 'NOT SEND')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> ${escapeHtml(title || 'Data Gagal Terkirim')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-error">
+                        <div class="notif-icon-circle" style="background:#dc2626;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">DATA TIDAK BERHASIL TERKIRIM</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem; color:var(--text-muted);">
+                        Status pengiriman ke cloud belum diperbarui. Silakan periksa isian form lalu klik <strong>SUBMIT</strong> kembali.
+                    </div>
+                `;
+            }
+
+            openModal('submitResultModal');
+        }
+
+        async function handleParkirFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('editParkirId').value;
+            const tanggalPelaporan = getTodayDateString();
+            const waktuInput = getCurrentTimeHHMM();
+            const perusahaan = resolvePicCompanyFromMasterData();
+            const selectedPengawas = getSelectedPengawasNames();
+            const selectedDrivers = getSelectedDriverNames();
+
+            const isParkir = document.getElementById('chkJenisParkir').checked;
+            const isCahaya = document.getElementById('chkJenisCahaya').checked;
+
+            const witaNow = getWitaNow();
+            const isoInfo = getIsoWeekInfo(witaNow);
+            const sched = getRunningWeekSchedule(isoInfo.year, isoInfo.week);
+
+            if (selectedPengawas.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Validasi Gagal',
+                    message: 'Pilih minimal 1 Nama Pengawas yang terdaftar di Master Data (DATA.HTML)!'
+                });
+                return;
+            }
+            if (selectedDrivers.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Validasi Gagal',
+                    message: 'Pilih minimal 1 Nama Driver yang terdaftar di Master Data (DATA.HTML)!'
+                });
+                return;
+            }
+
+            const invalidPengawas = selectedPengawas.filter(p => !registeredPengawasNames.some(n => n.toLowerCase() === p.toLowerCase()));
+            if (invalidPengawas.length > 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Data Pengawas Tidak Terdaftar',
+                    message: `Nama Pengawas "${invalidPengawas.join(', ')}" tidak terdaftar di DATA.HTML untuk ${perusahaan}!`
+                });
+                return;
+            }
+
+            const invalidDrivers = selectedDrivers.filter(d => !registeredDriverNames.some(n => n.toLowerCase() === d.toLowerCase()));
+            if (invalidDrivers.length > 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Data Driver Tidak Terdaftar',
+                    message: `Nama Driver "${invalidDrivers.join(', ')}" tidak terdaftar di DATA.HTML untuk ${perusahaan}!`
+                });
+                return;
+            }
+
+            if (!isParkir && !isCahaya) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Jenis Inspeksi Belum Dipilih',
+                    message: 'Pilih minimal salah satu atau kedua jenis inspeksi: AREA PARKIR atau PENCAHAYAAN!'
+                });
+                return;
+            }
+
+            const jenisInspeksi = [];
+            let parkirEntries = [];
+            let cahayaEntries = [];
+
+            if (isParkir) {
+                jenisInspeksi.push('AREA PARKIR');
+                parkirEntries = collectParkirEntries();
+                if (!parkirEntries) {
+                    showSubmitNotificationModal({
+                        success: false,
+                        title: 'Data Area Parkir Belum Lengkap',
+                        message: 'Lengkapi Lokasi Area Parkir dan Temuan Positif Area Parkir pada seluruh baris yang diinput!'
+                    });
+                    return;
+                }
+            }
+
+            if (isCahaya) {
+                jenisInspeksi.push('PENCAHAYAAN');
+                cahayaEntries = collectCahayaEntries();
+                if (!cahayaEntries) {
+                    showSubmitNotificationModal({
+                        success: false,
+                        title: 'Data Pencahayaan Belum Lengkap',
+                        message: 'Lengkapi Lokasi Pencahayaan dan Temuan Positif Pencahayaan pada seluruh baris yang diinput!'
+                    });
+                    return;
+                }
+            }
+
+            if (currentEvidenPhotos.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Eviden Belum Diupload',
+                    message: 'Harap upload minimal 1 foto Eviden Inspeksi Area Parkir & Pencahayaan sebelum melakukan SUBMIT!'
+                });
+                return;
+            }
+
+            const allTemuanNegatif = [
+                ...parkirEntries.flatMap(p => p.combinedNeg.map(n => `[Area Parkir - ${p.lokasi}] ${n}`)),
+                ...cahayaEntries.flatMap(c => c.combinedNeg.map(n => `[Pencahayaan - ${c.lokasi}] ${n}`))
+            ];
+
+            const allTemuanPositif = [
+                ...parkirEntries.map(p => `[Area Parkir - ${p.lokasi}] ${p.temuanPositif}`),
+                ...cahayaEntries.map(c => `[Pencahayaan - ${c.lokasi}] ${c.temuanPositif}`)
+            ].join(' | ');
+
+            let savedRecord = null;
+            const isUpdate = Boolean(editId);
+
+            const basePayload = {
+                tanggal: tanggalPelaporan,
+                date: tanggalPelaporan,
+                hariTanggalLabel: formatHariTanggalIndo(tanggalPelaporan),
+                time: waktuInput,
+                jamInput: waktuInput,
+                week: sched.reportedWeek,
+                runningWeek: sched.runningWeek,
+                weekLabel: `Week ${sched.runningWeek} (Lap. W${sched.reportedWeek})`,
+                submittedAt: new Date().toISOString(),
+                company: perusahaan,
+                pengawas: [...selectedPengawas],
+                drivers: [...selectedDrivers],
+                jenisInspeksi,
+                parkirEntries,
+                cahayaEntries,
+                allTemuanNegatif,
+                temuanPositif: allTemuanPositif,
+                evidenPhotos: [...currentEvidenPhotos]
+            };
+
+            const wkEval = computeWeeklyDeadlineStatus(basePayload);
+            basePayload.weeklyStatus = wkEval.status;
+
+            if (isUpdate) {
+                const idx = parkirLogs.findIndex(x => x.id === editId);
+                if (idx !== -1) {
+                    if (parkirLogs[idx].status === 'APPROVED') {
+                        closeModal('parkirWizardModal');
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Data Terkunci',
+                            message: 'Data sudah berstatus APPROVED dan tidak dapat diubah.'
+                        });
+                        return;
+                    }
+                    parkirLogs[idx] = {
+                        ...parkirLogs[idx],
+                        ...basePayload,
+                        status: 'PENDING',
+                        catatanAdmin: 'Data diperbarui & dikirim oleh PIC. Menunggu review Admin.'
+                    };
+                    savedRecord = parkirLogs[idx];
+                }
+            }
+
+            if (!savedRecord) {
+                savedRecord = {
+                    id: `PRK-${Date.now().toString().slice(-5)}`,
+                    ...basePayload,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    status: 'PENDING',
+                    catatanAdmin: '-'
+                };
+                parkirLogs.unshift(savedRecord);
+            }
+
+            await saveAndRefreshCloud(savedRecord, null);
+
+            closeModal('parkirWizardModal');
+            switchTab('dashboard');
+
+            showSubmitNotificationModal({
+                success: true,
+                title: isUpdate ? 'Perubahan Berhasil Terkirim' : 'Pengiriman Berhasil',
+                message: `Laporan Inspeksi Area Parkir & Pencahayaan pada ${formatHariTanggalIndo(tanggalPelaporan)} pukul ${waktuInput} WITA telah ${isUpdate ? 'diperbarui dan ' : ''}tersinkron ke cloud.`,
+                details: {
+                    id: savedRecord.id,
+                    company: perusahaan,
+                    pic: currentUser.name,
+                    date: tanggalPelaporan,
+                    hariTanggal: formatHariTanggalIndo(tanggalPelaporan),
+                    time: waktuInput,
+                    weekStatus: wkEval.status
+                }
+            });
+        }
+
+        function triggerEditParkir(id) {
+            const target = parkirLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            openParkirWizardModal(target);
+        }
+
+        async function deleteParkirRecord(id) {
+            const target = parkirLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            if (!confirm(`Hapus laporan Inspeksi Area Parkir & Pencahayaan (${target.id})?`)) return;
+
+            const removedObj = { ...target };
+            parkirLogs = parkirLogs.filter(x => x.id !== id);
+            await saveAndRefreshCloud(null, id);
+
+            const afterEval = computeWeeklyDeadlineStatus(removedObj);
+            showSubmitNotificationModal({
+                success: true,
+                title: 'Laporan Dihapus & Tersinkron',
+                message: `Laporan ${id} berhasil dihapus dari cloud.`,
+                details: {
+                    id: removedObj.id,
+                    company: removedObj.company,
+                    pic: removedObj.namaPic || removedObj.usernamePic,
+                    date: removedObj.tanggal,
+                    hariTanggal: formatHariTanggalIndo(removedObj.tanggal),
+                    time: extractTimeFromItem(removedObj) || '-',
+                    weekStatus: afterEval.status
+                }
+            });
+        }
+
+        async function approveParkirRecord(id) {
+            const idx = parkirLogs.findIndex(x => x.id === id);
+            if (idx === -1) return;
+
+            parkirLogs[idx] = {
+                ...parkirLogs[idx],
+                status: 'APPROVED',
+                catatanAdmin: 'Laporan Inspeksi Area Parkir & Pencahayaan telah diverifikasi & di-APPROVE Admin.'
+            };
+
+            await saveAndRefreshCloud(parkirLogs[idx], null);
+
+            const wkEval = computeWeeklyDeadlineStatus(parkirLogs[idx]);
+            showSubmitNotificationModal({
+                success: true,
+                title: 'Status APPROVED',
+                message: `Laporan ${id} telah berstatus APPROVED dan dipindahkan ke Log History Data.`,
+                details: {
+                    id: parkirLogs[idx].id,
+                    company: parkirLogs[idx].company,
+                    pic: parkirLogs[idx].namaPic || parkirLogs[idx].usernamePic,
+                    date: parkirLogs[idx].tanggal,
+                    hariTanggal: formatHariTanggalIndo(parkirLogs[idx].tanggal),
+                    time: extractTimeFromItem(parkirLogs[idx]) || '-',
+                    weekStatus: wkEval.status
+                }
+            });
+        }
+
+        function openAdminRevisiModal(id) {
+            const target = parkirLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            document.getElementById('noteTargetId').value = id;
+            document.getElementById('inpAdminNote').value = '';
+            openModal('adminNoteModal');
+        }
+
+        async function submitAdminRevisiAction(e) {
+            e.preventDefault();
+            const id = document.getElementById('noteTargetId').value;
+            const note = document.getElementById('inpAdminNote').value.trim();
+
+            const idx = parkirLogs.findIndex(x => x.id === id);
+            if (idx !== -1 && parkirLogs[idx].status !== 'APPROVED') {
+                parkirLogs[idx] = {
+                    ...parkirLogs[idx],
+                    status: 'REVISI',
+                    catatanAdmin: note
+                };
+                await saveAndRefreshCloud(parkirLogs[idx], null);
+            }
+
+            closeModal('adminNoteModal');
+
+            if (idx !== -1) {
+                const wkEval = computeWeeklyDeadlineStatus(parkirLogs[idx]);
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Status REVISI Dikirim',
+                    message: `Status laporan ${id} telah diperbarui menjadi REVISI dan langsung tampil pada dashboard.`,
+                    details: {
+                        id: parkirLogs[idx].id,
+                        company: parkirLogs[idx].company,
+                        pic: parkirLogs[idx].namaPic || parkirLogs[idx].usernamePic,
+                        date: parkirLogs[idx].tanggal,
+                        hariTanggal: formatHariTanggalIndo(parkirLogs[idx].tanggal),
+                        time: extractTimeFromItem(parkirLogs[idx]) || '-',
+                        weekStatus: wkEval.status
+                    }
+                });
+            }
+        }
+
+        function buildRowActions(item) {
+            if (item.status === 'APPROVED') {
+                return `
+                    <div class="action-group">
+                        <span class="approved-action-pill">
+                            <i class="fa-solid fa-circle-check"></i> APPROVED
+                        </span>
+                        <button type="button" class="btn-table btn-detail" onclick="openParkirDetailModal('${item.id}')">
+                            <i class="fa-solid fa-eye"></i> Detail
+                        </button>
+                    </div>
+                `;
+            }
+
+            let buttons = `
+                <button type="button" class="btn-table btn-detail" onclick="openParkirDetailModal('${item.id}')">
+                    <i class="fa-solid fa-eye"></i> Detail
+                </button>
+            `;
+
+            if (currentUser.role === 'PIC') {
+                buttons += `
+                    <button type="button" class="btn-table btn-edit" onclick="triggerEditParkir('${item.id}')">
+                        <i class="fa-solid fa-pen"></i> Ubah
+                    </button>
+                    <button type="button" class="btn-table btn-delete" onclick="deleteParkirRecord('${item.id}')">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                buttons += `
+                    <button type="button" class="btn-table btn-approve" onclick="approveParkirRecord('${item.id}')">
+                        <i class="fa-solid fa-check"></i> Approve
+                    </button>
+                    <button type="button" class="btn-table btn-revisi" onclick="openAdminRevisiModal('${item.id}')">
+                        <i class="fa-solid fa-rotate"></i> Revisi
+                    </button>
+                `;
+            }
+
+            return `<div class="action-group">${buttons}</div>`;
+        }
+
+        function getRoleScopedLogs() {
+            if (currentUser.role === 'PIC') {
+                return parkirLogs.filter(item =>
+                    item.usernamePic === currentUser.username ||
+                    (item.company || '').toUpperCase() === (currentUser.company || '').toUpperCase()
+                );
+            }
+            return parkirLogs;
+        }
+
+        function getFilteredLogs() {
+            const scoped = getRoleScopedLogs();
+            const fComp = document.getElementById('filterCompany').value;
+            const fJenis = document.getElementById('filterJenisInspeksi').value;
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fWkStat = document.getElementById('filterWeeklyStatus').value;
+            const fRev = document.getElementById('filterReviewStatus').value;
+            const fKey = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+            return scoped.filter(item => {
+                if (!item) return false;
+                if (fComp !== 'ALL' && (item.company || '').toUpperCase() !== fComp.toUpperCase()) return false;
+                const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+                if (fJenis !== 'ALL' && !jenisArr.includes(fJenis)) return false;
+                if (fDateStart && item.tanggal < fDateStart) return false;
+                if (fDateEnd && item.tanggal > fDateEnd) return false;
+                const wkStatus = computeWeeklyDeadlineStatus(item).status;
+                if (fWkStat !== 'ALL' && wkStatus !== fWkStat) return false;
+                if (fRev !== 'ALL' && item.status !== fRev) return false;
+
+                if (fKey) {
+                    const lokasiAll = [
+                        ...(item.parkirEntries || []).map(p => `${p.lokasi} ${p.temuanPositif}`),
+                        ...(item.cahayaEntries || []).map(c => `${c.lokasi} ${c.temuanPositif}`)
+                    ].join(' ');
+                    const haystack = [
+                        item.id,
+                        item.company,
+                        item.namaPic,
+                        wkStatus,
+                        ...jenisArr,
+                        ...(item.pengawas || []),
+                        ...(item.drivers || []),
+                        ...(item.allTemuanNegatif || []),
+                        item.temuanPositif || '',
+                        lokasiAll
+                    ].join(' ').toLowerCase();
+
+                    if (!haystack.includes(fKey)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function buildPersonelCell(item) {
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+            return `
+                <div class="unit-pill-list">
+                    <div class="unit-pill-item">
+                        <div style="font-size:0.75rem; color:#0284c7;"><strong>Pengawas (${pngList.length}):</strong> ${escapeHtml(pngList.join(', ') || '-')}</div>
+                        <div style="font-size:0.75rem; color:#065f46; margin-top:3px;"><strong>Driver (${drvList.length}):</strong> ${escapeHtml(drvList.join(', ') || '-')}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildJenisTemuanCell(item) {
+            const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+            const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+            const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+            const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+
+            const badgesHtml = jenisArr.map(j =>
+                j === 'AREA PARKIR'
+                    ? `<span class="jenis-badge jenis-parkir"><i class="fa-solid fa-square-parking"></i> AREA PARKIR</span>`
+                    : `<span class="jenis-badge jenis-cahaya"><i class="fa-solid fa-lightbulb"></i> PENCAHAYAAN</span>`
+            ).join(' ');
+
+            const locSummary = [
+                ...pEntries.map(p => `Parkir: ${p.lokasi}`),
+                ...cEntries.map(c => `Cahaya: ${c.lokasi}`)
+            ].join(' • ');
+
+            const negHtml = negList.length > 0
+                ? `<div style="margin-top:6px;">${negList.slice(0, 2).map(n => `<div class="temuan-pill-item">${escapeHtml(n)}</div>`).join('')}${negList.length > 2 ? `<small style="color:#b91c1c; font-weight:700;">+${negList.length - 2} temuan negatif lainnya</small>` : ''}</div>`
+                : `<div class="temuan-positif-box" style="margin-top:6px;">${escapeHtml(item.temuanPositif || 'Standar Terpenuhi')}</div>`;
+
+            return `
+                <div>
+                    <div>${badgesHtml || '-'}</div>
+                    <div style="font-size:0.76rem; font-weight:700; color:var(--text-dark); margin-top:5px;">${escapeHtml(locSummary || '-')}</div>
+                    ${negHtml}
+                </div>
+            `;
+        }
+
+        function buildPhotoCell(photos, label) {
+            const list = Array.isArray(photos) ? photos : [];
+            if (list.length === 0) return `<span style="color:#94a3b8; font-size:0.75rem;">-</span>`;
+
+            return `
+                <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">${list.length} Foto ${label}</div>
+                <div class="eviden-thumb-row">
+                    ${list.slice(0, 3).map(src => `<img src="${src}" class="eviden-thumb" onclick="event.stopPropagation(); openPhotoLightbox('${src}')" alt="${label}">`).join('')}
+                </div>
+            `;
+        }
+
+        function buildReviewStatusBadge(status) {
+            let cls = 'badge-pending';
+            if (status === 'APPROVED') cls = 'badge-approved';
+            if (status === 'REVISI') cls = 'badge-revisi';
+            return `<span class="status-badge ${cls}">${escapeHtml(status)}</span>`;
+        }
+
+        function buildCombinedStatusCell(item) {
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            return `
+                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                    ${buildWeeklyStatusBadge(wkEval.status)}
+                    ${buildReviewStatusBadge(item.status)}
+                </div>
+            `;
+        }
+
+        function renderAllViews() {
+            const scoped = getRoleScopedLogs();
+            const filtered = getFilteredLogs();
+
+            const totalParkir = filtered.reduce((acc, item) => acc + (Array.isArray(item.parkirEntries) ? item.parkirEntries.length : 0), 0);
+            const totalCahaya = filtered.reduce((acc, item) => acc + (Array.isArray(item.cahayaEntries) ? item.cahayaEntries.length : 0), 0);
+            const totalNegatif = filtered.reduce((acc, item) => acc + (Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif.length : 0), 0);
+
+            document.getElementById('kpiTotalLaporan').innerText = filtered.length;
+            document.getElementById('kpiTotalParkir').innerText = totalParkir;
+            document.getElementById('kpiTotalCahaya').innerText = totalCahaya;
+            document.getElementById('kpiTotalNegatif').innerText = totalNegatif;
+
+            const activeQueue = filtered.filter(i => i.status !== 'APPROVED');
+            document.getElementById('badgeQueueCount').innerText = scoped.filter(i => i.status !== 'APPROVED').length;
+            document.getElementById('badgeSlideCount').innerText = filtered.length;
+            document.getElementById('badgeLogCount').innerText = scoped.length;
+
+            const qBody = document.getElementById('dashboardQueueBody');
+            if (activeQueue.length === 0) {
+                qBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            <div style="margin-bottom:8px;">${buildWeeklyStatusBadge('NOT SEND')}</div>
+                            Belum ada laporan Inspeksi Area Parkir &amp; Pencahayaan aktif pada antrean review saat ini.<br>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                qBody.innerHTML = activeQueue.map(item => {
+                    const jamStr = extractTimeFromItem(item) || '-';
+                    const hariTgl = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                    return `
+                        <tr style="cursor:pointer;" onclick="openParkirDetailModal('${item.id}')">
+                            <td>
+                                <strong>${escapeHtml(hariTgl)}</strong>
+                                <div style="font-size:0.72rem; color:#0284c7; font-weight:800; margin-top:2px;">Jam ${escapeHtml(jamStr)} WITA (${escapeHtml(item.tanggal)})</div>
+                            </td>
+                            <td><strong>${escapeHtml(item.company)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(item.namaPic || item.usernamePic)}</small></td>
+                            <td>${buildPersonelCell(item)}</td>
+                            <td style="max-width:300px;">${buildJenisTemuanCell(item)}</td>
+                            <td>${buildPhotoCell(item.evidenPhotos, 'Inspeksi')}</td>
+                            <td>${buildCombinedStatusCell(item)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(item)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderVisualSlideView(filtered);
+
+            const logBody = document.getElementById('logHistoryBody');
+            if (filtered.length === 0) {
+                logBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            Tidak ada data Log History Inspeksi Area Parkir &amp; Pencahayaan yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                logBody.innerHTML = filtered.map(item => {
+                    const jamStr = extractTimeFromItem(item) || '-';
+                    const hariTgl = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                    return `
+                        <tr style="cursor:pointer;" onclick="openParkirDetailModal('${item.id}')">
+                            <td>
+                                <strong>${escapeHtml(item.id)}</strong><br>
+                                <small>${escapeHtml(hariTgl)}</small>
+                                <div style="font-size:0.71rem; color:#059669; font-weight:800;">Jam ${escapeHtml(jamStr)} WITA</div>
+                            </td>
+                            <td><strong>${escapeHtml(item.company)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(item.namaPic || item.usernamePic)}</small></td>
+                            <td>${buildPersonelCell(item)}</td>
+                            <td style="max-width:300px;">${buildJenisTemuanCell(item)}</td>
+                            <td>${buildPhotoCell(item.evidenPhotos, 'Inspeksi')}</td>
+                            <td>${buildCombinedStatusCell(item)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(item)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (currentUser.role === 'ADMIN') {
+                renderCompanyStatusTable();
+            }
+        }
+
+        function renderCompanyStatusTable() {
+            const tbody = document.getElementById('companyStatusTableBody');
+            if (!tbody) return;
+
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fComp = document.getElementById('filterCompany').value;
+            const fWkStat = document.getElementById('filterWeeklyStatus').value;
+            const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
+
+            const companyMap = new Map();
+            REGISTERED_COMPANIES.forEach(c => {
+                companyMap.set(c.company.toUpperCase(), {
+                    company: c.company.toUpperCase(),
+                    pic: c.pic
+                });
+            });
+            parkirLogs.forEach(log => {
+                const key = (log.company || '').toUpperCase();
+                if (key && !companyMap.has(key)) {
+                    companyMap.set(key, {
+                        company: key,
+                        pic: `${log.namaPic || log.usernamePic || '-'}`
+                    });
+                }
+            });
+
+            let rows = Array.from(companyMap.values()).map(item => {
+                const matchingLogs = parkirLogs.filter(l => {
+                    if ((l.company || '').toUpperCase() !== item.company) return false;
+                    if (fDateStart && l.tanggal < fDateStart) return false;
+                    if (fDateEnd && l.tanggal > fDateEnd) return false;
+                    return true;
+                });
+
+                const hasReported = matchingLogs.length > 0;
+                const pCount = matchingLogs.reduce((sum, l) => sum + (Array.isArray(l.parkirEntries) ? l.parkirEntries.length : 0), 0);
+                const cCount = matchingLogs.reduce((sum, l) => sum + (Array.isArray(l.cahayaEntries) ? l.cahayaEntries.length : 0), 0);
+                const latest = hasReported ? matchingLogs[0] : null;
+                const latestReport = latest
+                    ? `${latest.hariTanggalLabel || formatHariTanggalIndo(latest.tanggal)} (${extractTimeFromItem(latest) || '-'} WITA)`
+                    : '-';
+                const wkEval = latest ? computeWeeklyDeadlineStatus(latest) : { status: 'NOT SEND', subMeta: '' };
+
+                return {
+                    ...item,
+                    count: matchingLogs.length,
+                    pCount,
+                    cCount,
+                    latestReport,
+                    hasReported,
+                    weeklyStatus: wkEval.status,
+                    weeklySubMeta: wkEval.subMeta
+                };
+            });
+
+            if (fComp !== 'ALL') {
+                rows = rows.filter(r => r.company === fComp.toUpperCase());
+            }
+            if (fWkStat !== 'ALL') {
+                rows = rows.filter(r => r.weeklyStatus === fWkStat);
+            }
+
+            const reportedCount = rows.filter(r => r.hasReported).length;
+            const badgeStatus = document.getElementById('badgeStatusCount');
+            if (badgeStatus) badgeStatus.innerText = `${reportedCount}/${rows.length}`;
+
+            if (fReportStatus === 'SUDAH') {
+                rows = rows.filter(r => r.hasReported);
+            } else if (fReportStatus === 'BELUM') {
+                rows = rows.filter(r => !r.hasReported);
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:28px 16px; color:var(--text-muted);">
+                            Tidak ada data perusahaan yang sesuai dengan filter status pelaporan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    <td><strong>${escapeHtml(r.company)}</strong></td>
+                    <td>${escapeHtml(r.pic)}</td>
+                    <td><strong>${r.count}</strong> Laporan</td>
+                    <td><strong>${r.pCount}</strong> Parkir • <strong>${r.cCount}</strong> Cahaya</td>
+                    <td>${escapeHtml(r.latestReport)}</td>
+                    <td>
+                        ${buildWeeklyStatusBadge(r.weeklyStatus)}
+                        ${r.weeklySubMeta ? `<div style="font-size:0.69rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(r.weeklySubMeta)}</div>` : ''}
+                    </td>
+                    <td>
+                        ${r.hasReported
+                            ? `<span class="status-badge badge-approved"><i class="fa-solid fa-circle-check"></i> SUDAH MELAPORKAN</span>`
+                            : `<span class="status-badge badge-belum"><i class="fa-solid fa-circle-xmark"></i> BELUM MELAPORKAN (NOT SEND)</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderVisualSlideView(filteredList) {
+            const canvas = document.getElementById('slideCanvasContainer');
+            const dotsEl = document.getElementById('slideDotsContainer');
+            const posLabel = document.getElementById('slidePositionLabel');
+
+            if (!filteredList || filteredList.length === 0) {
+                posLabel.innerText = 'Slide 0 dari 0';
+                dotsEl.innerHTML = '';
+                canvas.innerHTML = `
+                    <div style="text-align:center; padding:65px 20px; color:var(--text-muted);">
+                        <i class="fa-solid fa-tv" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:12px; display:block;"></i>
+                        <strong style="font-size:1rem; color:var(--text-dark);">Belum Ada Data Slide Inspeksi Area Parkir &amp; Pencahayaan</strong>
+                    </div>
+                `;
+                return;
+            }
+
+            if (currentSlideIndex >= filteredList.length) currentSlideIndex = 0;
+            if (currentSlideIndex < 0) currentSlideIndex = filteredList.length - 1;
+
+            const item = filteredList[currentSlideIndex];
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+            const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+            const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+            const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+            const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+            const evidenList = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            const jamStr = extractTimeFromItem(item) || '-';
+            const hariTgl = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+
+            posLabel.innerText = `Slide ${currentSlideIndex + 1} dari ${filteredList.length}`;
+
+            canvas.innerHTML = `
+                <div class="slide-header-bar">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+                            <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(item.id)}
+                            </span>
+                            <span style="background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(hariTgl)} • Jam ${escapeHtml(jamStr)} WITA
+                            </span>
+                            ${buildWeeklyStatusBadge(wkEval.status)}
+                            ${buildReviewStatusBadge(item.status)}
+                        </div>
+                        <h2 style="font-size:1.18rem; font-weight:800; color:var(--primary-dark);">
+                            ${escapeHtml(item.company)} — ${escapeHtml(jenisArr.join(' & ') || 'Inspeksi')}
+                        </h2>
+                        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+                            <i class="fa-regular fa-calendar"></i> Tanggal: <strong>${escapeHtml(item.tanggal)}</strong> &nbsp;|&nbsp;
+                            <i class="fa-solid fa-user-check"></i> PIC: <strong>${escapeHtml(item.namaPic || item.usernamePic)}</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <div style="background:#e0f2fe; border:1px solid #bae6fd; padding:8px 14px; border-radius:12px; text-align:center;">
+                            <span style="display:block; font-size:0.68rem; font-weight:800; color:#075985;">PENGAWAS</span>
+                            <strong style="font-size:1.25rem; color:#0284c7;">${pngList.length}</strong>
+                        </div>
+                        <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 14px; border-radius:12px; text-align:center;">
+                            <span style="display:block; font-size:0.68rem; font-weight:800; color:#065f46;">DRIVER</span>
+                            <strong style="font-size:1.25rem; color:#059669;">${drvList.length}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-grid-2">
+                    <div>
+                        <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+                            <strong style="display:block; font-size:0.75rem; color:#0284c7; text-transform:uppercase; margin-bottom:4px;">
+                                <i class="fa-solid fa-user-shield"></i> Nama Pengawas (${pngList.length}):
+                            </strong>
+                            <p style="font-size:0.84rem; font-weight:700; color:var(--text-dark);">
+                                ${escapeHtml(pngList.join(', ') || '-')}
+                            </p>
+                        </div>
+
+                        <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+                            <strong style="display:block; font-size:0.75rem; color:#065f46; text-transform:uppercase; margin-bottom:4px;">
+                                <i class="fa-solid fa-id-card"></i> Nama Driver (${drvList.length}):
+                            </strong>
+                            <p style="font-size:0.84rem; font-weight:700; color:var(--text-dark);">
+                                ${escapeHtml(drvList.join(', ') || '-')}
+                            </p>
+                        </div>
+
+                        ${pEntries.length > 0 ? `
+                            <div style="background:#f0f9ff; border-left:4px solid #0284c7; padding:11px 14px; border-radius:8px; margin-bottom:10px;">
+                                <strong style="display:block; font-size:0.74rem; color:#0369a1; text-transform:uppercase; margin-bottom:5px;">
+                                    Area Parkir (${pEntries.length} Lokasi):
+                                </strong>
+                                <ul style="margin-left:16px; font-size:0.82rem; line-height:1.45;">
+                                    ${pEntries.map(p => `<li><strong>${escapeHtml(p.lokasi)}:</strong> ${escapeHtml(p.temuanPositif)}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${cEntries.length > 0 ? `
+                            <div style="background:#fffbeb; border-left:4px solid #d97706; padding:11px 14px; border-radius:8px; margin-bottom:10px;">
+                                <strong style="display:block; font-size:0.74rem; color:#b45309; text-transform:uppercase; margin-bottom:5px;">
+                                    Pencahayaan (${cEntries.length} Lokasi):
+                                </strong>
+                                <ul style="margin-left:16px; font-size:0.82rem; line-height:1.45;">
+                                    ${cEntries.map(c => `<li><strong>${escapeHtml(c.lokasi)}:</strong> ${escapeHtml(c.temuanPositif)}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+
+                        ${negList.length > 0 ? `
+                            <div style="background:#fef2f2; border-left:4px solid #ef4444; padding:11px 14px; border-radius:8px;">
+                                <strong style="display:block; font-size:0.74rem; color:#991b1b; text-transform:uppercase; margin-bottom:5px;">
+                                    Temuan Negatif (${negList.length}):
+                                </strong>
+                                <ul style="margin-left:16px; font-size:0.81rem; color:#7f1d1d; line-height:1.45;">
+                                    ${negList.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div>
+                        <div class="slide-evidence-box" style="margin-bottom:0;">
+                            <h4><i class="fa-solid fa-camera" style="color:var(--primary-mid);"></i> Eviden Inspeksi (${evidenList.length} Foto)</h4>
+                            <div class="slide-photo-grid">
+                                ${evidenList.map(src => `<img src="${src}" onclick="openPhotoLightbox('${src}')" alt="Eviden Inspeksi">`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            dotsEl.innerHTML = filteredList.map((_, idx) => `
+                <div class="slide-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})"></div>
+            `).join('');
+        }
+
+        function prevSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex - 1 + filtered.length) % filtered.length;
+            renderVisualSlideView(filtered);
+        }
+
+        function nextSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex + 1) % filtered.length;
+            renderVisualSlideView(filtered);
+        }
+
+        function goToSlide(idx) {
+            currentSlideIndex = idx;
+            renderVisualSlideView(getFilteredLogs());
+        }
+
+        function toggleAutoPlaySlide() {
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (autoSlideTimer) {
+                stopAutoPlaySlide();
+            } else {
+                autoSlideTimer = setInterval(() => {
+                    nextSlide();
+                }, 5000);
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> Stop Auto`;
+            }
+        }
+
+        function stopAutoPlaySlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-play"></i> Auto Slide`;
+        }
+
+        function openDownloadVisualModal() {
+            if (currentUser.role !== 'ADMIN') return;
+
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) {
+                alert('Tidak ada data laporan inspeksi yang tersedia untuk didownload pada filter saat ini.');
+                return;
+            }
+
+            selectDownloadFormat('PDF');
+            document.getElementById('chkSelectAllCompanies').checked = true;
+
+            const companyCounts = {};
+            filtered.forEach(item => {
+                const c = (item.company || 'LAINNYA').toUpperCase();
+                companyCounts[c] = (companyCounts[c] || 0) + 1;
+            });
+
+            const checklistEl = document.getElementById('downloadCompanyChecklist');
+            const companies = Object.keys(companyCounts);
+
+            checklistEl.innerHTML = companies.map(comp => `
+                <label class="company-check-row">
+                    <span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);">
+                        <input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllCompaniesCheckbox()" style="accent-color:#059669; width:16px; height:16px;">
+                        ${escapeHtml(comp)}
+                    </span>
+                    <span class="tab-count-pill" style="background:#e2e8f0; color:#0f172a;">${companyCounts[comp]} Laporan</span>
+                </label>
+            `).join('');
+
+            openModal('downloadVisualModal');
+        }
+
+        function selectDownloadFormat(fmt) {
+            const radios = document.getElementsByName('dlFormatType');
+            radios.forEach(r => { r.checked = (r.value === fmt); });
+            document.getElementById('cardFormatPdf').classList.toggle('selected', fmt === 'PDF');
+            document.getElementById('cardFormatExcel').classList.toggle('selected', fmt === 'EXCEL');
+        }
+
+        function toggleAllDownloadCompanies(masterChk) {
+            document.querySelectorAll('.dl-company-chk').forEach(chk => {
+                chk.checked = masterChk.checked;
+            });
+        }
+
+        function syncSelectAllCompaniesCheckbox() {
+            const all = Array.from(document.querySelectorAll('.dl-company-chk'));
+            const master = document.getElementById('chkSelectAllCompanies');
+            if (master && all.length > 0) {
+                master.checked = all.every(c => c.checked);
+            }
+        }
+
+        function getSelectedDownloadFormat() {
+            const selected = Array.from(document.getElementsByName('dlFormatType')).find(r => r.checked);
+            return selected ? selected.value : 'PDF';
+        }
+
+        function getSelectedDownloadCompanies() {
+            return Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value);
+        }
+
+        async function executeVisualDownload() {
+            const formatType = getSelectedDownloadFormat();
+            const selectedCompanies = getSelectedDownloadCompanies();
+
+            if (selectedCompanies.length === 0) {
+                alert('Pilih minimal 1 perusahaan terlebih dahulu!');
+                return;
+            }
+
+            const recordsToExport = getFilteredLogs().filter(item =>
+                selectedCompanies.includes((item.company || '').toUpperCase())
+            );
+
+            if (recordsToExport.length === 0) {
+                alert('Tidak ada data laporan untuk perusahaan yang dipilih.');
+                return;
+            }
+
+            const btn = document.getElementById('btnExecuteDownload');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+
+            try {
+                if (formatType === 'PDF') {
+                    await generateVisualPdfReport(recordsToExport, selectedCompanies);
+                } else {
+                    await generateVisualExcelReport(recordsToExport, selectedCompanies);
+                }
+                closeModal('downloadVisualModal');
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan saat membuat file download: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function getImageDimensions(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve({ width: img.naturalWidth || 4, height: img.naturalHeight || 3, ok: true });
+                img.onerror = () => resolve({ width: 4, height: 3, ok: false });
+                img.src = dataUrl;
+            });
+        }
+
+        async function generateVisualPdfReport(records, selectedCompanies) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 14;
+            const contentWidth = pageWidth - margin * 2;
+            const footerReserved = 15;
+
+            const C = {
+                darkGreen: [6, 78, 59],
+                midGreen: [5, 150, 105],
+                lightGreen: [16, 185, 129],
+                softGreen: [236, 253, 245],
+                borderGreen: [167, 243, 208],
+                softBlue: [240, 249, 255],
+                softAmber: [255, 251, 235],
+                softRed: [254, 242, 242],
+                slate900: [15, 23, 42],
+                slate700: [51, 65, 85],
+                slate500: [100, 116, 139],
+                slate200: [226, 232, 240],
+                slate100: [241, 245, 249],
+                slate50: [248, 250, 252],
+                white: [255, 255, 255]
+            };
+
+            const getBadgeStyle = (st) => {
+                const s = (st || '').toUpperCase();
+                if (s === 'OK' || s === 'APPROVED') return { bg: [209, 250, 229], fg: [6, 95, 70], text: s };
+                if (s === 'LATE_YELLOW' || s === 'LATE' || s === 'PENDING') return { bg: [254, 243, 199], fg: [180, 83, 9], text: s === 'LATE_YELLOW' ? 'LATE' : s };
+                if (s === 'REVISI') return { bg: [224, 242, 254], fg: [3, 105, 161], text: 'REVISI' };
+                if (s === 'N/A') return { bg: [15, 23, 42], fg: [255, 255, 255], text: 'N/A' };
+                return { bg: [239, 246, 255], fg: [29, 78, 216], text: s || 'NOT SEND' };
+            };
+
+            const drawContinuationHeader = () => {
+                doc.setFillColor(...C.darkGreen);
+                doc.rect(0, 0, pageWidth, 11, 'F');
+                doc.setFillColor(...C.lightGreen);
+                doc.rect(0, 11, pageWidth, 0.8, 'F');
+                doc.setTextColor(...C.white);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.text('INSPEKSI AREA PARKIR & PENCAHAYAAN — #SIAGASALINGMENJAGA', margin, 7.2);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.text(`Periode Cetak: ${getTodayDateString()}`, pageWidth - margin, 7.2, { align: 'right' });
+            };
+
+            const ensureSpace = (neededHeight) => {
+                if (y + neededHeight > pageHeight - footerReserved) {
+                    doc.addPage();
+                    drawContinuationHeader();
+                    y = 17;
+                    return true;
+                }
+                return false;
+            };
+
+            doc.setFillColor(...C.darkGreen);
+            doc.rect(0, 0, pageWidth, 34, 'F');
+            doc.setFillColor(...C.lightGreen);
+            doc.rect(0, 34, pageWidth, 1.5, 'F');
+
+            doc.setFillColor(...C.midGreen);
+            doc.roundedRect(pageWidth - margin - 46, 7, 46, 8, 2, 2, 'F');
+            doc.setTextColor(...C.white);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.text('#SIAGASALINGMENJAGA', pageWidth - margin - 23, 12.2, { align: 'center' });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14.5);
+            doc.text('LAPORAN INSPEKSI AREA PARKIR & PENCAHAYAAN', margin, 13);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.8);
+            doc.setTextColor(209, 250, 229);
+            doc.text('Inspeksi Jalan Negara & Jalan Hauling — Area Parkir & Pencahayaan', margin, 19.2);
+
+            const fStart = document.getElementById('filterDateStart')?.value || '';
+            const fEnd = document.getElementById('filterDateEnd')?.value || '';
+            const periodeLabel = (fStart || fEnd) ? `${fStart || 'Awal'} s/d ${fEnd || 'Sekarang'}` : 'Semua Periode';
+            const compSummary = selectedCompanies.length > 2
+                ? `${selectedCompanies.length} Perusahaan Terpilih`
+                : selectedCompanies.join(', ');
+
+            doc.setFontSize(8);
+            doc.setTextColor(...C.white);
+            doc.text(`Perusahaan: ${compSummary}`, margin, 26);
+            doc.text(`Filter Periode: ${periodeLabel}   |   Dicetak: ${new Date().toLocaleString('id-ID')} WITA`, margin, 30.8);
+
+            let y = 41;
+
+            const totalLaporan = records.length;
+            const totalParkir = records.reduce((s, r) => s + (Array.isArray(r.parkirEntries) ? r.parkirEntries.length : 0), 0);
+            const totalCahaya = records.reduce((s, r) => s + (Array.isArray(r.cahayaEntries) ? r.cahayaEntries.length : 0), 0);
+            const totalNegatif = records.reduce((s, r) => s + (Array.isArray(r.allTemuanNegatif) ? r.allTemuanNegatif.length : 0), 0);
+
+            const kpiItems = [
+                { label: 'TOTAL LAPORAN', val: String(totalLaporan), sub: `${selectedCompanies.length} Perusahaan`, accent: C.midGreen, bg: [236, 253, 245] },
+                { label: 'TITIK AREA PARKIR', val: String(totalParkir), sub: 'Lokasi Diinspeksi', accent: [2, 132, 199], bg: [240, 249, 255] },
+                { label: 'TITIK PENCAHAYAAN', val: String(totalCahaya), sub: 'Titik Lampu / Reflektor', accent: [217, 119, 6], bg: [255, 251, 235] },
+                { label: 'TEMUAN NEGATIF', val: String(totalNegatif), sub: 'Catatan Tindak Lanjut', accent: [220, 38, 38], bg: [254, 242, 242] }
+            ];
+
+            const kpiGap = 3.5;
+            const kpiW = (contentWidth - kpiGap * (kpiItems.length - 1)) / kpiItems.length;
+            const kpiH = 19;
+
+            kpiItems.forEach((k, i) => {
+                const kx = margin + i * (kpiW + kpiGap);
+                doc.setFillColor(...k.bg);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(kx, y, kpiW, kpiH, 2.5, 2.5, 'FD');
+
+                doc.setFillColor(...k.accent);
+                doc.rect(kx + 2, y, kpiW - 4, 1.2, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.5);
+                doc.setTextColor(...C.slate500);
+                doc.text(k.label, kx + 3, y + 5.8);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(...C.slate900);
+                doc.text(k.val, kx + 3, y + 12.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.8);
+                doc.setTextColor(...k.accent);
+                doc.text(k.sub, kx + 3, y + 16.5);
+            });
+
+            y += kpiH + 7;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.8);
+            doc.setTextColor(...C.darkGreen);
+            doc.text('TABEL REKAPITULASI INSPEKSI AREA PARKIR & PENCAHAYAAN', margin, y);
+            doc.setDrawColor(...C.borderGreen);
+            doc.setLineWidth(0.5);
+            doc.line(margin, y + 2, pageWidth - margin, y + 2);
+            y += 5;
+
+            const tCols = [
+                { title: 'NO', w: 8 },
+                { title: 'HARI, TANGGAL & JAM', w: 31 },
+                { title: 'PERUSAHAAN / PIC', w: 34 },
+                { title: 'PENGAWAS & DRIVER', w: 37 },
+                { title: 'JENIS, LOKASI & TEMUAN', w: 50 },
+                { title: 'STATUS', w: 22 }
+            ];
+
+            const drawTableHeader = () => {
+                doc.setFillColor(...C.darkGreen);
+                doc.rect(margin, y, contentWidth, 8.5, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.6);
+                doc.setTextColor(...C.white);
+
+                let cx = margin;
+                tCols.forEach((col, cIdx) => {
+                    if (cIdx > 0) {
+                        doc.setDrawColor(...C.midGreen);
+                        doc.setLineWidth(0.2);
+                        doc.line(cx, y, cx, y + 8.5);
+                    }
+                    doc.text(col.title, cx + 1.8, y + 5.4);
+                    cx += col.w;
+                });
+                y += 8.5;
+            };
+
+            ensureSpace(18);
+            drawTableHeader();
+
+            for (let idx = 0; idx < records.length; idx++) {
+                const item = records[idx];
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+                const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+                const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+                const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+                const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const wkEval = computeWeeklyDeadlineStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+                const hariTgl = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+
+                const col0Lines = [String(idx + 1)];
+                const col1Lines = doc.splitTextToSize(`${item.id || '-'}\n${hariTgl}\nJam ${jamStr} WITA`, tCols[1].w - 3.6);
+                const col2Lines = doc.splitTextToSize(`${item.company || '-'}\nPIC: ${item.namaPic || item.usernamePic || '-'}`, tCols[2].w - 3.6);
+                const col3Lines = doc.splitTextToSize(`Pengawas (${pngList.length}): ${pngList.join(', ') || '-'}\nDriver (${drvList.length}): ${drvList.join(', ') || '-'}`, tCols[3].w - 3.6);
+
+                const lokasiRingkas = [
+                    ...pEntries.map(p => `[Parkir] ${p.lokasi}: ${p.temuanPositif}`),
+                    ...cEntries.map(c => `[Cahaya] ${c.lokasi}: ${c.temuanPositif}`)
+                ].join('\n');
+                const temuanRingkas = [
+                    `Jenis: ${jenisArr.join(' & ') || '-'}`,
+                    lokasiRingkas || '-',
+                    negList.length > 0 ? `Negatif (${negList.length}): ${negList.join('; ')}` : 'Negatif: Nihil',
+                    `Eviden: ${photos.length} Foto`
+                ].join('\n');
+                const col4Lines = doc.splitTextToSize(temuanRingkas, tCols[4].w - 3.6);
+
+                const wkText = wkEval.status === 'LATE_YELLOW' ? 'LATE' : (wkEval.status || 'NOT SEND');
+                const revText = item.status || 'PENDING';
+                const col5Lines = doc.splitTextToSize(`Weekly:\n${wkText}\nReview:\n${revText}`, tCols[5].w - 3.6);
+
+                const allColsLines = [col0Lines, col1Lines, col2Lines, col3Lines, col4Lines, col5Lines];
+                const maxLines = Math.max(...allColsLines.map(l => l.length));
+                const lineH = 3.5;
+                const rowH = Math.max(12, maxLines * lineH + 4.5);
+
+                if (y + rowH > pageHeight - footerReserved) {
+                    doc.addPage();
+                    drawContinuationHeader();
+                    y = 17;
+                    drawTableHeader();
+                }
+
+                if (idx % 2 === 1) {
+                    doc.setFillColor(...C.slate50);
+                } else {
+                    doc.setFillColor(...C.white);
+                }
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.28);
+                doc.rect(margin, y, contentWidth, rowH, 'FD');
+
+                let cx = margin;
+                allColsLines.forEach((lines, cIdx) => {
+                    if (cIdx > 0) {
+                        doc.setDrawColor(...C.slate200);
+                        doc.setLineWidth(0.25);
+                        doc.line(cx, y, cx, y + rowH);
+                    }
+                    doc.setFont('helvetica', cIdx === 0 ? 'bold' : 'normal');
+                    doc.setFontSize(6.8);
+                    doc.setTextColor(...C.slate900);
+                    doc.text(lines, cx + 1.8, y + 4.2);
+                    cx += tCols[cIdx].w;
+                });
+
+                y += rowH;
+            }
+
+            y += 8;
+
+            ensureSpace(16);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.8);
+            doc.setTextColor(...C.darkGreen);
+            doc.text('RINCIAN TABEL INSPEKSI & DOKUMENTASI EVIDEN FOTO', margin, y);
+            doc.setDrawColor(...C.borderGreen);
+            doc.setLineWidth(0.5);
+            doc.line(margin, y + 2, pageWidth - margin, y + 2);
+            y += 6.5;
+
+            for (let idx = 0; idx < records.length; idx++) {
+                const item = records[idx];
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+                const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+                const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+                const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+                const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const wkEval = computeWeeklyDeadlineStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+                const hariTgl = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+
+                const wkStyle = getBadgeStyle(wkEval.status);
+                const revStyle = getBadgeStyle(item.status || 'PENDING');
+
+                const detailRows = [
+                    { label: 'Jenis Inspeksi', val: jenisArr.join(' & ') || '-' },
+                    { label: `Nama Pengawas (${pngList.length})`, val: pngList.join(', ') || '-' },
+                    { label: `Nama Driver (${drvList.length})`, val: drvList.join(', ') || '-' }
+                ];
+
+                if (pEntries.length > 0) {
+                    const pText = pEntries.map((p, i) =>
+                        `${i + 1}. ${p.lokasi} — Positif: ${p.temuanPositif}${p.combinedNeg.length ? ` | Negatif: ${p.combinedNeg.join('; ')}` : ''}`
+                    ).join('\n');
+                    detailRows.push({ label: `Area Parkir (${pEntries.length} Lokasi)`, val: pText, tint: 'blue' });
+                }
+
+                if (cEntries.length > 0) {
+                    const cText = cEntries.map((c, i) =>
+                        `${i + 1}. ${c.lokasi} — Positif: ${c.temuanPositif}${c.combinedNeg.length ? ` | Negatif: ${c.combinedNeg.join('; ')}` : ''}`
+                    ).join('\n');
+                    detailRows.push({ label: `Pencahayaan (${cEntries.length} Lokasi)`, val: cText, tint: 'amber' });
+                }
+
+                detailRows.push({
+                    label: `Temuan Negatif (${negList.length})`,
+                    val: negList.length > 0 ? negList.map((n, i) => `${i + 1}. ${n}`).join('\n') : 'Tidak ada temuan negatif (Standar Terpenuhi)',
+                    tint: negList.length > 0 ? 'red' : 'green'
+                });
+
+                if (item.catatanAdmin && item.catatanAdmin !== '-') {
+                    detailRows.push({ label: 'Catatan Admin', val: item.catatanAdmin, tint: 'amber' });
+                }
+
+                const labelColW = 46;
+                const valColW = contentWidth - labelColW;
+                let tableBodyH = 0;
+                const preparedRows = detailRows.map(r => {
+                    const wrapped = doc.splitTextToSize(r.val || '-', valColW - 6);
+                    const rh = Math.max(7.5, wrapped.length * 3.9 + 3.6);
+                    tableBodyH += rh;
+                    return { ...r, wrapped, rh };
+                });
+
+                const cardHeaderH = 12;
+                ensureSpace(Math.min(cardHeaderH + tableBodyH + (photos.length > 0 ? 48 : 4), pageHeight - footerReserved - 18));
+
+                doc.setFillColor(...C.darkGreen);
+                doc.roundedRect(margin, y, contentWidth, cardHeaderH, 2.2, 2.2, 'F');
+                doc.rect(margin, y + cardHeaderH - 2.5, contentWidth, 2.5, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.3);
+                doc.setTextColor(...C.white);
+                doc.text(`#${idx + 1}  ${item.company || '-'}`, margin + 4, y + 5.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(209, 250, 229);
+                doc.text(`ID: ${item.id || '-'}  •  ${hariTgl}  •  Jam ${jamStr} WITA  •  PIC: ${item.namaPic || item.usernamePic || '-'}`, margin + 4, y + 9.8);
+
+                const drawStatusPill = (stObj, rightX, pillY) => {
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(7);
+                    const tw = doc.getTextWidth(stObj.text);
+                    const pw = tw + 6;
+                    const px = rightX - pw;
+                    doc.setFillColor(...stObj.bg);
+                    doc.roundedRect(px, pillY, pw, 5.2, 1.5, 1.5, 'F');
+                    doc.setTextColor(...stObj.fg);
+                    doc.text(stObj.text, px + 3, pillY + 3.7);
+                    return px - 2;
+                };
+
+                let nextPillRight = pageWidth - margin - 3;
+                nextPillRight = drawStatusPill(revStyle, nextPillRight, y + 3.4);
+                drawStatusPill(wkStyle, nextPillRight, y + 3.4);
+
+                y += cardHeaderH;
+
+                preparedRows.forEach(r => {
+                    if (y + r.rh > pageHeight - footerReserved) {
+                        doc.addPage();
+                        drawContinuationHeader();
+                        y = 17;
+                    }
+
+                    doc.setFillColor(...C.slate100);
+                    doc.setDrawColor(...C.slate200);
+                    doc.setLineWidth(0.3);
+                    doc.rect(margin, y, labelColW, r.rh, 'FD');
+
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(7.4);
+                    doc.setTextColor(...C.darkGreen);
+                    doc.text(r.label, margin + 3, y + 4.8);
+
+                    let valBg = C.white;
+                    let valText = C.slate900;
+                    if (r.tint === 'blue') valBg = C.softBlue;
+                    else if (r.tint === 'amber') valBg = C.softAmber;
+                    else if (r.tint === 'red') { valBg = C.softRed; valText = [153, 27, 27]; }
+                    else if (r.tint === 'green') { valBg = C.softGreen; valText = [6, 95, 70]; }
+
+                    doc.setFillColor(...valBg);
+                    doc.setDrawColor(...C.slate200);
+                    doc.rect(margin + labelColW, y, valColW, r.rh, 'FD');
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.8);
+                    doc.setTextColor(...valText);
+                    doc.text(r.wrapped, margin + labelColW + 3, y + 4.8);
+
+                    y += r.rh;
+                });
+
+                if (photos.length > 0) {
+                    const colCount = 2;
+                    const gap = 4;
+                    const boxW = (contentWidth - gap) / colCount;
+                    const imgPad = 2.5;
+                    const captionH = 5.5;
+                    const maxImgH = 44;
+
+                    let col = 0;
+                    let rowImages = [];
+
+                    const flushPhotoRow = async (itemsInRow) => {
+                        if (itemsInRow.length === 0) return;
+                        let maxBoxH = 0;
+                        const prepared = [];
+
+                        for (const pItem of itemsInRow) {
+                            const ratio = pItem.dim.width / pItem.dim.height;
+                            const availW = boxW - imgPad * 2;
+                            let drawW = availW;
+                            let drawH = drawW / ratio;
+                            if (drawH > maxImgH) {
+                                drawH = maxImgH;
+                                drawW = drawH * ratio;
+                            }
+                            const totalBoxH = drawH + imgPad * 2 + captionH;
+                            maxBoxH = Math.max(maxBoxH, totalBoxH);
+                            prepared.push({ ...pItem, drawW, drawH });
+                        }
+
+                        ensureSpace(maxBoxH + 3);
+
+                        prepared.forEach((p, cIdx) => {
+                            const bx = margin + cIdx * (boxW + gap);
+                            doc.setFillColor(...C.slate50);
+                            doc.setDrawColor(...C.slate200);
+                            doc.setLineWidth(0.3);
+                            doc.roundedRect(bx, y + 1.5, boxW, maxBoxH, 2, 2, 'FD');
+
+                            const imgX = bx + (boxW - p.drawW) / 2;
+                            const imgY = y + 1.5 + imgPad;
+                            const fmt = p.dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+                            try {
+                                doc.addImage(p.dataUrl, fmt, imgX, imgY, p.drawW, p.drawH);
+                            } catch (e) {}
+
+                            doc.setFont('helvetica', 'bold');
+                            doc.setFontSize(7.2);
+                            doc.setTextColor(...C.slate700);
+                            doc.text(`Eviden Foto #${p.photoNumber} — ${item.id}`, bx + boxW / 2, y + 1.5 + maxBoxH - 2, { align: 'center' });
+                        });
+
+                        y += maxBoxH + 2.5;
+                    };
+
+                    for (let pIdx = 0; pIdx < photos.length; pIdx++) {
+                        const dataUrl = photos[pIdx];
+                        const dim = await getImageDimensions(dataUrl);
+                        if (!dim.ok) continue;
+
+                        rowImages.push({ dataUrl, dim, photoNumber: pIdx + 1 });
+                        col++;
+                        if (col >= colCount) {
+                            await flushPhotoRow(rowImages);
+                            rowImages = [];
+                            col = 0;
+                        }
+                    }
+
+                    if (rowImages.length > 0) {
+                        await flushPhotoRow(rowImages);
+                    }
+                }
+
+                y += 5;
+            }
+
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.line(margin, pageHeight - 11, pageWidth - margin, pageHeight - 11);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(...C.slate500);
+                doc.text('Inspeksi Area Parkir & Pencahayaan • #SIAGASALINGMENJAGA', margin, pageHeight - 6.5);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkGreen);
+                doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
+            }
+
+            const fileCompanySlug = selectedCompanies.length === 1
+                ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_')
+                : 'Multi_Perusahaan';
+            doc.save(`Inspeksi_Parkir_Cahaya_${fileCompanySlug}_${getTodayDateString()}.pdf`);
+        }
+
+        async function generateVisualExcelReport(records, selectedCompanies) {
+            const rows = records.map((item, idx) => {
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+                const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+                const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+                const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+                const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const wkEval = computeWeeklyDeadlineStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+
+                const photoLinks = photos.map((src, pIdx) => {
+                    if (typeof src === 'string' && src.startsWith('http')) return src;
+                    return `Foto_Eviden_${item.id}_${pIdx + 1} (Tersimpan di Cloud)`;
+                });
+
+                return {
+                    'No': idx + 1,
+                    'ID Laporan': item.id || '-',
+                    'Tanggal Pelaporan': item.tanggal || '-',
+                    'Jam Kirim WITA': jamStr,
+                    'Hari / Tanggal': item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal),
+                    'Perusahaan': item.company || '-',
+                    'Nama PIC': item.namaPic || item.usernamePic || '-',
+                    'Status Weekly': wkEval.status === 'LATE_YELLOW' ? 'LATE' : wkEval.status,
+                    'Status Review': item.status || '-',
+                    'Jenis Inspeksi': jenisArr.join(' & ') || '-',
+                    'Nama Pengawas': pngList.join(', ') || '-',
+                    'Nama Driver': drvList.join(', ') || '-',
+                    'Lokasi Area Parkir': pEntries.map(p => p.lokasi).join(' | ') || '-',
+                    'Lokasi Pencahayaan': cEntries.map(c => c.lokasi).join(' | ') || '-',
+                    'Temuan Negatif': negList.join('\n') || '-',
+                    'Temuan Positif': item.temuanPositif || '-',
+                    'Catatan Admin': item.catatanAdmin || '-',
+                    'Jumlah Foto Eviden': photos.length,
+                    'Link Foto Eviden': photoLinks.join('\n') || '-'
+                };
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            worksheet['!cols'] = [
+                { wch: 6 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 24 },
+                { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 22 },
+                { wch: 28 }, { wch: 30 }, { wch: 32 }, { wch: 32 }, { wch: 42 },
+                { wch: 40 }, { wch: 28 }, { wch: 15 }, { wch: 42 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Inspeksi Parkir & Cahaya');
+
+            const fileCompanySlug = selectedCompanies.length === 1
+                ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_')
+                : 'Multi_Perusahaan';
+            XLSX.writeFile(workbook, `Inspeksi_Parkir_Cahaya_${fileCompanySlug}_${getTodayDateString()}.xlsx`);
+        }
+
+        function openParkirDetailModal(id) {
+            const item = parkirLogs.find(x => x.id === id);
+            if (!item) return;
+
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+            const jenisArr = Array.isArray(item.jenisInspeksi) ? item.jenisInspeksi : [];
+            const pEntries = Array.isArray(item.parkirEntries) ? item.parkirEntries : [];
+            const cEntries = Array.isArray(item.cahayaEntries) ? item.cahayaEntries : [];
+            const negList = Array.isArray(item.allTemuanNegatif) ? item.allTemuanNegatif : [];
+            const evidenList = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            const jamStr = extractTimeFromItem(item) || '-';
+
+            let actionBtnsHtml = '';
+            if (item.status === 'APPROVED') {
+                actionBtnsHtml = `
+                    <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                        <span class="approved-action-pill"><i class="fa-solid fa-circle-check"></i> APPROVED (Terkunci)</span>
+                    </div>
+                `;
+            } else if (currentUser.role === 'PIC') {
+                actionBtnsHtml = `
+                    <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-edit" style="padding:8px 14px;" onclick="closeModal('parkirDetailModal'); triggerEditParkir('${item.id}')">
+                            <i class="fa-solid fa-pen"></i> Ubah
+                        </button>
+                        <button type="button" class="btn-table btn-delete" style="padding:8px 14px;" onclick="closeModal('parkirDetailModal'); deleteParkirRecord('${item.id}')">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                actionBtnsHtml = `
+                    <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-approve" style="padding:8px 14px;" onclick="closeModal('parkirDetailModal'); approveParkirRecord('${item.id}')">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </button>
+                        <button type="button" class="btn-table btn-revisi" style="padding:8px 14px;" onclick="closeModal('parkirDetailModal'); openAdminRevisiModal('${item.id}')">
+                            <i class="fa-solid fa-rotate"></i> Revisi
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('parkirDetailContent').innerHTML = `
+                <div class="detail-row"><div class="detail-label">ID Laporan</div><div class="detail-val"><strong>${escapeHtml(item.id)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Hari, Tanggal &amp; Jam WITA</div><div class="detail-val"><strong>${escapeHtml(item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal))} • ${escapeHtml(jamStr)} WITA</strong> (${escapeHtml(item.tanggal)})</div></div>
+                <div class="detail-row"><div class="detail-label">Status Weekly (INDEX.html)</div><div class="detail-val">${buildWeeklyStatusBadge(wkEval.status)} <small style="color:var(--text-muted);">${escapeHtml(wkEval.subMeta)}</small></div></div>
+                <div class="detail-row"><div class="detail-label">Perusahaan</div><div class="detail-val"><strong>${escapeHtml(item.company)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">PIC Pelapor</div><div class="detail-val">${escapeHtml(item.namaPic || item.usernamePic)}</div></div>
+                <div class="detail-row"><div class="detail-label">Jenis Inspeksi</div><div class="detail-val"><strong>${escapeHtml(jenisArr.join(' & ') || '-')}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Nama Pengawas (${pngList.length})</div><div class="detail-val"><strong>${escapeHtml(pngList.join(', ') || '-')}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Nama Driver (${drvList.length})</div><div class="detail-val"><strong>${escapeHtml(drvList.join(', ') || '-')}</strong></div></div>
+                ${pEntries.length > 0 ? `
+                    <div class="detail-row">
+                        <div class="detail-label">Detail Area Parkir (${pEntries.length})</div>
+                        <div class="detail-val">
+                            ${pEntries.map((p, i) => `<div style="margin-bottom:6px;"><strong>${i + 1}. ${escapeHtml(p.lokasi)}</strong> — Positif: ${escapeHtml(p.temuanPositif)}${p.combinedNeg.length ? `<br><small style="color:#b91c1c;">Negatif: ${escapeHtml(p.combinedNeg.join('; '))}</small>` : ''}</div>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                ${cEntries.length > 0 ? `
+                    <div class="detail-row">
+                        <div class="detail-label">Detail Pencahayaan (${cEntries.length})</div>
+                        <div class="detail-val">
+                            ${cEntries.map((c, i) => `<div style="margin-bottom:6px;"><strong>${i + 1}. ${escapeHtml(c.lokasi)}</strong> — Positif: ${escapeHtml(c.temuanPositif)}${c.combinedNeg.length ? `<br><small style="color:#b91c1c;">Negatif: ${escapeHtml(c.combinedNeg.join('; '))}</small>` : ''}</div>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                <div class="detail-row"><div class="detail-label">Temuan Negatif (${negList.length})</div><div class="detail-val">${escapeHtml(negList.join('\n') || '-')}</div></div>
+                <div class="detail-row"><div class="detail-label">Temuan Positif</div><div class="detail-val">${escapeHtml(item.temuanPositif || '-')}</div></div>
+                <div class="detail-row"><div class="detail-label">Status Review</div><div class="detail-val">${buildReviewStatusBadge(item.status)}</div></div>
+                <div class="detail-row"><div class="detail-label">Catatan Admin</div><div class="detail-val">${escapeHtml(item.catatanAdmin || '-')}</div></div>
+
+                <div style="margin-top:16px;">
+                    <strong style="font-size:0.8rem; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:8px;">
+                        <i class="fa-solid fa-camera"></i> Eviden Inspeksi (${evidenList.length} Foto)
+                    </strong>
+                    <div class="preview-grid">
+                        ${evidenList.map(src => `<div class="preview-item"><img src="${src}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;" alt="Eviden Inspeksi"></div>`).join('')}
+                    </div>
+                </div>
+                ${actionBtnsHtml}
+            `;
+
+            openModal('parkirDetailModal');
+        }
+
+        function openPhotoLightbox(src) {
+            document.getElementById('lightboxImgEl').src = src;
+            document.getElementById('photoLightboxModal').style.display = 'flex';
+        }
+
+        function closePhotoLightbox() {
+            document.getElementById('photoLightboxModal').style.display = 'none';
+            document.getElementById('lightboxImgEl').src = '';
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (id === 'submitResultModal') {
+                el.style.zIndex = '3000';
+            }
+            el.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

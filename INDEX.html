@@ -1,0 +1,4144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PENGAWASAN AWAL SHIFT</title>
+    <!-- Favicon / Logo Browser Tab -->
+    <link rel="icon" href="BC.JPG" type="image/jpeg">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF & AutoTable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-dark: #064e3b;
+            --primary-mid: #059669;
+            --primary-light: #10b981;
+            --primary-soft: #34d399;
+            --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
+            --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%H);
+            --bg-light: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --------------------------------------
+           LOGIN PAGE STYLES (BACKGROUND: PAS.PNG)
+        ----------------------------------------- */
+        .login-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.75)), url('PAS.PNG') no-repeat center center/cover;
+            padding: 20px;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            transition: var(--transition);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: cardAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.2);
+            border: 3px solid var(--white);
+        }
+
+        .login-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            outline: none;
+            transition: var(--transition);
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-control.no-icon {
+            padding-left: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+        }
+
+        .form-control:focus + i {
+            color: var(--primary-light);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.25);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-login:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(6, 78, 59, 0.35);
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #ef4444;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #fee2e2;
+        }
+
+        /* --------------------------------------
+           MAIN APP LAYOUT (CLEAN WHITE SPACE)
+        ----------------------------------------- */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background-color: var(--white);
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            height: 72px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+        }
+
+        .header-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .header-title-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.4px;
+            line-height: 1.2;
+        }
+
+        .header-subtitle {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* JAM & TANGGAL */
+        .realtime-clock {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .realtime-clock i {
+            color: var(--primary-mid);
+        }
+
+        /* PROFIL HEADER */
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 12px 5px 6px;
+            border-radius: 30px;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            background: var(--white);
+        }
+
+        .profile-btn:hover {
+            background: #f0fdf4;
+            border-color: var(--primary-light);
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--gradient-btn);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+
+        .profile-info {
+            text-align: left;
+        }
+
+        .profile-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-dark);
+        }
+
+        .profile-role {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* MAIN BODY LAYOUT */
+        .main-wrapper {
+            display: flex;
+            flex: 1;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 285px;
+            background: var(--white);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: calc(100vh - 72px);
+            position: sticky;
+            top: 72px;
+            overflow-y: auto;
+        }
+
+        aside::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        aside::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item > a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-link-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link-left i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .nav-item > a:hover {
+            color: var(--primary-dark);
+            background: #f0fdf4;
+        }
+
+        .nav-item.active > a {
+            background: var(--gradient-btn);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .nav-item.active > a i {
+            color: var(--white);
+        }
+
+        /* WEEKLY REPORT & DAILY REPORT ACCORDION SUBMENU */
+        .submenu-arrow {
+            font-size: 0.75rem;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-item.open > a .submenu-arrow {
+            transform: rotate(180deg);
+        }
+
+        .submenu-list {
+            list-style: none;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 6px;
+            margin-left: 8px;
+            padding-left: 10px;
+            border-left: 2px solid #d1fae5;
+        }
+
+        .nav-item.open .submenu-list {
+            display: flex;
+        }
+
+        .submenu-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition);
+            border: 1px solid #eef2f6;
+            background: #ffffff;
+        }
+
+        .submenu-item a:hover {
+            background: #f0fdf4;
+            color: var(--primary-dark);
+            border-color: #bbf7d0;
+        }
+
+        .submenu-item.active a {
+            background: #ecfdf5;
+            color: var(--primary-dark);
+            font-weight: 700;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* KARTU SUB-MENU NOT LISTED (TERKUNCI & TIDAK BISA DIBUKA) */
+        .submenu-item.is-not-listed a {
+            background: #f8fafc;
+            color: #64748b;
+            border: 1px dashed #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .submenu-item.is-not-listed a:hover {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #94a3b8;
+        }
+
+        .submenu-item-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .submenu-code {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary-mid);
+            min-width: 18px;
+            flex-shrink: 0;
+        }
+
+        .submenu-item.is-not-listed .submenu-code {
+            color: #059669;
+        }
+
+        .sidebar-not-listed-tag {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #475569;
+            white-space: nowrap;
+            flex-shrink: 0;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-footer-nav {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-item.logout > a {
+            color: #ef4444;
+        }
+
+        .nav-item.logout > a:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* CONTENT AREA (IFRAME & WORKSPACES) */
+        main {
+            flex: 1;
+            background-color: var(--white);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        iframe {
+            width: 100%;
+            flex: 1;
+            border: none;
+            min-height: calc(100vh - 122px);
+            background: var(--white);
+        }
+
+        /* --------------------------------------
+           WEEKLY & DAILY MONITORING WORKSPACES
+        ----------------------------------------- */
+        .eval-workspace {
+            display: none;
+            padding: 28px 32px;
+            background: var(--white);
+            flex: 1;
+        }
+
+        .eval-header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .eval-header-bar h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .eval-header-bar p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .eval-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline-green {
+            padding: 9px 14px;
+            border: 1.5px solid var(--primary-mid);
+            background: var(--white);
+            color: var(--primary-dark);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: var(--transition);
+        }
+
+        .btn-outline-green:hover {
+            background: #ecfdf5;
+        }
+
+        .btn-solid-green {
+            padding: 9px 16px;
+            border: none;
+            background: var(--gradient-btn);
+            color: var(--white);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(6, 78, 59, 0.2);
+        }
+
+        .btn-solid-green:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-1px);
+        }
+
+        /* INFO BANNER WEEK BERJALAN */
+        .week-cycle-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            font-size: 0.83rem;
+            color: var(--primary-dark);
+        }
+
+        .week-cycle-banner strong {
+            font-weight: 800;
+        }
+
+        .deadline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--white);
+            border: 1px solid #6ee7b7;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #065f46;
+        }
+
+        /* FILTER BAR & MATRIX TABLE STYLES */
+        .daily-filter-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 24px;
+        }
+
+        .daily-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-control-group label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: var(--white);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .matrix-table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 28px;
+        }
+
+        .daily-matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.79rem;
+            min-width: 1050px;
+        }
+
+        .daily-matrix-table th {
+            background: #064e3b;
+            color: var(--white);
+            font-weight: 700;
+            padding: 12px 10px;
+            border: 1px solid #065f46;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+
+        .daily-matrix-table th.sticky-company-col {
+            text-align: left;
+            min-width: 215px;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: #064e3b;
+        }
+
+        .daily-matrix-table td {
+            padding: 10px 8px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .daily-matrix-table td.company-name-cell {
+            text-align: left;
+            font-weight: 800;
+            color: var(--primary-dark);
+            background: #f8fafc;
+            position: sticky;
+            left: 0;
+            z-index: 3;
+        }
+
+        .daily-matrix-table tr:hover td {
+            background-color: #f0fdf4;
+        }
+
+        .daily-matrix-table tr:hover td.company-name-cell {
+            background-color: #dcfce7;
+        }
+
+        /* BADGES STATUS DAILY & WEEKLY */
+        .badge-ok {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            white-space: nowrap;
+        }
+
+        .badge-late-yellow {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #fef9c3;
+            color: #a16207;
+            border: 1px solid #fde047;
+            white-space: nowrap;
+        }
+
+        .badge-late-red {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            white-space: nowrap;
+        }
+
+        .badge-not-send {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            white-space: nowrap;
+        }
+
+        .badge-not-listed {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            background: #e2e8f0;
+            color: #334155;
+            border: 1px solid #94a3b8;
+            white-space: nowrap;
+        }
+
+        .badge-na {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #0f172a;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .badge-wed-only {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .cell-sub-meta {
+            display: block;
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .trend-chart-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .kanban-section-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .overview-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .overview-summary-strip.weekly-strip {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .summary-box span {
+            display: block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .summary-box strong {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        /* FOOTER */
+        footer {
+            height: 50px;
+            background: var(--white);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 0.88rem;
+        }
+
+        /* POPUP MODALS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-lg);
+            animation: modalFade 0.25s ease-out;
+        }
+
+        .modal-card-large {
+            max-width: 820px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--text-dark);
+        }
+
+        /* PROFILE MODAL GRID */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* STYLE KHUSUS HIGHLIGHT CAMPAIGN POPUP PIC */
+        .campaign-highlight-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+            font-weight: 800;
+            border-radius: 20px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .campaign-highlight-img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            margin-bottom: 14px;
+        }
+
+        .campaign-highlight-narasi {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary-light);
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            color: #334155;
+            line-height: 1.6;
+            margin: 12px 0;
+        }
+
+        .like-box-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 30px;
+            background: var(--white);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            transition: var(--transition);
+            margin-bottom: 14px;
+        }
+
+        .like-box-btn.active {
+            border-color: #ef4444;
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        @media (max-width: 1200px) {
+            .overview-summary-strip,
+            .overview-summary-strip.weekly-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 960px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            aside {
+                position: fixed;
+                left: -295px;
+                top: 72px;
+                z-index: 999;
+                transition: left 0.3s ease;
+                box-shadow: var(--shadow-lg);
+            }
+            aside.mobile-open {
+                left: 0;
+            }
+            .realtime-clock {
+                display: none;
+            }
+            .profile-grid, .overview-summary-strip, .overview-summary-strip.weekly-strip, .daily-filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. HALAMAN LOGIN -->
+    <div class="login-wrapper" id="loginPage">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="BC.JPG" alt="BC Logo" class="login-logo" onerror="this.src='https://via.placeholder.com/80?text=BC'">
+                <h2>PENGAWASAN AWAL SHIFT</h2>
+                <p>Silakan Masuk Menggunakan No SID Anda</p>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Username atau password salah!</span>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" class="form-control" placeholder="Masukkan username" required autocomplete="off">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="form-control" placeholder="Masukkan password" required>
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <span>LOGIN</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. HALAMAN UTAMA / WORKSPACE (SETELAH LOGIN) -->
+    <div class="app-container" id="appContainer">
+        <!-- HEADER -->
+        <header>
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <img src="BC.JPG" alt="BC Logo" class="header-logo" onerror="this.src='https://via.placeholder.com/44?text=BC'">
+                <div class="header-title-wrap">
+                    <div class="header-title">PENGAWASAN AWAL SHIFT</div>
+                    <div class="header-subtitle">UNIT TRANSPORTASI MASSAL</div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- Realtime Jam & Tanggal -->
+                <div class="realtime-clock">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="liveClock">Memuat waktu...</span>
+                </div>
+
+                <!-- Profil Header -->
+                <div class="profile-btn" onclick="openProfileModal()">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="userNameDisplay">Nama User</div>
+                        <div class="profile-role" id="userRoleDisplay">ROLE</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down" style="font-size:0.7rem; color:var(--text-muted); margin-left:4px;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT + SIDEBAR -->
+        <div class="main-wrapper">
+            <!-- SIDEBAR -->
+            <aside id="appSidebar">
+                <ul class="nav-list" id="sidebarNavList">
+                    <!-- Menu akan diisi otomatis oleh renderSidebarByRole(user) -->
+                </ul>
+
+                <!-- Logout -->
+                <div class="sidebar-footer-nav">
+                    <ul class="nav-list">
+                        <li class="nav-item logout" onclick="handleLogout()">
+                            <a href="javascript:void(0)">
+                                <span class="nav-link-left"><i class="fa-solid fa-right-from-bracket"></i> Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- WORKSPACE UTAMA -->
+            <main>
+                <!-- Iframe untuk halaman standar -->
+                <iframe id="mainFrame" src="Dash.html"></iframe>
+
+                <!-- Halaman Khusus Admin & PIC: DASHBOARD INTERAKTIF MONITORING DAILY REPORT -->
+                <section class="eval-workspace" id="adminDailyMonitoringWorkspace">
+                    <div class="eval-header-bar">
+                        <div>
+                            <h2 id="dailyMonitoringTitle">DASHBOARD MONITORING DAILY REPORT</h2>
+                            <p id="dailyMonitoringSubtitle">On Time &le; 09:00 (OK) &bull; &gt;09:00 - 12:00 (LATE Kuning) &bull; &gt;12:00 - 15:00 (LATE Merah) &bull; Lewat 23:59 (N/A)</p>
+                        </div>
+                        <div class="eval-toolbar">
+                            <button type="button" class="btn-outline-green" onclick="resetAdminDailyFilters()">
+                                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+                            </button>
+                            <button type="button" class="btn-solid-green" onclick="syncAllCloudDataAndRefresh()">
+                                <i class="fa-solid fa-rotate"></i> Refresh Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FITUR FILTER DAILY -->
+                    <div class="daily-filter-card">
+                        <div class="daily-filter-grid">
+                            <div class="filter-control-group">
+                                <label for="filterCompanySelect"><i class="fa-solid fa-building"></i> Nama Perusahaan</label>
+                                <select id="filterCompanySelect" class="filter-input" onchange="renderAdminDailyMonitoringDashboard()">
+                                    <option value="ALL">Semua Perusahaan</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterDateInput"><i class="fa-regular fa-calendar"></i> Tanggal Pelaporan</label>
+                                <input type="date" id="filterDateInput" class="filter-input" onchange="renderAdminDailyMonitoringDashboard()">
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterStatusSelect"><i class="fa-solid fa-circle-check"></i> Status Laporan</label>
+                                <select id="filterStatusSelect" class="filter-input" onchange="renderAdminDailyMonitoringDashboard()">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="NOT LISTED">NOT LISTED</option>
+                                    <option value="NOT SEND">NOT SEND</option>
+                                    <option value="OK">OK (&le; 09:00)</option>
+                                    <option value="LATE_YELLOW">LATE (Kuning: 09:01 - 12:00)</option>
+                                    <option value="LATE_RED">LATE (Merah: 12:01 - 15:00)</option>
+                                    <option value="N/A">N/A (Lewat 23:59)</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterKeywordInput"><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+                                <input type="text" id="filterKeywordInput" class="filter-input" placeholder="Cari perusahaan, PIC, jenis laporan..." oninput="renderAdminDailyMonitoringDashboard()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RINGKASAN STATUS CEPAT DAILY -->
+                    <div class="overview-summary-strip" style="margin-bottom:20px;">
+                        <div class="summary-box">
+                            <span>NOT LISTED</span>
+                            <strong id="dailySummaryNotListed" style="color:#475569;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>NOT SEND</span>
+                            <strong id="dailySummaryNotSend" style="color:#1d4ed8;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>OK (&le; 09:00)</span>
+                            <strong id="dailySummaryOk" style="color:#059669;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>LATE Kuning (09-12)</span>
+                            <strong id="dailySummaryLateYellow" style="color:#ca8a04;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>LATE Merah (12-15)</span>
+                            <strong id="dailySummaryLateRed" style="color:#dc2626;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>N/A (Lewat 23:59)</span>
+                            <strong id="dailySummaryNa" style="color:#0f172a;">0</strong>
+                        </div>
+                    </div>
+
+                    <!-- TABEL MATRIKS DAILY -->
+                    <div class="kanban-section-title">
+                        <i class="fa-solid fa-table-cells" style="color:var(--primary-mid);"></i>
+                        Matriks Monitoring Harian (Daily)
+                        <span id="dailyMatrixScopeHint" style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">(Status otomatis berdasarkan pendaftaran Master Data &amp; waktu kirim WITA)</span>
+                    </div>
+                    <div class="matrix-table-wrap">
+                        <table class="daily-matrix-table">
+                            <thead id="dailyMatrixThead"></thead>
+                            <tbody id="dailyMatrixTbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- GRAFIK LINE JAM TREND PELAPORAN AWAL SHIFT (DAILY) -->
+                    <div class="trend-chart-card">
+                        <div class="kanban-section-title" style="margin-bottom:6px;">
+                            <i class="fa-solid fa-chart-line" style="color:var(--primary-mid);"></i>
+                            Grafik Line Jam Trend Pelaporan Awal Shift
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+                            Distribusi waktu pengiriman laporan harian awal shift berdasarkan jam pelaporan pada tanggal terpilih.
+                        </p>
+                        <div style="width:100%; overflow-x:auto;">
+                            <svg id="shiftTrendLineSvg" viewBox="0 0 880 270" style="width:100%; min-width:620px; height:auto; display:block;"></svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Halaman MONITORING WEEKLY REPORT (ADMIN & PIC) -->
+                <section class="eval-workspace" id="weeklyEvalWorkspace">
+                    <div class="eval-header-bar">
+                        <div>
+                            <h2>DASHBOARD MONITORING WEEKLY REPORT</h2>
+                            <p id="weeklyHeaderSubtitle">Max Hari Rabu Week Berjalan &bull; Sen-Rab 17:00 (OK) &bull; Rab &gt;17:00-23:59 (LATE Kuning) &bull; Lewat Rab 23:59 (N/A)</p>
+                        </div>
+                        <div class="eval-toolbar">
+                            <button type="button" class="btn-outline-green" onclick="resetAdminWeeklyFilters()">
+                                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+                            </button>
+                            <button type="button" class="btn-solid-green" onclick="syncAllCloudDataAndRefresh()">
+                                <i class="fa-solid fa-rotate"></i> Refresh Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- INFO SIKLUS WEEK BERJALAN -> WEEK PELAPORAN & BATAS DEADLINE RABU 17.00 WITA -->
+                    <div class="week-cycle-banner">
+                        <div>
+                            <i class="fa-solid fa-calendar-week" style="margin-right:6px;"></i>
+                            <span id="weekCycleBannerText">Memuat informasi siklus Week Berjalan...</span>
+                        </div>
+                        <span class="deadline-pill">
+                            <i class="fa-regular fa-clock"></i> Max Rabu 17:00 WITA (OK) &bull; 17:01-23:59 (LATE Kuning) &bull; &gt;23:59 (N/A)
+                        </span>
+                    </div>
+
+                    <!-- FITUR FILTER WEEKLY -->
+                    <div class="daily-filter-card">
+                        <div class="daily-filter-grid">
+                            <div class="filter-control-group">
+                                <label for="filterWeeklyCompanySelect"><i class="fa-solid fa-building"></i> Nama Perusahaan</label>
+                                <select id="filterWeeklyCompanySelect" class="filter-input" onchange="renderWeeklyDashboardEvaluation()">
+                                    <option value="ALL">Semua Perusahaan</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterWeeklyWeekSelect"><i class="fa-solid fa-calendar-days"></i> Daftar Week Tahun <span id="currentYearLabel">2026</span></label>
+                                <select id="filterWeeklyWeekSelect" class="filter-input" onchange="renderWeeklyDashboardEvaluation()"></select>
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterWeeklyStatusSelect"><i class="fa-solid fa-circle-check"></i> Status Laporan</label>
+                                <select id="filterWeeklyStatusSelect" class="filter-input" onchange="renderWeeklyDashboardEvaluation()">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="NOT LISTED">NOT LISTED</option>
+                                    <option value="NOT SEND">NOT SEND</option>
+                                    <option value="OK">OK (Sen-Rab &le; 17:00)</option>
+                                    <option value="LATE_YELLOW">LATE (Kuning: Rab 17:01 - 23:59)</option>
+                                    <option value="N/A">N/A (Lewat Rabu 23:59)</option>
+                                </select>
+                            </div>
+
+                            <div class="filter-control-group">
+                                <label for="filterWeeklyKeywordInput"><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+                                <input type="text" id="filterWeeklyKeywordInput" class="filter-input" placeholder="Cari perusahaan, PIC, jenis weekly..." oninput="renderWeeklyDashboardEvaluation()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RINGKASAN STATUS CEPAT WEEKLY -->
+                    <div class="overview-summary-strip weekly-strip" style="margin-bottom:20px;">
+                        <div class="summary-box">
+                            <span>NOT LISTED</span>
+                            <strong id="weeklySummaryNotListed" style="color:#475569;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>NOT SEND</span>
+                            <strong id="weeklySummaryNotSend" style="color:#1d4ed8;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>OK (&le; Rabu 17:00)</span>
+                            <strong id="weeklySummaryOk" style="color:#059669;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>LATE Kuning (Rab 17-23:59)</span>
+                            <strong id="weeklySummaryLate" style="color:#ca8a04;">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>N/A (Lewat Rabu 23:59)</span>
+                            <strong id="weeklySummaryNa" style="color:#0f172a;">0</strong>
+                        </div>
+                    </div>
+
+                    <!-- TABEL MATRIKS WEEKLY -->
+                    <div class="kanban-section-title">
+                        <i class="fa-solid fa-table-cells" style="color:var(--primary-mid);"></i>
+                        Matriks Monitoring Laporan Weekly per Perusahaan
+                        <span id="weeklyMatrixScopeHint" style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">(Pelaporan melewati Rabu 23:59 WITA otomatis berstatus N/A &amp; tercatat pada grafik fraud)</span>
+                    </div>
+                    <div class="matrix-table-wrap">
+                        <table class="daily-matrix-table">
+                            <thead id="weeklyMatrixThead"></thead>
+                            <tbody id="weeklyMatrixTbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- GRAFIK FRAUD WEEKLY (PELAPORAN MELEWATI RABU 23:59 -> N/A) -->
+                    <div class="trend-chart-card" style="border-color:#cbd5e1;">
+                        <div class="kanban-section-title" style="margin-bottom:6px; color:#000000;">
+                            <i class="fa-solid fa-triangle-exclamation" style="color:#000000;"></i>
+                            Grafik Fraud Weekly Report (Status N/A - Melewati Rabu 23:59 WITA)
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+                            Menampilkan jumlah laporan weekly berstatus <strong>N/A</strong> (melewati Rabu pukul 23:59 WITA pada week berjalan) per jenis laporan weekly.
+                        </p>
+                        <div style="width:100%; overflow-x:auto;">
+                            <svg id="weeklyFraudChartSvg" viewBox="0 0 920 270" style="width:100%; min-width:680px; height:auto; display:block;"></svg>
+                        </div>
+                    </div>
+
+                    <!-- GRAFIK LINE JAM TREND PELAPORAN AWAL SHIFT (WEEKLY) -->
+                    <div class="trend-chart-card">
+                        <div class="kanban-section-title" style="margin-bottom:6px;">
+                            <i class="fa-solid fa-chart-line" style="color:var(--primary-mid);"></i>
+                            Grafik Line Jam Trend Pelaporan Awal Shift (Weekly Report)
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+                            Distribusi waktu pengiriman laporan weekly awal shift berdasarkan jam pelaporan pada Week terpilih.
+                        </p>
+                        <div style="width:100%; overflow-x:auto;">
+                            <svg id="weeklyShiftTrendLineSvg" viewBox="0 0 880 270" style="width:100%; min-width:620px; height:auto; display:block;"></svg>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            #SIAGASALINGMENJAGA
+        </footer>
+    </div>
+
+    <!-- MODAL POP-UP MANDATORY HIGHLIGHT CAMPAIGN PIC -->
+    <div class="modal-overlay" id="campaignHighlightModal">
+        <div class="modal-card modal-card-large">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-bullhorn" style="color:var(--primary-light);"></i> Campaign K3L Unit Transportasi Massal</h3>
+                <span style="font-size:0.75rem; font-weight:700; color:#ef4444; background:#fef2f2; padding:4px 10px; border-radius:12px;">WAJIB MERESPON</span>
+            </div>
+            <div class="modal-body">
+                <span class="campaign-highlight-badge" id="hlBadge">KATEGORI CAMPAIGN</span>
+                <h2 id="hlTitle" style="font-size:1.3rem; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Judul Campaign</h2>
+                <p id="hlDesc" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;"></p>
+                
+                <img id="hlImg" src="" class="campaign-highlight-img" alt="Campaign Banner" onerror="this.src='https://via.placeholder.com/700x350?text=Campaign+Safety'">
+                
+                <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary-dark);">Himbuan:</h4>
+                <div class="campaign-highlight-narasi" id="hlNarasi"></div>
+
+                <div style="background:#f8fafc; border:1px solid var(--border-color); padding:16px; border-radius:12px; margin-top:16px;">
+                    <h4 style="font-size:0.9rem; font-weight:700; color:var(--primary-dark); margin-bottom:10px;">
+                        <i class="fa-solid fa-pen-to-square"></i> Berikan Apresiasi & Komentar Tanggapan Anda:
+                    </h4>
+                    
+                    <button type="button" class="like-box-btn" id="hlLikeBtn" onclick="toggleHighlightLike()">
+                        <i class="fa-regular fa-heart" id="hlLikeIcon"></i>
+                        <span id="hlLikeText">Suka / Apresiasi Campaign Ini</span>
+                    </button>
+
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <textarea id="hlCommentText" class="form-control no-icon" rows="3" placeholder="Tuliskan pernyataan komitmen/tanggapan Anda..." required></textarea>
+                    </div>
+
+                    <button type="button" class="btn-login" onclick="submitMandatoryCampaignResponse()">
+                        <i class="fa-solid fa-paper-plane"></i> SUBMIT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROFIL (POP UP UBAH DATA & SIMPAN DATA) -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-user-gear"></i> Profil Pengguna</h3>
+                <i class="fa-solid fa-xmark close-modal" onclick="closeModal('profileModal')"></i>
+            </div>
+            <form id="profileForm" onsubmit="saveProfile(event)">
+                <div class="profile-grid">
+                    <div class="form-group">
+                        <label>No. SID / Username</label>
+                        <input type="text" id="profUsername" class="form-control no-icon" readonly style="background-color: #f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                        <label>Hak Akses (Role)</label>
+                        <input type="text" id="profRole" class="form-control no-icon" readonly style="background-color: #f1f5f9;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Perusahaan / Entity</label>
+                    <input type="text" id="profCompany" class="form-control no-icon" readonly style="background-color: #f1f5f9;">
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="profName" class="form-control no-icon" required>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="form-group">
+                        <label>Jabatan / Posisi</label>
+                        <input type="text" id="profJabatan" class="form-control no-icon" placeholder="Contoh: HSE / Pengawas">
+                    </div>
+                    <div class="form-group">
+                        <label>No. WhatsApp / HP</label>
+                        <input type="text" id="profPhone" class="form-control no-icon" placeholder="08xxxxxxxxxx">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ubah Password (Opsional - kosongkan jika tidak diubah)</label>
+                    <input type="password" id="profNewPassword" class="form-control no-icon" placeholder="Masukkan password baru">
+                </div>
+
+                <button type="submit" class="btn-login" style="margin-top: 8px;">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Profil
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ===========================================================
+        // 0. KONFIGURASI CLOUD STORAGE (DISESUAIKAN SAMA PERSIS DENGAN DATA.HTML)
+        // ===========================================================
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEETS = {
+            MASTER_DATA: 'MASTER_DATA',
+            USERS: 'USER_DATABASE',
+            DAILY_MONITORING: 'DAILY_MONITORING',
+            WEEKLY_REPORT: 'WEEKLY_REPORT',
+            WEEKLY_FRAUD: 'WEEKLY_FRAUD',
+            CAMPAIGNS: 'CAMPAIGNS'
+        };
+
+        let masterLogsCache = [];
+        let userDatabaseCache = [];
+        let dailyMonitoringCache = [];
+        let weeklyDatabaseLogsCache = [];
+        let weeklyFraudLogsCache = [];
+        let campaignsCache = [];
+        let isCloudSyncing = false;
+
+        function normalizeLogsPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload, sheetName) {
+            const targetSheet = sheetName || CLOUD_SHEETS.MASTER_DATA;
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: targetSheet }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchSheetLogsFromCloud(sheetName) {
+            const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
+            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            return normalizeLogsPayload(json);
+        }
+
+        async function upsertCloudLog(sheetName, entry) {
+            if (!entry || !entry.id) return;
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, sheetName);
+        }
+
+        async function syncAllCloudData() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const [
+                    masterRes,
+                    usersRes,
+                    dailyRes,
+                    weeklyRes,
+                    fraudRes,
+                    campaignRes
+                ] = await Promise.allSettled([
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.MASTER_DATA),
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.USERS),
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.DAILY_MONITORING),
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.WEEKLY_REPORT),
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.WEEKLY_FRAUD),
+                    fetchSheetLogsFromCloud(CLOUD_SHEETS.CAMPAIGNS)
+                ]);
+
+                if (masterRes.status === 'fulfilled') masterLogsCache = masterRes.value;
+                if (usersRes.status === 'fulfilled' && usersRes.value.length > 0) userDatabaseCache = usersRes.value;
+                if (dailyRes.status === 'fulfilled') dailyMonitoringCache = dailyRes.value;
+                if (weeklyRes.status === 'fulfilled') weeklyDatabaseLogsCache = weeklyRes.value;
+                if (fraudRes.status === 'fulfilled') weeklyFraudLogsCache = fraudRes.value;
+                if (campaignRes.status === 'fulfilled' && campaignRes.value.length > 0) campaignsCache = campaignRes.value;
+            } catch (err) {
+                console.error('Cloud fetch error:', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function syncAllCloudDataAndRefresh() {
+            await syncAllCloudData();
+            refreshMonitoringViewsFromExternal();
+        }
+
+        // Session helper selaras dengan DATA.html (sessionStorage / localStorage)
+        function saveSessionUser(user) {
+            try {
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            } catch (e) {}
+            window.currentUser = user;
+        }
+
+        function loadSessionUser() {
+            try {
+                const raw = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    window.currentUser = parsed;
+                    return parsed;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function clearSessionUser() {
+            try {
+                sessionStorage.removeItem('currentUser');
+                localStorage.removeItem('currentUser');
+            } catch (e) {}
+            window.currentUser = null;
+        }
+
+        // 1. DATABASE AUTHENTICATION DEFAULT & MASTER DATA MAPPING
+        const defaultUserDatabase = [
+            {
+                id: 'USR-12345',
+                role: 'ADMIN',
+                company: 'PT UNGGUL JAYA BERKAH',
+                name: 'Muliyana',
+                jabatan: 'HSE / Layer 5',
+                phone: '081200000001',
+                username: '12345',
+                password: '12345'
+            },
+            {
+                id: 'USR-7OJ32',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Eka Arum Saputro',
+                jabatan: 'GENERAL ADMIN GL (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: 'EKA.ARUMS@PAMAPERSADA.COM',
+                phone: '',
+                username: '7OJ32',
+                password: '7OJ32',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-DV9PH',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Adityasrizki Pratama',
+                jabatan: 'GENERAL ADMIN. GL (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: 'adityasrizki.pratama@pamapersada.com',
+                phone: '',
+                username: 'DV9PH',
+                password: 'DV9PH',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-ECQ6I',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Ageng Buwana',
+                jabatan: 'TRANSPORTATION GL (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: 'ageng.buwana@pamapersada.com',
+                phone: '',
+                username: 'ECQ6I',
+                password: 'ECQ6I',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-MMR5K',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Diyo Darma Pratama',
+                jabatan: 'TRANSPORTATION GL (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: 'diyo.darma@pamapersada.com',
+                phone: '',
+                username: 'MMR5K',
+                password: 'MMR5K',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-VJ3YM',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Mohrial',
+                jabatan: 'TRANSPORTATION GL (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: '',
+                phone: '',
+                username: 'VJ3YM',
+                password: 'VJ3YM',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-3Q6ZP',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Risky Triwiditya Kusuma',
+                jabatan: 'GEN. ADMIN & TRANSPORT. SECT. HEAD (LAYER 2 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 2',
+                email: 'risky.tw@pamapersada.com',
+                phone: '',
+                username: '3Q6ZP',
+                password: '3Q6ZP',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-4811J',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Arief Widiyanto',
+                jabatan: 'MAINT. SERVICES SECT. HEAD (LAYER 2 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 2',
+                email: 'arief.widiyanto@pamapersada.com',
+                phone: '',
+                username: '4811J',
+                password: '4811J',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-NSLLM',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Mochamad Dimas Firdaus',
+                jabatan: 'DORMITORY SERVICES SECT. HEAD (LAYER 2 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 2',
+                email: 'MDIMAS.FIRDAUS@pamapersada.com',
+                phone: '',
+                username: 'NSLLM',
+                password: 'NSLLM',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-QXV1L',
+                role: 'PIC',
+                company: 'PT PAMAPERSADA NUSANTARA',
+                name: 'Samsul Khairi',
+                jabatan: 'SRGS DEPT. HEAD (LAYER 3 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 3',
+                email: '',
+                phone: '',
+                username: 'QXV1L',
+                password: 'QXV1L',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-J5Q6N',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Abdul Wahid',
+                jabatan: 'SUPERVISOR REVEGETASI (LAYER 1 - BMO 1)',
+                jobSite: 'BMO 1',
+                layer: 'LAYER 1',
+                email: 'adhulwahid01@gmail.com',
+                phone: '',
+                username: 'J5Q6N',
+                password: 'J5Q6N',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-2E3BL',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Aprilyanda Ary Widyanto',
+                jabatan: 'SUPERVISOR REVEGETASI (LAYER 1 - BMO 2)',
+                jobSite: 'BMO 2',
+                layer: 'LAYER 1',
+                email: 'aawhrb@gmail.com',
+                phone: '',
+                username: '2E3BL',
+                password: '2E3BL',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-A2UEU',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Syahru Ramadana',
+                jabatan: 'SUPERVISOR REVEGETASI (LAYER 1 - GMO)',
+                jobSite: 'GMO',
+                layer: 'LAYER 1',
+                email: 'hrbgmo.site@gmail.com',
+                phone: '',
+                username: 'A2UEU',
+                password: 'A2UEU',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-09UOI',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Joshua Geraldi Simanungkalit',
+                jabatan: 'SUPERVISOR REVEGETASI (LAYER 1 - LMO)',
+                jobSite: 'LMO',
+                layer: 'LAYER 1',
+                email: 'geraldijhosua@gmail.com',
+                phone: '',
+                username: '09UOI',
+                password: '09UOI',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-R45TO',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Supriadi',
+                jabatan: 'SUPERVISOR REVEGETASI (LAYER 1 - SMO)',
+                jobSite: 'SMO',
+                layer: 'LAYER 1',
+                email: 'supriadiiadi8@gmail.com',
+                phone: '',
+                username: 'R45TO',
+                password: 'R45TO',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-664YX',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Cornelius',
+                jabatan: 'PENGAWAS RIC (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'corneliusbernad137@gmail.com',
+                phone: '',
+                username: '664YX',
+                password: '664YX',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-84529',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Vega Grace Leo Mangngi',
+                jabatan: 'SUPERVISOR NURSERY ( BACKUP ) (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'vegagrace96@gmail.com',
+                phone: '',
+                username: '84529',
+                password: '84529',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-M04JS',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Pipin Purjiono',
+                jabatan: 'SUPERVISOR RND ( BACKUP ) (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'ipin.purjiono@gmail.com',
+                phone: '',
+                username: 'M04JS',
+                password: 'M04JS',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-3S4K3',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Michael Novrica Stevie Pajow',
+                jabatan: 'SUPERVISOR REVEGETASI ( BACKUP ) (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'michaelpeziekpajouw@gmail.com',
+                phone: '',
+                username: '3S4K3',
+                password: '3S4K3',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-RJPXA',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Hilarius Grahadi Brianto',
+                jabatan: 'SUPERVISOR DATA BASE ( BACKUP ) (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'hilariusgrahadi@gmail.com',
+                phone: '',
+                username: 'RJPXA',
+                password: 'RJPXA',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-SS0J8',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Ricky Ahmad Jalary',
+                jabatan: 'SENIOR SUPERVISOR (LAYER 2 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 2',
+                email: 'rickyjalary@yahoo.co.id',
+                phone: '',
+                username: 'SS0J8',
+                password: 'SS0J8',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-W9PSW',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Beni Eko Susanto',
+                jabatan: 'SENIOR SUPERVISOR (LAYER 2 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 2',
+                email: 'benieko013@gmail.com',
+                phone: '',
+                username: 'W9PSW',
+                password: 'W9PSW',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-DLSCZ',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Erni Julianti',
+                jabatan: 'SUPERVISOR HSE & SYSTEM (LAYER 3 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 3',
+                email: 'erni.julianti09@gmail.com',
+                phone: '',
+                username: 'DLSCZ',
+                password: 'DLSCZ',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-FCPB6',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Muhammad Supriansyah',
+                jabatan: 'SAFETY OFFICER (LAYER 3 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 3',
+                email: 'muhammadsupriansyah28@gmail.com',
+                phone: '',
+                username: 'FCPB6',
+                password: 'FCPB6',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-3FMG1',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Diaz Alvinof',
+                jabatan: 'SAFETY OFFICER (LAYER 3 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 3',
+                email: 'diazalvinof02@gmail.com',
+                phone: '',
+                username: '3FMG1',
+                password: '3FMG1',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-CC639',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Resky Juli Saputra',
+                jabatan: 'SAFETY OFFICER (LAYER 3 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 3',
+                email: 'reskyjulisaputra@gmail.com',
+                phone: '',
+                username: 'CC639',
+                password: 'CC639',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-OTRRI',
+                role: 'PIC',
+                company: 'PT HUTAN RINDANG BANUA',
+                name: 'Handoko Susilo',
+                jabatan: 'PJO (LAYER 4 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 4',
+                email: 'handoko.susilo@sinarmasmining.com',
+                phone: '',
+                username: 'OTRRI',
+                password: 'OTRRI',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-THJ86',
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Khurnianto',
+                jabatan: 'GL TRANSPORTASI (LAYER 1 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 1',
+                email: 'dmsptmij@gmail.com',
+                phone: '',
+                username: 'THJ86',
+                password: 'THJ86',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_air', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'dermaga', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-ODJ39',
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Adil Mursidi Goran',
+                jabatan: 'SAFETY OFFICER (LAYER 2 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 2',
+                email: 'dmsptmij@gmail.com',
+                phone: '',
+                username: 'ODJ39',
+                password: 'ODJ39',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_air', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'dermaga', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-KVVLO',
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Syaharuddin',
+                jabatan: 'SUPERSIVOR SAFETY (LAYER 3 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 3',
+                email: 'dmsptmij@gmail.com',
+                phone: '',
+                username: 'KVVLO',
+                password: 'KVVLO',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_air', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'dermaga', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            },
+            {
+                id: 'USR-JB24I',
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Suyadi',
+                jabatan: 'PJO PT MIJ (LAYER 4 - HO)',
+                jobSite: 'HO',
+                layer: 'LAYER 4',
+                email: 'dmsptmij@gmail.com',
+                phone: '',
+                username: 'JB24I',
+                password: 'JB24I',
+                dailyReports: ['daily_p5m', 'daily_fatigue', 'daily_cctv', 'daily_air', 'daily_box', 'daily_parent', 'daily_speak', 'daily_safety'],
+                weeklyReports: ['roster', 'dop', 'health', 'sidak', 'pa_unit', 'connect', 'inspeksi', 'parkir', 'road', 'pm_check', 'dermaga', 'obsunit', 'dms', 'mtms', 'sap', 'fgd']
+            }
+        ];
+
+        // DAFTAR SUB MENU DAILY REPORT
+        const DAILY_REPORT_MODULES = [
+            {
+                code: '1',
+                key: 'daily_p5m',
+                title: 'P5M',
+                file: 'P5M.html',
+                isSafetyTalk: false,
+                aliases: ['p5m', 'daily_p5m', 'pengawasan p5m', 'pelaporan p5m'],
+                storageKeys: ['appP5mReportLogs', 'p5mData', 'dailyP5mData', 'appP5mLogs']
+            },
+            {
+                code: '2',
+                key: 'daily_fatigue',
+                title: 'FATIGUE TEST',
+                file: 'FATIGUE.HTML',
+                isSafetyTalk: false,
+                aliases: ['fatigue', 'fatigue test', 'daily_fatigue'],
+                storageKeys: ['fatigueData', 'dailyFatigueData', 'appFatigueLogs']
+            },
+            {
+                code: '3',
+                key: 'daily_cctv',
+                title: 'PENGAWASAN BERJARAK',
+                file: 'CCTV.HTML',
+                isSafetyTalk: false,
+                aliases: ['cctv', 'pengawasan berjarak', 'pengawasan berjarak dms', 'dms berjarak', 'daily_cctv'],
+                storageKeys: ['cctvData', 'dailyCctvData', 'appCctvLogs']
+            },
+            {
+                code: '4',
+                key: 'daily_air',
+                title: 'PENGAWASAN TRANSPORTASI AIR',
+                file: 'AIR.HTML',
+                isSafetyTalk: false,
+                aliases: ['air', 'pengawasan transportasi air', 'cctv - manifest dermaga', 'cctv dermaga', 'daily_air'],
+                storageKeys: ['airData', 'dailyAirData', 'appAirLogs']
+            },
+            {
+                code: '5',
+                key: 'daily_box',
+                title: 'LIMITASI BOX HP',
+                file: 'BOX.HTML',
+                isSafetyTalk: false,
+                aliases: ['box', 'limitasi box hp', 'daily_box'],
+                storageKeys: ['boxData', 'dailyBoxData', 'appBoxLogs']
+            },
+            {
+                code: '6',
+                key: 'daily_parent',
+                title: 'PARENTAL CONTROL',
+                file: 'PARENT.HTML',
+                isSafetyTalk: false,
+                aliases: ['parent', 'parental control', 'daily_parent'],
+                storageKeys: ['parentData', 'dailyParentData', 'appParentLogs']
+            },
+            {
+                code: '7',
+                key: 'daily_speak',
+                title: 'SPEAK UP & SELF DECLARE',
+                file: 'SPEAK.HTML',
+                isSafetyTalk: false,
+                aliases: ['speak', 'speak up', 'speak up & self declare', 'speak up - self declare driver', 'speak up driver', 'daily_speak'],
+                storageKeys: ['speakData', 'dailySpeakData', 'appSpeakLogs']
+            },
+            {
+                code: '8',
+                key: 'daily_safety',
+                title: 'SAFETY TALK',
+                file: 'SAFETY.HTML',
+                isSafetyTalk: true,
+                aliases: ['safety', 'safety talk', 'safety talk (setiap hari rabu)', 'daily_safety'],
+                storageKeys: ['safetyData', 'dailySafetyData', 'appSafetyLogs']
+            }
+        ];
+
+        // DAFTAR 16 MODUL WEEKLY REPORT
+        const WEEKLY_REPORT_MODULES = [
+            { code: '1', key: 'roster', title: 'Evaluasi Roster Kerja', file: 'roster.html', aliases: ['roster', 'evaluasi roster', 'evaluasi roster kerja'], storageKeys: ['rosterData', 'evaluasiRoster', 'weeklyRosterData'] },
+            { code: '2', key: 'dop', title: 'Evaluasi DOP', file: 'dop.html', aliases: ['dop', 'evaluasi dop'], storageKeys: ['dopData', 'evaluasiDop', 'weeklyDopData'] },
+            { code: '3', key: 'health', title: 'Kesehatan Driver', file: 'health.html', aliases: ['health', 'kesehatan driver'], storageKeys: ['healthData', 'kesehatanDriver', 'weeklyHealthData'] },
+            { code: '4', key: 'sidak', title: 'Kunjungan Tempat Tinggal', file: 'sidak.html', aliases: ['sidak', 'kunjungan tempat tinggal', 'kunjungan mess'], storageKeys: ['sidakData', 'kunjunganMess', 'weeklySidakData'] },
+            { code: '5', key: 'pa_unit', title: 'Evaluasi PA Unit', file: 'paunit.html', aliases: ['pa_unit', 'pa unit', 'evaluasi pa unit'], storageKeys: ['paUnitData', 'weeklyPaUnitData'] },
+            { code: '6', key: 'connect', title: 'Self Assastment Seatbelt', file: 'connect.html', aliases: ['connect', 'seatbelt', 'self assastment seatbelt', 'self assessment seatbelt'], storageKeys: ['connectData', 'seatbeltData', 'weeklyConnectData'] },
+            { code: '7', key: 'inspeksi', title: 'Pelaksanaan Inspeksi', file: 'Inspeksi.html', aliases: ['inspeksi', 'pelaksanaan inspeksi'], storageKeys: ['inspeksiData', 'weeklyInspeksiData'] },
+            { code: '8', key: 'parkir', title: 'Inspeksi Area Parkir', file: 'parkir.html', aliases: ['parkir', 'inspeksi area parkir'], storageKeys: ['parkirData', 'weeklyParkirData'] },
+            { code: '9', key: 'road', title: 'Inspeksi Jalan Negara', file: 'road.html', aliases: ['road', 'inspeksi jalan negara'], storageKeys: ['roadData', 'weeklyRoadData'] },
+            { code: '10', key: 'pm_check', title: 'Evaluasi Pelaksanaan PM Check', file: 'pmcheck.html', aliases: ['pm_check', 'pm check', 'evaluasi pelaksanaan pm check'], storageKeys: ['pmCheckData', 'evaluasiPmCheck', 'weeklyPmCheckData'] },
+            { code: '11', key: 'dermaga', title: 'Inseksi Dermaga', file: 'dermaga.html', aliases: ['dermaga', 'inseksi dermaga', 'inspeksi dermaga'], storageKeys: ['dermagaData', 'weeklyDermagaData'] },
+            { code: '12', key: 'obsunit', title: 'Observasi Pengoprasian Unit', file: 'Obsunit.html', aliases: ['obsunit', 'observasi pengoprasian unit', 'observasi pengoperasian unit'], storageKeys: ['obsunitData', 'weeklyObsunitData'] },
+            { code: '13', key: 'dms', title: 'Observasi Pengawasan Berjarak', file: 'dms.html', aliases: ['dms', 'observasi pengawasan berjarak'], storageKeys: ['dmsData', 'weeklyDmsData'] },
+            { code: '14', key: 'mtms', title: 'Evaluasi MTMS', file: 'mtms.html', aliases: ['mtms', 'evaluasi mtms'], storageKeys: ['mtmsData', 'appMtmsEvaluationLogs', 'weeklyMtmsData'] },
+            { code: '15', key: 'sap', title: 'SAP Performance', file: 'sap.html', aliases: ['sap', 'sap performance'], storageKeys: ['sapData', 'weeklySapData'] },
+            { code: '16', key: 'fgd', title: 'Laporan FGD Weekly', file: 'fgd.html', aliases: ['fgd', 'laporan fgd', 'laporan fgd weekly'], storageKeys: ['fgdData', 'weeklyFgdData'] }
+        ];
+
+        // -----------------------------------------------------------
+        // 1B. HELPER WAKTU WITA (UTC+8) & SIKLUS ISO WEEK
+        // -----------------------------------------------------------
+        function getWitaNow() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utcMs + (8 * 3600000)); // WITA = UTC+8
+        }
+
+        function getIsoWeekInfo(dateObj) {
+            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return { year: d.getUTCFullYear(), week: weekNo };
+        }
+
+        function getWeeksInYear(year) {
+            const dec28 = new Date(Date.UTC(year, 11, 28));
+            return getIsoWeekInfo(dec28).week;
+        }
+
+        function getRunningWeekSchedule(year, runningWeek) {
+            const jan4 = new Date(Date.UTC(year, 0, 4));
+            const jan4Day = jan4.getUTCDay() || 7;
+            const week1Monday = new Date(jan4);
+            week1Monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1);
+
+            const monday = new Date(week1Monday);
+            monday.setUTCDate(week1Monday.getUTCDate() + (runningWeek - 1) * 7);
+
+            const wednesday = new Date(monday);
+            wednesday.setUTCDate(monday.getUTCDate() + 2);
+
+            const sunday = new Date(monday);
+            sunday.setUTCDate(monday.getUTCDate() + 6);
+
+            const wedDeadlineUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                17 - 8, 0, 0, 0
+            );
+
+            const wedEndOfDayUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                23 - 8, 59, 59, 999
+            );
+
+            const reportedWeek = runningWeek > 1 ? runningWeek - 1 : getWeeksInYear(year - 1);
+            const reportedYear = runningWeek > 1 ? year : year - 1;
+
+            const fmtDate = dt => `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+
+            return {
+                year,
+                runningWeek,
+                reportedWeek,
+                reportedYear,
+                mondayStr: fmtDate(monday),
+                wednesdayStr: fmtDate(wednesday),
+                sundayStr: fmtDate(sunday),
+                wedDeadlineUtcMs,
+                wedEndOfDayUtcMs
+            };
+        }
+
+        function getDayEndOfDayWitaUtcMs(isoDateStr) {
+            if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return null;
+            const [y, m, d] = isoDateStr.split('-').map(Number);
+            return Date.UTC(y, m - 1, d, 23 - 8, 59, 59, 999);
+        }
+
+        function parseSubmissionTimestampWitaMs(item) {
+            if (!item || typeof item !== 'object') return null;
+
+            const rawDateStr = normalizeIsoDate(item.date || item.tanggal || item.inspectionDate || item.submittedDate || item.createdAt || item.timestamp);
+            const timeStr = extractTimeHHMM(item);
+
+            const fullCandidates = [item.submittedAt, item.timestamp, item.createdAt];
+            for (const c of fullCandidates) {
+                if (typeof c === 'string' && c.includes('T')) {
+                    const parsed = Date.parse(c);
+                    if (!isNaN(parsed)) return parsed;
+                }
+            }
+
+            if (rawDateStr) {
+                const [y, m, d] = rawDateStr.split('-').map(Number);
+                let hh = 8;
+                let mm = 0;
+                if (timeStr && timeStr.includes(':')) {
+                    const parts = timeStr.split(':').map(Number);
+                    hh = parts[0];
+                    mm = parts[1];
+                }
+                return Date.UTC(y, m - 1, d, hh - 8, mm, 0, 0);
+            }
+
+            return null;
+        }
+
+        // -----------------------------------------------------------
+        // ATURAN STATUS WEEKLY (MAX HARI RABU PADA WEEK BERJALAN):
+        // -----------------------------------------------------------
+        function evaluateWeeklySubmissionRule(entryObj, schedule, isListed) {
+            if (!isListed && !entryObj) {
+                return {
+                    status: 'NOT LISTED',
+                    isFraudRecord: false,
+                    hasDatabaseRecord: false,
+                    time: '',
+                    subMeta: 'Belum terdaftar Master Data'
+                };
+            }
+
+            const nowMs = Date.now();
+            const isPastWednesday = nowMs > schedule.wedEndOfDayUtcMs;
+
+            if (!entryObj) {
+                if (isPastWednesday) {
+                    return {
+                        status: 'N/A',
+                        isFraudRecord: true,
+                        hasDatabaseRecord: false,
+                        time: '',
+                        subMeta: 'Lewat Rabu 23:59 (Tidak Mengirim)'
+                    };
+                }
+                return {
+                    status: 'NOT SEND',
+                    isFraudRecord: false,
+                    hasDatabaseRecord: false,
+                    time: '',
+                    subMeta: 'Belum dikirimkan'
+                };
+            }
+
+            const timeVal = extractTimeHHMM(entryObj);
+            const subMs = parseSubmissionTimestampWitaMs(entryObj);
+
+            if (subMs !== null) {
+                if (subMs > schedule.wedEndOfDayUtcMs) {
+                    return {
+                        status: 'N/A',
+                        isFraudRecord: true,
+                        hasDatabaseRecord: true,
+                        time: timeVal,
+                        subMeta: timeVal ? `Lewat Rabu 23:59 (${timeVal})` : 'Lewat Rabu 23:59 WITA'
+                    };
+                }
+                if (subMs > schedule.wedDeadlineUtcMs) {
+                    return {
+                        status: 'LATE_YELLOW',
+                        isFraudRecord: false,
+                        hasDatabaseRecord: true,
+                        time: timeVal,
+                        subMeta: timeVal ? `Rabu ${timeVal} WITA (>17:00)` : 'Rabu > 17:00 WITA'
+                    };
+                }
+                return {
+                    status: 'OK',
+                    isFraudRecord: false,
+                    hasDatabaseRecord: true,
+                    time: timeVal,
+                    subMeta: timeVal ? `Jam ${timeVal} WITA` : 'On Time (≤ Rabu 17:00)'
+                };
+            }
+
+            return {
+                status: 'OK',
+                isFraudRecord: false,
+                hasDatabaseRecord: true,
+                time: timeVal,
+                subMeta: timeVal ? `Jam ${timeVal} WITA` : 'Tercatat'
+            };
+        }
+
+        async function recordWeeklyReportSubmission(payload) {
+            const witaNow = getWitaNow();
+            const currentYear = witaNow.getFullYear();
+            const runningWeek = payload.runningWeek || getIsoWeekInfo(witaNow).week;
+            const schedule = getRunningWeekSchedule(currentYear, runningWeek);
+
+            const record = {
+                id: payload.id || `WK-${payload.reportKey || 'REP'}-${schedule.runningWeek}-${Date.now().toString().slice(-4)}`,
+                username: payload.username || '',
+                company: payload.company || '',
+                pic: payload.pic || '',
+                reportKey: payload.reportKey || '',
+                week: payload.week || schedule.reportedWeek,
+                runningWeek: schedule.runningWeek,
+                date: payload.date || getTodayIsoDate(),
+                time: payload.time || `${String(witaNow.getHours()).padStart(2, '0')}:${String(witaNow.getMinutes()).padStart(2, '0')}`,
+                submittedAt: payload.submittedAt || new Date().toISOString(),
+                details: payload.details || ''
+            };
+
+            const evaluated = evaluateWeeklySubmissionRule(record, schedule, true);
+            record.status = evaluated.status;
+            record.isFraud = evaluated.isFraudRecord;
+
+            weeklyDatabaseLogsCache.unshift(record);
+            if (evaluated.isFraudRecord) {
+                weeklyFraudLogsCache.unshift(record);
+            }
+
+            try {
+                await upsertCloudLog(CLOUD_SHEETS.WEEKLY_REPORT, record);
+                if (evaluated.isFraudRecord) {
+                    await upsertCloudLog(CLOUD_SHEETS.WEEKLY_FRAUD, record);
+                }
+                await syncAllCloudData();
+            } catch (err) {
+                console.error('Cloud sync failed (weekly report):', err);
+            }
+
+            refreshMonitoringViewsFromExternal();
+            return record;
+        }
+        window.recordWeeklyReportSubmission = recordWeeklyReportSubmission;
+
+        // -----------------------------------------------------------
+        // SINKRONISASI DAILY REPORT (P5M.html & MODUL HARIAN -> INDEX.html)
+        // -----------------------------------------------------------
+        function normalizeDailyReportKey(raw) {
+            if (!raw) return 'daily_p5m';
+            const val = String(raw).trim().toLowerCase();
+            const found = DAILY_REPORT_MODULES.find(mod => {
+                const candidates = [mod.key.toLowerCase(), mod.title.toLowerCase(), mod.file.toLowerCase(), ...(mod.aliases || []).map(a => a.toLowerCase())];
+                return candidates.some(c => c === val || val.includes(c) || c.includes(val));
+            });
+            return found ? found.key : val;
+        }
+
+        async function syncDailyReportSubmission(payload) {
+            if (!payload || typeof payload !== 'object') return null;
+
+            const witaNow = getWitaNow();
+            const dateStr = normalizeIsoDate(payload.date || payload.tanggal || payload.inspectionDate) || getTodayIsoDate();
+            const timeStr = extractTimeHHMM(payload) || `${String(witaNow.getHours()).padStart(2, '0')}:${String(witaNow.getMinutes()).padStart(2, '0')}`;
+            const reportKey = normalizeDailyReportKey(payload.reportKey || payload.moduleKey || payload.reportType || payload.jenisLaporan || 'daily_p5m');
+            const modMeta = DAILY_REPORT_MODULES.find(m => m.key === reportKey);
+
+            const isExplicitNotSend = payload._notSend === true || String(payload.status || '').toUpperCase() === 'NOT SEND';
+            const statusStr = payload._deleted
+                ? 'NOT SEND'
+                : (isExplicitNotSend ? 'NOT SEND' : evaluateDailyStatusFromTimeAndDate(dateStr, timeStr, payload.submittedAt));
+
+            const entry = {
+                id: payload.id || `DAILY-${reportKey}-${Date.now().toString().slice(-5)}`,
+                reportKey,
+                reportTitle: payload.reportTitle || (modMeta ? modMeta.title : 'P5M'),
+                username: String(payload.username || payload.usernamePic || '').trim(),
+                company: String(payload.company || payload.perusahaan || '').trim().toUpperCase(),
+                pic: String(payload.pic || payload.namaPic || payload.supervisor || '').trim(),
+                date: dateStr,
+                time: statusStr === 'NOT SEND' ? '' : timeStr,
+                submittedAt: payload.submittedAt || new Date().toISOString(),
+                status: statusStr,
+                summary: payload.summary || payload.findings || ''
+            };
+
+            dailyMonitoringCache = dailyMonitoringCache.filter(item => {
+                if (!item) return false;
+                if (entry.id && item.id === entry.id) return false;
+                const itemKey = normalizeDailyReportKey(item.reportKey || item.reportTitle);
+                const sameKey = itemKey === entry.reportKey;
+                const sameDate = normalizeIsoDate(item.date || item.tanggal) === entry.date;
+                const itemUser = String(item.username || item.usernamePic || '').trim().toUpperCase();
+                const itemComp = String(item.company || item.perusahaan || '').trim().toUpperCase();
+                const sameOwner =
+                    (entry.username && itemUser && entry.username.toUpperCase() === itemUser) ||
+                    (entry.company && itemComp && entry.company.toUpperCase() === itemComp);
+                return !(sameKey && sameDate && sameOwner);
+            });
+
+            if (!payload._deleted && !isExplicitNotSend) {
+                dailyMonitoringCache.unshift(entry);
+                try {
+                    await upsertCloudLog(CLOUD_SHEETS.DAILY_MONITORING, entry);
+                    await syncAllCloudData();
+                } catch (err) {
+                    console.error('Cloud sync failed (daily report):', err);
+                }
+            }
+
+            refreshMonitoringViewsFromExternal();
+            return entry;
+        }
+        window.syncDailyReportSubmission = syncDailyReportSubmission;
+
+        function refreshMonitoringViewsFromExternal() {
+            const currentUser = loadSessionUser();
+            if (currentUser) {
+                const refreshedUser = getUserDatabase().find(u => u.username === currentUser.username) || currentUser;
+                renderSidebarByRole(refreshedUser);
+            }
+            populateCompanyFilterOptions('filterCompanySelect');
+            populateCompanyFilterOptions('filterWeeklyCompanySelect');
+            renderAdminDailyMonitoringDashboard();
+            if (document.getElementById('weeklyEvalWorkspace').style.display === 'block') {
+                renderWeeklyDashboardEvaluation();
+            }
+        }
+        window.refreshMonitoringViewsFromExternal = refreshMonitoringViewsFromExternal;
+
+        // -----------------------------------------------------------
+        // MASTER DATA MAPPING (DATA.HTML -> CLOUD SHEET MASTER_DATA)
+        // -----------------------------------------------------------
+        function getApprovedMasterLogsForPic(picUser) {
+            const logs = Array.isArray(masterLogsCache) ? masterLogsCache : [];
+            return logs.filter(entry => {
+                if (!entry || String(entry.status || '').toUpperCase() !== 'APPROVED') return false;
+                const samePic = entry.usernamePic && picUser.username &&
+                    String(entry.usernamePic).trim().toUpperCase() === String(picUser.username).trim().toUpperCase();
+                const sameCompany = entry.company && picUser.company &&
+                    String(entry.company).trim().toUpperCase() === String(picUser.company).trim().toUpperCase();
+                return samePic || sameCompany;
+            });
+        }
+
+        function hasAnyMasterRegistrationForPic(picUser) {
+            return getApprovedMasterLogsForPic(picUser).length > 0;
+        }
+
+        function parseDailyKeysFromMasterLogs(picUser) {
+            const approvedLogs = getApprovedMasterLogsForPic(picUser);
+            if (approvedLogs.length === 0) return null;
+
+            const pengawasanEntries = approvedLogs.filter(entry => String(entry.type || '').toUpperCase() === 'PENGAWASAN');
+            const registeredKeys = new Set();
+
+            pengawasanEntries.forEach(entry => {
+                const tokens = [];
+                if (entry.raw && Array.isArray(entry.raw.dailyCheck)) {
+                    tokens.push(...entry.raw.dailyCheck);
+                }
+                if (entry.raw && typeof entry.raw.selectedDaily === 'string') {
+                    tokens.push(...entry.raw.selectedDaily.split(','));
+                }
+                if (typeof entry.details === 'string') {
+                    const matchDaily = entry.details.match(/Daily:\s*\[([^\]]*)\]/i);
+                    if (matchDaily && matchDaily[1]) {
+                        tokens.push(...matchDaily[1].split(','));
+                    }
+                }
+
+                tokens.map(t => String(t).trim().toLowerCase()).filter(Boolean).forEach(token => {
+                    DAILY_REPORT_MODULES.forEach(mod => {
+                        const names = [mod.key.toLowerCase(), mod.title.toLowerCase(), ...(mod.aliases || []).map(a => a.toLowerCase())];
+                        if (names.some(n => n === token || token.includes(n) || n.includes(token))) {
+                            registeredKeys.add(mod.key);
+                        }
+                    });
+                });
+
+                const hasSafetyInEntry =
+                    (typeof entry.details === 'string' && entry.details.toUpperCase().includes('SAFETY TALK')) ||
+                    (entry.raw && String(entry.raw.weeklyCheck || '').toUpperCase().includes('SAFETY TALK'));
+                if (hasSafetyInEntry) {
+                    registeredKeys.add('daily_safety');
+                }
+            });
+
+            return Array.from(registeredKeys);
+        }
+
+        function parseWeeklyKeysFromMasterLogs(picUser) {
+            const approvedLogs = getApprovedMasterLogsForPic(picUser);
+            if (approvedLogs.length === 0) return null;
+
+            const registeredKeys = new Set();
+
+            approvedLogs.forEach(entry => {
+                const tokens = [];
+                if (entry.raw && Array.isArray(entry.raw.weeklyList)) {
+                    tokens.push(...entry.raw.weeklyList);
+                }
+                if (entry.raw && Array.isArray(entry.raw.weeklyCheck)) {
+                    tokens.push(...entry.raw.weeklyCheck);
+                }
+                if (entry.raw && typeof entry.raw.selectedWeekly === 'string') {
+                    tokens.push(...entry.raw.selectedWeekly.split(','));
+                }
+                if (entry.raw && typeof entry.raw.weeklyCheck === 'string') {
+                    tokens.push(...entry.raw.weeklyCheck.split(','));
+                }
+                if (entry.raw && typeof entry.raw.jenisWeekly === 'string') {
+                    tokens.push(...entry.raw.jenisWeekly.split(','));
+                }
+                if (entry.raw && typeof entry.raw.reportType === 'string') {
+                    tokens.push(entry.raw.reportType);
+                }
+                if (typeof entry.details === 'string') {
+                    const matchWeekly = entry.details.match(/Weekly:\s*\[([^\]]*)\]/i);
+                    if (matchWeekly && matchWeekly[1]) {
+                        tokens.push(...matchWeekly[1].split(','));
+                    }
+                    const matchJenis = entry.details.match(/Jenis(?:\s+Laporan)?(?:\s+Weekly)?\s*:\s*([^\n,|]+)/i);
+                    if (matchJenis && matchJenis[1]) {
+                        tokens.push(...matchJenis[1].split(','));
+                    }
+                }
+
+                tokens.map(t => String(t).trim().toLowerCase()).filter(Boolean).forEach(token => {
+                    WEEKLY_REPORT_MODULES.forEach(mod => {
+                        const names = [mod.key.toLowerCase(), mod.title.toLowerCase(), mod.file.toLowerCase(), ...(mod.aliases || []).map(a => a.toLowerCase())];
+                        if (names.some(n => n === token || token.includes(n) || n.includes(token))) {
+                            registeredKeys.add(mod.key);
+                        }
+                    });
+                });
+            });
+
+            return Array.from(registeredKeys);
+        }
+
+        function getUserDatabase() {
+            const baseUsers = (Array.isArray(userDatabaseCache) && userDatabaseCache.length > 0)
+                ? userDatabaseCache
+                : [...defaultUserDatabase];
+
+            return baseUsers.map(u => {
+                if (u.role !== 'PIC') return u;
+                const masterDailyKeys = parseDailyKeysFromMasterLogs(u);
+                const masterWeeklyKeys = parseWeeklyKeysFromMasterLogs(u);
+                return {
+                    ...u,
+                    dailyReports: Array.isArray(masterDailyKeys) ? masterDailyKeys : u.dailyReports,
+                    weeklyReports: Array.isArray(masterWeeklyKeys) ? masterWeeklyKeys : u.weeklyReports
+                };
+            });
+        }
+
+        function hasSubmittedAnyDailyReportInStorage(picUser, dailyMod) {
+            const logs = getDailyMonitoringRecords();
+            return logs.some(item =>
+                item &&
+                normalizeDailyReportKey(item.reportKey || item.reportTitle) === dailyMod.key &&
+                String(item.status || '').toUpperCase() !== 'NOT SEND' &&
+                (
+                    (item.username && picUser.username && String(item.username).trim().toUpperCase() === String(picUser.username).trim().toUpperCase()) ||
+                    (item.company && picUser.company && String(item.company).trim().toUpperCase() === String(picUser.company).trim().toUpperCase())
+                )
+            );
+        }
+
+        function hasSubmittedAnyWeeklyReportInStorage(picUser, weeklyMod) {
+            return weeklyDatabaseLogsCache.some(item =>
+                item &&
+                item.reportKey === weeklyMod.key &&
+                (
+                    (item.username && picUser.username && String(item.username).trim().toUpperCase() === String(picUser.username).trim().toUpperCase()) ||
+                    (item.company && picUser.company && String(item.company).trim().toUpperCase() === String(picUser.company).trim().toUpperCase())
+                )
+            );
+        }
+
+        function isDailyModuleListedInMasterData(picUser, dailyKey) {
+            const latestUser = getUserDatabase().find(u => u.username === picUser?.username) || picUser;
+            const masterKeys = parseDailyKeysFromMasterLogs(latestUser);
+            if (Array.isArray(masterKeys) && masterKeys.includes(dailyKey)) {
+                return true;
+            }
+            const modObj = DAILY_REPORT_MODULES.find(m => m.key === dailyKey);
+            if (modObj && hasSubmittedAnyDailyReportInStorage(latestUser, modObj)) {
+                return true;
+            }
+            return false;
+        }
+
+        function isWeeklyModuleListedInMasterData(picUser, weeklyKey) {
+            const latestUser = getUserDatabase().find(u => u.username === picUser?.username) || picUser;
+            const masterKeys = parseWeeklyKeysFromMasterLogs(latestUser);
+            if (Array.isArray(masterKeys)) {
+                if (masterKeys.includes(weeklyKey)) return true;
+            } else if (hasAnyMasterRegistrationForPic(latestUser)) {
+                return false;
+            } else {
+                return false;
+            }
+            const modObj = WEEKLY_REPORT_MODULES.find(m => m.key === weeklyKey);
+            if (modObj && hasSubmittedAnyWeeklyReportInStorage(latestUser, modObj)) {
+                return true;
+            }
+            return false;
+        }
+
+        function getPicDailyModules(picUser) {
+            const latestUser = getUserDatabase().find(u => u.username === picUser?.username) || picUser;
+            return DAILY_REPORT_MODULES.filter(m => isDailyModuleListedInMasterData(latestUser, m.key));
+        }
+
+        function getPicWeeklyModules(picUser) {
+            const latestUser = getUserDatabase().find(u => u.username === picUser?.username) || picUser;
+            return WEEKLY_REPORT_MODULES.filter(m => isWeeklyModuleListedInMasterData(latestUser, m.key));
+        }
+
+        // DEFAULT CAMPAIGN DATASET
+        const defaultCampaigns = [
+            {
+                id: 'CMP-1',
+                judul: "UTAMAKAN CEK FATIGUE SEBELUM SHIFT",
+                kategori: "Fatigue Management",
+                deskripsi: "Pastikan jam tidur terpenuhi minimal 7 jam sebelum memasuki area operasional tambang.",
+                narasi: "Seluruh pengawas dan driver wajib memastikan kesiapan fisik. Apabila merasa mengantuk atau kurang fit, segera laporkan ke tim pengawas untuk tindakan pengujian fatigue test lebih lanjut.",
+                image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80",
+                likes: 12,
+                likedByMe: false,
+                comments: []
+            },
+            {
+                id: 'CMP-2',
+                judul: "PATUHI BATAS KECEPATAN & MANIFEST DERMAGA",
+                kategori: "Keselamatan Road Safety",
+                deskripsi: "Pengetatan limitasi HP dan pemantauan DMS/CCTV Dermaga secara aktif.",
+                narasi: "Dilarang keras mengoperasikan perangkat seluler saat mengemudi. Tim monitoring akan mereview log CCTV secara berkala.",
+                image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80",
+                likes: 8,
+                likedByMe: false,
+                comments: []
+            }
+        ];
+
+        let activeHighlightCampaign = null;
+        let isHighlightLiked = false;
+
+        // 2. JAM & TANGGAL REALTIME
+        function updateClock() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('liveClock').innerText = now.toLocaleDateString('id-ID', options);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 3. LOGIC LOGIN
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+
+            await syncAllCloudData();
+            const db = getUserDatabase();
+            const userFound = db.find(u => u.username === usernameInput && u.password === passwordInput);
+
+            if (userFound) {
+                saveSessionUser(userFound);
+                errorMessage.style.display = 'none';
+                initApp(userFound);
+            } else {
+                errorMessage.style.display = 'flex';
+            }
+        });
+
+        // 4. INIT WORKSPACE AFTER LOGIN
+        function initApp(user) {
+            const syncedUser = getUserDatabase().find(u => u.username === user.username) || user;
+            saveSessionUser(syncedUser);
+
+            document.getElementById('loginPage').style.display = 'none';
+            updateHeaderProfileUI(syncedUser);
+
+            renderSidebarByRole(syncedUser);
+            showIframeView('Dash.html', 'Dashboard');
+
+            if (syncedUser.role === 'PIC') {
+                triggerRandomCampaignModal();
+            } else {
+                document.getElementById('appContainer').style.display = 'flex';
+            }
+        }
+
+        function updateHeaderProfileUI(user) {
+            document.getElementById('userNameDisplay').innerText = user.name;
+            document.getElementById('userRoleDisplay').innerText = `${user.role} • ${user.company}`;
+            document.getElementById('userAvatar').innerText = user.name.charAt(0).toUpperCase();
+        }
+
+        // 5. RENDER SIDEBAR BERDASARKAN ROLE
+        function renderSidebarByRole(user) {
+            const navList = document.getElementById('sidebarNavList');
+
+            if (user.role === 'ADMIN') {
+                const adminDailySubItemsHtml = DAILY_REPORT_MODULES.map(mod => `
+                    <li class="submenu-item" data-page="${mod.file}" onclick="switchAdminDailySubTab(this, '${mod.file}', '${mod.title}', '${mod.key}')">
+                        <a href="javascript:void(0)">
+                            <span class="submenu-item-main"><span class="submenu-code">${mod.code}.</span> ${mod.title}</span>
+                        </a>
+                    </li>
+                `).join('');
+
+                const adminWeeklySubItemsHtml = WEEKLY_REPORT_MODULES.map(mod => `
+                    <li class="submenu-item" data-page="${mod.file}" onclick="switchAdminWeeklySubTab(this, '${mod.file}', '${mod.title}', '${mod.key}')">
+                        <a href="javascript:void(0)">
+                            <span class="submenu-item-main"><span class="submenu-code">${mod.code}.</span> ${mod.title}</span>
+                        </a>
+                    </li>
+                `).join('');
+
+                navList.innerHTML = `
+                    <li class="nav-item active" data-page="Dash.html" onclick="switchTab(this, 'Dash.html', 'DASHBOARD')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-chart-pie"></i> DASHBOARD</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="Data.html" onclick="switchTab(this, 'Data.html', 'MASTER DATA')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-database"></i> MASTER DATA</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="adminDailyReportMenu">
+                        <a href="javascript:void(0)" onclick="openAdminDailyMonitoringDashboard(this)">
+                            <span class="nav-link-left"><i class="fa-solid fa-desktop"></i> MONITORING DAILY REPORT</span>
+                            <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+                        </a>
+                        <ul class="submenu-list" id="adminDailySubmenuList">
+                            ${adminDailySubItemsHtml}
+                        </ul>
+                    </li>
+                    <li class="nav-item" id="adminWeeklyReportMenu" data-page="weekly-eval">
+                        <a href="javascript:void(0)" onclick="openWeeklyDashboardEvaluation(this)">
+                            <span class="nav-link-left"><i class="fa-solid fa-list-check"></i> MONITORING WEEKLY REPORT</span>
+                            <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+                        </a>
+                        <ul class="submenu-list" id="adminWeeklySubmenuList">
+                            ${adminWeeklySubItemsHtml}
+                        </ul>
+                    </li>
+                    <li class="nav-item" data-page="campaign.html" onclick="switchTab(this, 'campaign.html', 'CAMPAIGN')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-bullhorn"></i> CAMPAIGN</span>
+                        </a>
+                    </li>
+                `;
+            } else {
+                const assignedDailyModules = getPicDailyModules(user);
+                const assignedWeeklyModules = getPicWeeklyModules(user);
+
+                const dailySubItemsHtml = DAILY_REPORT_MODULES.map((mod, idx) => {
+                    const isListed = isDailyModuleListedInMasterData(user, mod.key);
+                    if (isListed) {
+                        return `
+                            <li class="submenu-item" data-page="${mod.file}" onclick="switchDailySubTab(this, '${mod.file}', '${mod.title}', '${mod.key}')">
+                                <a href="javascript:void(0)">
+                                    <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
+                                </a>
+                            </li>
+                        `;
+                    }
+                    return `
+                        <li class="submenu-item is-not-listed" data-page="${mod.file}" onclick="handleUnlistedDailyClick(event, '${mod.title}')">
+                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.HTML)">
+                                <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
+                                <span class="sidebar-not-listed-tag">NOT LISTED</span>
+                            </a>
+                        </li>
+                    `;
+                }).join('') + `
+                    <li class="submenu-item" id="picDailyMonitoringSubItem" onclick="openPicDailyMonitoringDashboard(this)">
+                        <a href="javascript:void(0)">
+                            <span class="submenu-item-main"><i class="fa-solid fa-chart-simple" style="color:var(--primary-mid);"></i> Monitoring Harian (${assignedDailyModules.length} Terdaftar)</span>
+                        </a>
+                    </li>
+                `;
+
+                const weeklySubItemsHtml = WEEKLY_REPORT_MODULES.map((mod, idx) => {
+                    const isListed = isWeeklyModuleListedInMasterData(user, mod.key);
+                    if (isListed) {
+                        return `
+                            <li class="submenu-item" data-page="${mod.file}" onclick="switchSubTab(this, '${mod.file}', '${mod.title}', '${mod.key}')">
+                                <a href="javascript:void(0)">
+                                    <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
+                                </a>
+                            </li>
+                        `;
+                    }
+                    return `
+                        <li class="submenu-item is-not-listed" data-page="${mod.file}" onclick="handleUnlistedWeeklyClick(event, '${mod.title}')">
+                            <a href="javascript:void(0)" aria-disabled="true" title="Belum terdaftar di Master Data (DATA.HTML)">
+                                <span class="submenu-item-main"><span class="submenu-code">${idx + 1}.</span> ${mod.title}</span>
+                                <span class="sidebar-not-listed-tag">NOT LISTED</span>
+                            </a>
+                        </li>
+                    `;
+                }).join('') + `
+                    <li class="submenu-item" id="picWeeklyMonitoringSubItem" onclick="openWeeklyDashboardEvaluation(this)">
+                        <a href="javascript:void(0)">
+                            <span class="submenu-item-main"><i class="fa-solid fa-list-check" style="color:var(--primary-mid);"></i> Monitoring Weekly (${assignedWeeklyModules.length} Terdaftar)</span>
+                        </a>
+                    </li>
+                `;
+
+                navList.innerHTML = `
+                    <li class="nav-item active" data-page="Dash.html" onclick="switchTab(this, 'Dash.html', 'Dashboard')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-chart-pie"></i> DASHBOARD</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-page="Data.html" onclick="switchTab(this, 'Data.html', 'Master Data')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-database"></i> MASTER DATA</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="dailyReportMenu">
+                        <a href="javascript:void(0)" onclick="toggleDailyReport()">
+                            <span class="nav-link-left"><i class="fa-solid fa-pen-to-square"></i> DAILY REPORT</span>
+                            <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+                        </a>
+                        <ul class="submenu-list" id="dailySubmenuList">
+                            ${dailySubItemsHtml}
+                        </ul>
+                    </li>
+                    <li class="nav-item" id="weeklyReportMenu">
+                        <a href="javascript:void(0)" onclick="toggleWeeklyReport()">
+                            <span class="nav-link-left"><i class="fa-solid fa-file-lines"></i> WEEKLY REPORT</span>
+                            <i class="fa-solid fa-chevron-down submenu-arrow"></i>
+                        </a>
+                        <ul class="submenu-list" id="weeklySubmenuList">
+                            ${weeklySubItemsHtml}
+                        </ul>
+                    </li>
+                    <li class="nav-item" data-page="campaign.html" onclick="switchTab(this, 'campaign.html', 'Campaign')">
+                        <a href="javascript:void(0)">
+                            <span class="nav-link-left"><i class="fa-solid fa-bullhorn"></i> CAMPAIGN</span>
+                        </a>
+                    </li>
+                `;
+            }
+        }
+
+        function handleUnlistedDailyClick(event, title) {
+            event.preventDefault();
+            event.stopPropagation();
+            const dailyMenu = document.getElementById('dailyReportMenu');
+            if (dailyMenu) dailyMenu.classList.add('open');
+            alert(`Jenis pengawasan "${title}" berstatus NOT LISTED dan belum bisa dibuka. Silakan daftarkan terlebih dahulu.`);
+        }
+
+        function handleUnlistedWeeklyClick(event, title) {
+            event.preventDefault();
+            event.stopPropagation();
+            const weeklyMenu = document.getElementById('weeklyReportMenu');
+            if (weeklyMenu) weeklyMenu.classList.add('open');
+            alert(`Jenis pengawasan Weekly "${title}" berstatus NOT LISTED dan belum bisa dibuka. Silakan daftarkan terlebih dahulu di menu MASTER DATA.`);
+        }
+
+        function toggleDailyReport() {
+            const menu = document.getElementById('dailyReportMenu');
+            if (menu) menu.classList.toggle('open');
+        }
+
+        function toggleWeeklyReport() {
+            const menu = document.getElementById('weeklyReportMenu');
+            if (menu) menu.classList.toggle('open');
+        }
+
+        function clearAllActiveStates() {
+            document.querySelectorAll('#sidebarNavList > .nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#adminDailySubmenuList .submenu-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#adminWeeklySubmenuList .submenu-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#dailySubmenuList .submenu-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#weeklySubmenuList .submenu-item').forEach(el => el.classList.remove('active'));
+        }
+
+        function switchTab(element, pageUrl, title) {
+            clearAllActiveStates();
+            if (element) element.classList.add('active');
+            showIframeView(pageUrl, title);
+            closeMobileSidebar();
+        }
+
+        function switchDailySubTab(element, pageUrl, title, moduleKey) {
+            const currentUser = loadSessionUser();
+            if (currentUser && currentUser.role === 'PIC' && !isDailyModuleListedInMasterData(currentUser, moduleKey)) {
+                alert(`Jenis pengawasan "${title}" berstatus NOT LISTED. Silakan daftarkan terlebih dahulu di MASTER DATA.`);
+                return;
+            }
+            clearAllActiveStates();
+            const dailyMenu = document.getElementById('dailyReportMenu');
+            if (dailyMenu) dailyMenu.classList.add('open');
+            if (element) element.classList.add('active');
+
+            showIframeView(pageUrl, title);
+            closeMobileSidebar();
+        }
+
+        function switchAdminDailySubTab(element, pageUrl, title, moduleKey) {
+            clearAllActiveStates();
+            const adminDailyMenu = document.getElementById('adminDailyReportMenu');
+            if (adminDailyMenu) {
+                adminDailyMenu.classList.add('open');
+                adminDailyMenu.classList.add('active');
+            }
+            if (element) element.classList.add('active');
+
+            showIframeView(pageUrl, title);
+            closeMobileSidebar();
+        }
+
+        function switchAdminWeeklySubTab(element, pageUrl, title, moduleKey) {
+            clearAllActiveStates();
+            const adminWeeklyMenu = document.getElementById('adminWeeklyReportMenu');
+            if (adminWeeklyMenu) {
+                adminWeeklyMenu.classList.add('open');
+                adminWeeklyMenu.classList.add('active');
+            }
+            if (element) element.classList.add('active');
+
+            showIframeView(pageUrl, title);
+            closeMobileSidebar();
+        }
+
+        function switchSubTab(element, pageUrl, title, moduleKey) {
+            const currentUser = loadSessionUser();
+            if (currentUser && currentUser.role === 'PIC' && !isWeeklyModuleListedInMasterData(currentUser, moduleKey)) {
+                alert(`Jenis pengawasan Weekly "${title}" berstatus NOT LISTED. Silakan daftarkan terlebih dahulu di MASTER DATA.`);
+                return;
+            }
+            clearAllActiveStates();
+            const weeklyMenu = document.getElementById('weeklyReportMenu');
+            if (weeklyMenu) {
+                weeklyMenu.classList.add('open');
+                weeklyMenu.classList.add('active');
+            }
+            if (element) element.classList.add('active');
+
+            showIframeView(pageUrl, title);
+            closeMobileSidebar();
+        }
+
+        function showIframeView(pageUrl, title) {
+            document.getElementById('weeklyEvalWorkspace').style.display = 'none';
+            document.getElementById('adminDailyMonitoringWorkspace').style.display = 'none';
+            const iframe = document.getElementById('mainFrame');
+            iframe.style.display = 'block';
+
+            if (pageUrl && pageUrl.trim() !== '') {
+                iframe.removeAttribute('srcdoc');
+                iframe.src = pageUrl + '?t=' + new Date().getTime();
+            } else {
+                iframe.srcdoc = `
+                    <!DOCTYPE html>
+                    <html lang="id">
+                    <head>
+                        <meta charset="UTF-8">
+                        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+                        <style>
+                            body { font-family: 'Plus Jakarta Sans', sans-serif; background: #ffffff; color: #0f172a; padding: 36px; margin: 0; }
+                            .card { max-width: 680px; margin: 40px auto; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+                            .icon { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #064e3b, #10b981); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 18px; }
+                            h2 { margin: 0 0 8px; color: #064e3b; font-weight: 800; }
+                            p { color: #64748b; font-size: 0.92rem; line-height: 1.6; margin: 0; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="card">
+                            <div class="icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <h2>${title}</h2>
+                            <p>Modul <strong>${title}</strong> aktif dan siap menerima input laporan dari PIC.</p>
+                        </div>
+                    </body>
+                    </html>
+                `;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // HELPER TANGGAL, JAM & EVALUASI STATUS DAILY
+        // -----------------------------------------------------------
+        function getTodayIsoDate() {
+            const wita = getWitaNow();
+            const y = wita.getFullYear();
+            const m = String(wita.getMonth() + 1).padStart(2, '0');
+            const d = String(wita.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isWednesdayDate(isoDateStr) {
+            if (!isoDateStr) return false;
+            const parts = isoDateStr.split('-').map(Number);
+            if (parts.length !== 3) return false;
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            return dt.getDay() === 3;
+        }
+
+        function normalizeIsoDate(rawDate) {
+            if (!rawDate) return '';
+            const str = String(rawDate).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+                return str.slice(0, 10);
+            }
+            if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+                const [d, m, y] = str.split('/');
+                return `${y}-${m}-${d}`;
+            }
+            return '';
+        }
+
+        function extractTimeHHMM(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [item.time, item.jam, item.waktu, item.createdAt, item.timestamp, item.submittedAt];
+            for (const val of candidates) {
+                if (!val) continue;
+                const s = String(val);
+                const match = s.match(/(\d{1,2}):(\d{2})/);
+                if (match) {
+                    return `${String(match[1]).padStart(2, '0')}:${match[2]}`;
+                }
+            }
+            return '';
+        }
+
+        function evaluateDailyStatusFromTimeAndDate(targetDateStr, timeStr, submittedAtIso) {
+            const endOfDayMs = getDayEndOfDayWitaUtcMs(targetDateStr);
+            if (submittedAtIso && endOfDayMs !== null) {
+                const parsedSub = Date.parse(submittedAtIso);
+                if (!isNaN(parsedSub) && parsedSub > endOfDayMs) {
+                    return 'N/A';
+                }
+            }
+
+            if (timeStr && timeStr.includes(':')) {
+                const [hStr, mStr] = timeStr.split(':');
+                const hh = parseInt(hStr, 10);
+                const mm = parseInt(mStr, 10);
+                if (!isNaN(hh) && !isNaN(mm)) {
+                    const totalMinutes = (hh * 60) + mm;
+                    if (totalMinutes <= 540) return 'OK';
+                    if (totalMinutes <= 720) return 'LATE_YELLOW';
+                    if (totalMinutes <= 900) return 'LATE_RED';
+                    return 'N/A';
+                }
+            }
+
+            return 'OK';
+        }
+
+        function renderLineTrendChart(svgElementId, timeList) {
+            const svg = document.getElementById(svgElementId);
+            if (!svg) return;
+
+            const hours = ['05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '12:00', '14:00', '15:00', '17:00'];
+            const counts = new Array(hours.length).fill(0);
+
+            timeList.forEach(t => {
+                if (!t || !t.includes(':')) return;
+                const hr = parseInt(t.split(':')[0], 10);
+                if (hr <= 5) counts[0]++;
+                else if (hr === 6) counts[1]++;
+                else if (hr === 7) counts[2]++;
+                else if (hr === 8) counts[3]++;
+                else if (hr === 9) counts[4]++;
+                else if (hr <= 11) counts[5]++;
+                else if (hr <= 13) counts[6]++;
+                else if (hr === 14) counts[7]++;
+                else if (hr <= 16) counts[8]++;
+                else counts[9]++;
+            });
+
+            const maxVal = Math.max(5, ...counts);
+            const width = 880;
+            const height = 270;
+            const padLeft = 52;
+            const padRight = 32;
+            const padTop = 26;
+            const padBottom = 46;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const getX = idx => padLeft + (idx / (hours.length - 1)) * plotW;
+            const getY = val => padTop + plotH - (val / maxVal) * plotH;
+
+            let gridLinesHtml = '';
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const val = Math.round((maxVal / ySteps) * i);
+                const y = getY(val);
+                gridLinesHtml += `
+                    <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#64748b">${val}</text>
+                `;
+            }
+
+            const xLabelsHtml = hours.map((h, idx) => {
+                const x = getX(idx);
+                return `
+                    <line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + plotH}" stroke="#f1f5f9" stroke-width="1" />
+                    <text x="${x}" y="${height - 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${h}</text>
+                `;
+            }).join('');
+
+            const points = counts.map((c, idx) => `${getX(idx)},${getY(c)}`);
+            const polylineStr = points.join(' ');
+            const areaStr = `${getX(0)},${padTop + plotH} ${polylineStr} ${getX(hours.length - 1)},${padTop + plotH}`;
+
+            const dotsHtml = counts.map((c, idx) => {
+                const cx = getX(idx);
+                const cy = getY(c);
+                return `
+                    <circle cx="${cx}" cy="${cy}" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2" />
+                    <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#064e3b">${c}</text>
+                `;
+            }).join('');
+
+            const gradId = `trendAreaGrad_${svgElementId}`;
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.25" />
+                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.01" />
+                    </linearGradient>
+                </defs>
+                ${gridLinesHtml}
+                ${xLabelsHtml}
+                <polygon points="${areaStr}" fill="url(#${gradId})" />
+                <polyline points="${polylineStr}" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                ${dotsHtml}
+            `;
+        }
+
+        function renderWeeklyFraudBarChart(svgElementId, labels, fraudCounts) {
+            const svg = document.getElementById(svgElementId);
+            if (!svg) return;
+
+            const maxVal = Math.max(4, ...fraudCounts);
+            const width = 920;
+            const height = 270;
+            const padLeft = 48;
+            const padRight = 24;
+            const padTop = 26;
+            const padBottom = 68;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const colCount = Math.max(1, labels.length);
+            const slotW = plotW / colCount;
+            const barW = Math.min(34, Math.max(12, slotW * 0.55));
+            const getY = val => padTop + plotH - (val / maxVal) * plotH;
+
+            let gridLinesHtml = '';
+            const ySteps = 4;
+            for (let i = 0; i <= ySteps; i++) {
+                const val = Math.round((maxVal / ySteps) * i);
+                const y = getY(val);
+                gridLinesHtml += `
+                    <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1" />
+                    <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${val}</text>
+                `;
+            }
+
+            const barsHtml = labels.map((lbl, idx) => {
+                const count = fraudCounts[idx] || 0;
+                const cx = padLeft + (idx + 0.5) * slotW;
+                const barH = (count / maxVal) * plotH;
+                const y = padTop + plotH - barH;
+                const shortLbl = lbl.length > 13 ? lbl.slice(0, 12) + '…' : lbl;
+
+                return `
+                    <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(0, barH)}" rx="4" fill="#0f172a" />
+                    <text x="${cx}" y="${Math.max(14, y - 6)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${count}</text>
+                    <text x="${cx}" y="${padTop + plotH + 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" transform="rotate(18 ${cx} ${padTop + plotH + 16})">${shortLbl}</text>
+                `;
+            }).join('');
+
+            svg.innerHTML = `
+                ${gridLinesHtml}
+                <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#0f172a" stroke-width="1.5" />
+                ${barsHtml}
+            `;
+        }
+
+        // -----------------------------------------------------------
+        // 5B. DASHBOARD MONITORING DAILY REPORT (ADMIN & AKUN PIC SENDIRI)
+        // -----------------------------------------------------------
+        function getDailyMonitoringRecords() {
+            return Array.isArray(dailyMonitoringCache) ? dailyMonitoringCache : [];
+        }
+
+        function findPicSubmittedDailyReport(picUser, dailyMod, targetDate) {
+            const logs = getDailyMonitoringRecords();
+            const logMatch = logs.find(item => {
+                if (!item || String(item.status || '').toUpperCase() === 'NOT SEND') return false;
+                const itemKey = normalizeDailyReportKey(item.reportKey || item.reportTitle);
+                if (itemKey !== dailyMod.key) return false;
+
+                const ownerMatch =
+                    (item.username && picUser.username && String(item.username).trim().toUpperCase() === String(picUser.username).trim().toUpperCase()) ||
+                    (item.company && picUser.company && String(item.company).trim().toUpperCase() === String(picUser.company).trim().toUpperCase()) ||
+                    (item.pic && picUser.name && String(item.pic).trim().toUpperCase() === String(picUser.name).trim().toUpperCase());
+                if (!ownerMatch) return false;
+
+                const itemDate = normalizeIsoDate(item.date || item.tanggal || item.inspectionDate);
+                if (targetDate) return itemDate === targetDate;
+                return true;
+            });
+
+            if (logMatch) {
+                const timeVal = extractTimeHHMM(logMatch);
+                const statusVal = evaluateDailyStatusFromTimeAndDate(targetDate, timeVal, logMatch.submittedAt);
+                return { status: statusVal, time: timeVal, isSubmitted: true };
+            }
+
+            return null;
+        }
+
+        function openAdminDailyMonitoringDashboard(element) {
+            const adminDailyMenu = document.getElementById('adminDailyReportMenu');
+            const isAlreadyOpen = adminDailyMenu && adminDailyMenu.classList.contains('open');
+
+            clearAllActiveStates();
+
+            if (adminDailyMenu) {
+                adminDailyMenu.classList.add('active');
+                if (isAlreadyOpen) {
+                    adminDailyMenu.classList.remove('open');
+                } else {
+                    adminDailyMenu.classList.add('open');
+                }
+            }
+
+            document.getElementById('mainFrame').style.display = 'none';
+            document.getElementById('weeklyEvalWorkspace').style.display = 'none';
+            document.getElementById('adminDailyMonitoringWorkspace').style.display = 'block';
+
+            document.getElementById('dailyMonitoringTitle').innerText = 'DASHBOARD MONITORING DAILY REPORT';
+            document.getElementById('dailyMonitoringSubtitle').innerText = 'On Time ≤ 09:00 (OK) • >09:00 - 12:00 (LATE Kuning) • >12:00 - 15:00 (LATE Merah) • Lewat 23:59 (N/A)';
+
+            populateCompanyFilterOptions('filterCompanySelect');
+            const compSel = document.getElementById('filterCompanySelect');
+            if (compSel) compSel.disabled = false;
+
+            const dateInput = document.getElementById('filterDateInput');
+            if (dateInput) {
+                dateInput.value = getTodayIsoDate();
+            }
+
+            renderAdminDailyMonitoringDashboard();
+            closeMobileSidebar();
+        }
+
+        function openPicDailyMonitoringDashboard(element) {
+            const currentUser = loadSessionUser();
+            if (!currentUser) return;
+
+            clearAllActiveStates();
+            const dailyMenu = document.getElementById('dailyReportMenu');
+            if (dailyMenu) dailyMenu.classList.add('open');
+            if (element) element.classList.add('active');
+
+            document.getElementById('mainFrame').style.display = 'none';
+            document.getElementById('weeklyEvalWorkspace').style.display = 'none';
+            document.getElementById('adminDailyMonitoringWorkspace').style.display = 'block';
+
+            document.getElementById('dailyMonitoringTitle').innerText = `MONITORING HARIAN (${currentUser.company})`;
+            document.getElementById('dailyMonitoringSubtitle').innerText = `Akun ${currentUser.name} (${currentUser.company}) • On Time ≤ 09:00 (OK) • 09:01-12:00 (LATE Kuning) • 12:01-15:00 (LATE Merah) • >23:59 (N/A)`;
+
+            populateCompanyFilterOptions('filterCompanySelect');
+            const compSel = document.getElementById('filterCompanySelect');
+            if (compSel) {
+                compSel.value = currentUser.company;
+                compSel.disabled = true;
+            }
+
+            const dateInput = document.getElementById('filterDateInput');
+            if (dateInput) {
+                dateInput.value = getTodayIsoDate();
+            }
+
+            renderAdminDailyMonitoringDashboard();
+            closeMobileSidebar();
+        }
+
+        function populateCompanyFilterOptions(selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            const currentVal = select.value || 'ALL';
+            const picCompanies = getUserDatabase()
+                .filter(u => u.role === 'PIC')
+                .map(u => u.company);
+            const uniqueCompanies = Array.from(new Set(picCompanies));
+
+            select.innerHTML = `<option value="ALL">Semua Perusahaan</option>` +
+                uniqueCompanies.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            if (Array.from(select.options).some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function resetAdminDailyFilters() {
+            const currentUser = loadSessionUser();
+            const isPicRole = currentUser && currentUser.role === 'PIC';
+
+            const compSel = document.getElementById('filterCompanySelect');
+            const dateInp = document.getElementById('filterDateInput');
+            const statSel = document.getElementById('filterStatusSelect');
+            const keyInp = document.getElementById('filterKeywordInput');
+
+            if (compSel) {
+                compSel.value = isPicRole ? currentUser.company : 'ALL';
+                compSel.disabled = isPicRole;
+            }
+            if (dateInp) dateInp.value = getTodayIsoDate();
+            if (statSel) statSel.value = 'ALL';
+            if (keyInp) keyInp.value = '';
+
+            renderAdminDailyMonitoringDashboard();
+        }
+
+        function renderAdminDailyMonitoringDashboard() {
+            const workspace = document.getElementById('adminDailyMonitoringWorkspace');
+            if (!workspace || workspace.style.display === 'none') return;
+
+            const currentUser = loadSessionUser();
+            const isPicRole = currentUser && currentUser.role === 'PIC';
+
+            const selectedCompany = isPicRole
+                ? currentUser.company
+                : (document.getElementById('filterCompanySelect')?.value || 'ALL');
+            const selectedDate = (document.getElementById('filterDateInput')?.value || getTodayIsoDate());
+            const selectedStatus = (document.getElementById('filterStatusSelect')?.value || 'ALL');
+            const keyword = (document.getElementById('filterKeywordInput')?.value || '').trim().toLowerCase();
+
+            const isWednesday = isWednesdayDate(selectedDate);
+            const selectedDayEndMs = getDayEndOfDayWitaUtcMs(selectedDate);
+            const isPastSelectedDay2359 = selectedDayEndMs !== null && Date.now() > selectedDayEndMs;
+
+            const reportColumns = DAILY_REPORT_MODULES.map(m => ({
+                key: m.key,
+                label: m.title,
+                type: 'DAILY',
+                isSafetyTalk: Boolean(m.isSafetyTalk),
+                modRef: m
+            }));
+
+            const thead = document.getElementById('dailyMatrixThead');
+            thead.innerHTML = `
+                <tr>
+                    <th class="sticky-company-col">NAMA PERUSAHAAN / PIC</th>
+                    ${reportColumns.map(col => `
+                        <th>
+                            <div>${col.label}</div>
+                            <span style="font-size:0.64rem; opacity:0.85; font-weight:600;">
+                                ${col.isSafetyTalk ? 'KHUSUS HARI RABU' : col.type}
+                            </span>
+                        </th>
+                    `).join('')}
+                </tr>
+            `;
+
+            const picUsers = getUserDatabase().filter(u => u.role === 'PIC');
+            const companyMap = new Map();
+            picUsers.forEach(pic => {
+                if (!companyMap.has(pic.company)) {
+                    companyMap.set(pic.company, pic);
+                }
+            });
+
+            let companyList = Array.from(companyMap.values());
+            if (isPicRole) {
+                companyList = companyList.filter(p =>
+                    p.username === currentUser.username ||
+                    String(p.company).toUpperCase() === String(currentUser.company).toUpperCase()
+                );
+            } else if (selectedCompany !== 'ALL') {
+                companyList = companyList.filter(p => p.company === selectedCompany);
+            }
+
+            if (keyword) {
+                companyList = companyList.filter(p =>
+                    p.company.toLowerCase().includes(keyword) ||
+                    p.name.toLowerCase().includes(keyword) ||
+                    reportColumns.some(col => col.label.toLowerCase().includes(keyword))
+                );
+            }
+
+            let countNotListed = 0;
+            let countNotSend = 0;
+            let countOk = 0;
+            let countLateYellow = 0;
+            let countLateRed = 0;
+            let countNa = 0;
+            const filteredTimes = [];
+
+            const tbodyRowsHtml = companyList.map(picObj => {
+                const company = picObj.company;
+                const picName = picObj.name;
+                let rowMatchesStatusFilter = false;
+
+                const cellsHtml = reportColumns.map(col => {
+                    let statusVal = 'NOT SEND';
+                    let timeVal = '';
+                    let subMeta = 'Laporan belum dikirimkan';
+
+                    const foundSubmission = col.modRef ? findPicSubmittedDailyReport(picObj, col.modRef, selectedDate) : null;
+                    const isListed = isDailyModuleListedInMasterData(picObj, col.key);
+
+                    if (!isListed && !foundSubmission) {
+                        statusVal = 'NOT LISTED';
+                        subMeta = 'Belum terdaftar Master Data';
+                    } else if (foundSubmission && foundSubmission.isSubmitted) {
+                        statusVal = foundSubmission.status;
+                        timeVal = foundSubmission.time || '';
+                        if (statusVal === 'OK') {
+                            subMeta = timeVal ? `Jam ${timeVal} WITA (On Time ≤ 09:00)` : 'On Time ≤ 09:00';
+                        } else if (statusVal === 'LATE_YELLOW') {
+                            subMeta = timeVal ? `Jam ${timeVal} WITA (09:01 - 12:00)` : '09:01 - 12:00';
+                        } else if (statusVal === 'LATE_RED') {
+                            subMeta = timeVal ? `Jam ${timeVal} WITA (12:01 - 15:00)` : '12:01 - 15:00';
+                        } else {
+                            statusVal = 'N/A';
+                            subMeta = timeVal ? `Jam ${timeVal} WITA (Lewat Batas)` : 'Lewat 23:59 WITA';
+                        }
+                    } else if (col.isSafetyTalk && !isWednesday) {
+                        statusVal = 'WED_ONLY';
+                        subMeta = 'Khusus Hari Rabu';
+                    } else if (isPastSelectedDay2359) {
+                        statusVal = 'N/A';
+                        subMeta = 'Lewat 23:59 (Tidak Mengirim)';
+                    } else {
+                        statusVal = 'NOT SEND';
+                        subMeta = 'Laporan belum dikirimkan';
+                    }
+
+                    const passesKeyword = !keyword ||
+                        company.toLowerCase().includes(keyword) ||
+                        picName.toLowerCase().includes(keyword) ||
+                        col.label.toLowerCase().includes(keyword) ||
+                        statusVal.toLowerCase().includes(keyword);
+
+                    const passesStatus = (selectedStatus === 'ALL') || (statusVal === selectedStatus);
+
+                    if (passesStatus && passesKeyword) {
+                        rowMatchesStatusFilter = true;
+                        if (statusVal === 'NOT LISTED') countNotListed++;
+                        else if (statusVal === 'NOT SEND') countNotSend++;
+                        else if (statusVal === 'OK') countOk++;
+                        else if (statusVal === 'LATE_YELLOW') countLateYellow++;
+                        else if (statusVal === 'LATE_RED') countLateRed++;
+                        else if (statusVal === 'N/A') countNa++;
+
+                        if (timeVal) {
+                            filteredTimes.push(timeVal);
+                        }
+                    }
+
+                    let badgeHtml = `<span class="badge-not-send">NOT SEND</span>`;
+                    if (statusVal === 'NOT LISTED') {
+                        badgeHtml = `<span class="badge-not-listed">NOT LISTED</span>`;
+                    } else if (statusVal === 'OK') {
+                        badgeHtml = `<span class="badge-ok">OK</span>`;
+                    } else if (statusVal === 'LATE_YELLOW') {
+                        badgeHtml = `<span class="badge-late-yellow">LATE</span>`;
+                    } else if (statusVal === 'LATE_RED') {
+                        badgeHtml = `<span class="badge-late-red">LATE</span>`;
+                    } else if (statusVal === 'N/A') {
+                        badgeHtml = `<span class="badge-na">N/A</span>`;
+                    } else if (statusVal === 'WED_ONLY') {
+                        badgeHtml = `<span class="badge-wed-only">HARI RABU SAJA</span>`;
+                    }
+
+                    const highlightDim = (!passesStatus || !passesKeyword) ? 'opacity:0.25;' : '';
+                    return `
+                        <td style="${highlightDim}">
+                            ${badgeHtml}
+                            <span class="cell-sub-meta">${subMeta}</span>
+                        </td>
+                    `;
+                }).join('');
+
+                if (!rowMatchesStatusFilter) return '';
+
+                return `
+                    <tr>
+                        <td class="company-name-cell">
+                            <div>${company}</div>
+                            <div style="font-size:0.71rem; font-weight:600; color:var(--text-muted);">PIC: ${picName} • Tgl: ${selectedDate}</div>
+                        </td>
+                        ${cellsHtml}
+                    </tr>
+                `;
+            }).join('');
+
+            const tbody = document.getElementById('dailyMatrixTbody');
+            tbody.innerHTML = tbodyRowsHtml || `
+                <tr>
+                    <td colspan="${reportColumns.length + 1}" style="padding:24px; text-align:center; color:var(--text-muted); font-weight:600;">
+                        Belum ada data pelaporan harian yang sesuai dengan filter.
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('dailySummaryNotListed').innerText = countNotListed;
+            document.getElementById('dailySummaryNotSend').innerText = countNotSend;
+            document.getElementById('dailySummaryOk').innerText = countOk;
+            document.getElementById('dailySummaryLateYellow').innerText = countLateYellow;
+            document.getElementById('dailySummaryLateRed').innerText = countLateRed;
+            document.getElementById('dailySummaryNa').innerText = countNa;
+
+            renderLineTrendChart('shiftTrendLineSvg', filteredTimes);
+        }
+
+        // -----------------------------------------------------------
+        // 6. MONITORING WEEKLY REPORT (ADMIN & PIC)
+        // -----------------------------------------------------------
+        function populateCurrentYearWeekOptions() {
+            const select = document.getElementById('filterWeeklyWeekSelect');
+            const yearLabel = document.getElementById('currentYearLabel');
+            if (!select) return;
+
+            const witaNow = getWitaNow();
+            const currentYear = witaNow.getFullYear();
+            const currentWeekInfo = getIsoWeekInfo(witaNow);
+            const totalWeeks = getWeeksInYear(currentYear);
+
+            if (yearLabel) yearLabel.innerText = currentYear;
+
+            const prevSelection = select.value;
+            let optionsHtml = '';
+            for (let w = 1; w <= totalWeeks; w++) {
+                const sched = getRunningWeekSchedule(currentYear, w);
+                const isCurrent = (w === currentWeekInfo.week);
+                optionsHtml += `
+                    <option value="${w}" ${isCurrent ? 'selected' : ''}>
+                        Week Berjalan ${w} (Pelaporan Week ${sched.reportedWeek}) • ${sched.mondayStr} - ${sched.sundayStr}${isCurrent ? ' [AKTIF]' : ''}
+                    </option>
+                `;
+            }
+
+            select.innerHTML = optionsHtml;
+            if (prevSelection && Array.from(select.options).some(o => o.value === prevSelection)) {
+                select.value = prevSelection;
+            }
+        }
+
+        function matchEntryToWeekSchedule(item, schedule) {
+            if (!item || typeof item !== 'object') return false;
+
+            const explicitWeekRaw = item.week ?? item.minggu ?? item.weekNumber ?? item.laporanWeek ?? item.reportedWeek;
+            if (explicitWeekRaw !== undefined && explicitWeekRaw !== null && String(explicitWeekRaw).trim() !== '') {
+                const numMatch = String(explicitWeekRaw).match(/(\d+)/);
+                if (numMatch) {
+                    const wkNum = parseInt(numMatch[1], 10);
+                    if (wkNum === schedule.reportedWeek || wkNum === schedule.runningWeek) {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+
+            const subMs = parseSubmissionTimestampWitaMs(item);
+            if (subMs !== null) {
+                const subIso = getIsoWeekInfo(new Date(subMs + 8 * 3600000));
+                return subIso.year === schedule.year && subIso.week === schedule.runningWeek;
+            }
+
+            return false;
+        }
+
+        function findPicSubmittedWeeklyReport(picUser, weeklyMod, schedule) {
+            const isListed = isWeeklyModuleListedInMasterData(picUser, weeklyMod.key);
+            const logs = Array.isArray(weeklyDatabaseLogsCache) ? weeklyDatabaseLogsCache : [];
+
+            const entry = logs.find(item => {
+                if (!item || typeof item !== 'object') return false;
+                if (item.reportKey && item.reportKey !== weeklyMod.key) return false;
+                const matchPic =
+                    (item.username && item.username === picUser.username) ||
+                    (item.picUsername && item.picUsername === picUser.username) ||
+                    (item.company && String(item.company).toUpperCase() === picUser.company.toUpperCase()) ||
+                    (item.perusahaan && String(item.perusahaan).toUpperCase() === picUser.company.toUpperCase()) ||
+                    (item.pic && String(item.pic).toUpperCase() === picUser.name.toUpperCase());
+
+                if (!matchPic) return false;
+                return matchEntryToWeekSchedule(item, schedule);
+            });
+
+            if (entry) {
+                return evaluateWeeklySubmissionRule(entry, schedule, true);
+            }
+
+            return evaluateWeeklySubmissionRule(null, schedule, isListed);
+        }
+
+        function openWeeklyDashboardEvaluation(element) {
+            const currentUser = loadSessionUser();
+            const isPicRole = currentUser && currentUser.role === 'PIC';
+            const menuEl = isPicRole
+                ? document.getElementById('weeklyReportMenu')
+                : document.getElementById('adminWeeklyReportMenu');
+
+            const isAlreadyOpen = menuEl && menuEl.classList.contains('open');
+
+            clearAllActiveStates();
+
+            if (menuEl) {
+                menuEl.classList.add('active');
+                if (isPicRole) {
+                    menuEl.classList.add('open');
+                    const subItem = document.getElementById('picWeeklyMonitoringSubItem');
+                    if (subItem) subItem.classList.add('active');
+                } else if (isAlreadyOpen) {
+                    menuEl.classList.remove('open');
+                } else {
+                    menuEl.classList.add('open');
+                }
+            }
+
+            document.getElementById('mainFrame').style.display = 'none';
+            document.getElementById('adminDailyMonitoringWorkspace').style.display = 'none';
+            document.getElementById('weeklyEvalWorkspace').style.display = 'block';
+
+            populateCompanyFilterOptions('filterWeeklyCompanySelect');
+            populateCurrentYearWeekOptions();
+
+            const compSel = document.getElementById('filterWeeklyCompanySelect');
+            if (compSel) {
+                if (isPicRole) {
+                    compSel.value = currentUser.company;
+                    compSel.disabled = true;
+                } else {
+                    compSel.disabled = false;
+                }
+            }
+
+            renderWeeklyDashboardEvaluation();
+            closeMobileSidebar();
+        }
+
+        function resetAdminWeeklyFilters() {
+            const currentUser = loadSessionUser();
+            const isPicRole = currentUser && currentUser.role === 'PIC';
+
+            const compSel = document.getElementById('filterWeeklyCompanySelect');
+            const weekSel = document.getElementById('filterWeeklyWeekSelect');
+            const statSel = document.getElementById('filterWeeklyStatusSelect');
+            const keyInp = document.getElementById('filterWeeklyKeywordInput');
+
+            if (compSel) {
+                compSel.value = isPicRole ? currentUser.company : 'ALL';
+                compSel.disabled = isPicRole;
+            }
+            populateCurrentYearWeekOptions();
+            if (weekSel) {
+                const witaNow = getWitaNow();
+                weekSel.value = String(getIsoWeekInfo(witaNow).week);
+            }
+            if (statSel) statSel.value = 'ALL';
+            if (keyInp) keyInp.value = '';
+
+            renderWeeklyDashboardEvaluation();
+        }
+
+        function renderWeeklyDashboardEvaluation() {
+            const workspace = document.getElementById('weeklyEvalWorkspace');
+            if (!workspace || workspace.style.display === 'none') return;
+
+            const currentUser = loadSessionUser();
+            const isPicRole = currentUser && currentUser.role === 'PIC';
+
+            const witaNow = getWitaNow();
+            const currentYear = witaNow.getFullYear();
+            const selectedWeekNum = parseInt(document.getElementById('filterWeeklyWeekSelect')?.value || getIsoWeekInfo(witaNow).week, 10);
+            const schedule = getRunningWeekSchedule(currentYear, selectedWeekNum);
+
+            const bannerEl = document.getElementById('weekCycleBannerText');
+            if (bannerEl) {
+                bannerEl.innerHTML = `Week Berjalan: <strong>Week ${schedule.runningWeek} (${schedule.mondayStr} - ${schedule.sundayStr})</strong> &rarr; Pelaporan: <strong>Week ${schedule.reportedWeek}</strong> | Due Date: <strong>Rabu ${schedule.wednesdayStr} 17:00 WITA (OK)</strong> &bull; 17:01-23:59 (LATE Kuning) &bull; &gt;23:59 (<strong>N/A</strong>)`;
+            }
+
+            const selectedCompany = isPicRole
+                ? currentUser.company
+                : (document.getElementById('filterWeeklyCompanySelect')?.value || 'ALL');
+            const selectedStatus = (document.getElementById('filterWeeklyStatusSelect')?.value || 'ALL');
+            const keyword = (document.getElementById('filterWeeklyKeywordInput')?.value || '').trim().toLowerCase();
+
+            const weeklyColumns = WEEKLY_REPORT_MODULES.map(m => ({
+                key: m.key,
+                label: m.title,
+                modRef: m
+            }));
+
+            const thead = document.getElementById('weeklyMatrixThead');
+            thead.innerHTML = `
+                <tr>
+                    <th class="sticky-company-col">NAMA PERUSAHAAN / PIC</th>
+                    ${weeklyColumns.map(col => `
+                        <th>
+                            <div>${col.label}</div>
+                            <span style="font-size:0.64rem; opacity:0.85; font-weight:600;">WEEK ${schedule.reportedWeek}</span>
+                        </th>
+                    `).join('')}
+                </tr>
+            `;
+
+            const picUsers = getUserDatabase().filter(u => u.role === 'PIC');
+            const companyMap = new Map();
+            picUsers.forEach(pic => {
+                if (!companyMap.has(pic.company)) {
+                    companyMap.set(pic.company, pic);
+                }
+            });
+
+            let companyList = Array.from(companyMap.values());
+            if (isPicRole) {
+                companyList = companyList.filter(p =>
+                    p.username === currentUser.username ||
+                    String(p.company).toUpperCase() === String(currentUser.company).toUpperCase()
+                );
+            } else if (selectedCompany !== 'ALL') {
+                companyList = companyList.filter(p => p.company === selectedCompany);
+            }
+
+            if (keyword) {
+                companyList = companyList.filter(p =>
+                    p.company.toLowerCase().includes(keyword) ||
+                    p.name.toLowerCase().includes(keyword) ||
+                    weeklyColumns.some(col => col.label.toLowerCase().includes(keyword))
+                );
+            }
+
+            let countNotListed = 0;
+            let countNotSend = 0;
+            let countOk = 0;
+            let countLate = 0;
+            let countNa = 0;
+            const filteredTimes = [];
+            const fraudPerColumn = new Array(weeklyColumns.length).fill(0);
+
+            const tbodyRowsHtml = companyList.map(picObj => {
+                const company = picObj.company;
+                const picName = picObj.name;
+                let rowMatchesStatusFilter = false;
+
+                const cellsHtml = weeklyColumns.map((col, colIdx) => {
+                    const evalResult = findPicSubmittedWeeklyReport(picObj, col.modRef, schedule);
+                    const statusVal = evalResult.status;
+                    const timeVal = evalResult.time || '';
+                    const subMeta = evalResult.subMeta || 'Belum dikirimkan';
+
+                    const passesKeyword = !keyword ||
+                        company.toLowerCase().includes(keyword) ||
+                        picName.toLowerCase().includes(keyword) ||
+                        col.label.toLowerCase().includes(keyword) ||
+                        statusVal.toLowerCase().includes(keyword);
+
+                    const passesStatus = (selectedStatus === 'ALL') || (statusVal === selectedStatus);
+
+                    if (passesStatus && passesKeyword) {
+                        rowMatchesStatusFilter = true;
+                        if (statusVal === 'NOT LISTED') countNotListed++;
+                        else if (statusVal === 'NOT SEND') countNotSend++;
+                        else if (statusVal === 'OK') countOk++;
+                        else if (statusVal === 'LATE_YELLOW') countLate++;
+                        else if (statusVal === 'N/A') {
+                            countNa++;
+                            fraudPerColumn[colIdx]++;
+                        }
+
+                        if (timeVal) {
+                            filteredTimes.push(timeVal);
+                        }
+                    }
+
+                    let badgeHtml = `<span class="badge-not-send">NOT SEND</span>`;
+                    if (statusVal === 'NOT LISTED') {
+                        badgeHtml = `<span class="badge-not-listed">NOT LISTED</span>`;
+                    } else if (statusVal === 'OK') {
+                        badgeHtml = `<span class="badge-ok">OK</span>`;
+                    } else if (statusVal === 'LATE_YELLOW') {
+                        badgeHtml = `<span class="badge-late-yellow">LATE</span>`;
+                    } else if (statusVal === 'N/A') {
+                        badgeHtml = `<span class="badge-na">N/A</span>`;
+                    }
+
+                    const highlightDim = (!passesStatus || !passesKeyword) ? 'opacity:0.25;' : '';
+                    return `
+                        <td style="${highlightDim}">
+                            ${badgeHtml}
+                            <span class="cell-sub-meta">${subMeta}</span>
+                        </td>
+                    `;
+                }).join('');
+
+                if (!rowMatchesStatusFilter) return '';
+
+                return `
+                    <tr>
+                        <td class="company-name-cell">
+                            <div>${company}</div>
+                            <div style="font-size:0.71rem; font-weight:600; color:var(--text-muted);">PIC: ${picName}</div>
+                        </td>
+                        ${cellsHtml}
+                    </tr>
+                `;
+            }).join('');
+
+            const tbody = document.getElementById('weeklyMatrixTbody');
+            tbody.innerHTML = tbodyRowsHtml || `
+                <tr>
+                    <td colspan="${weeklyColumns.length + 1}" style="padding:24px; text-align:center; color:var(--text-muted); font-weight:600;">
+                        Belum ada data laporan weekly yang terinput sesuai dengan filter.
+                    </td>
+                </tr>
+            `;
+
+            document.getElementById('weeklySummaryNotListed').innerText = countNotListed;
+            document.getElementById('weeklySummaryNotSend').innerText = countNotSend;
+            document.getElementById('weeklySummaryOk').innerText = countOk;
+            document.getElementById('weeklySummaryLate').innerText = countLate;
+            document.getElementById('weeklySummaryNa').innerText = countNa;
+
+            renderWeeklyFraudBarChart(
+                'weeklyFraudChartSvg',
+                weeklyColumns.map(c => c.label),
+                fraudPerColumn
+            );
+            renderLineTrendChart('weeklyShiftTrendLineSvg', filteredTimes);
+        }
+
+        function toggleMobileSidebar() {
+            document.getElementById('appSidebar').classList.toggle('mobile-open');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('appSidebar').classList.remove('mobile-open');
+        }
+
+        // 7. PROFIL POP-UP (UBAH & SIMPAN DATA)
+        function openProfileModal() {
+            const user = loadSessionUser();
+            if (!user) return;
+
+            document.getElementById('profUsername').value = user.username || '';
+            document.getElementById('profRole').value = user.role || '';
+            document.getElementById('profCompany').value = user.company || '';
+            document.getElementById('profName').value = user.name || '';
+            document.getElementById('profJabatan').value = user.jabatan || '';
+            document.getElementById('profPhone').value = user.phone || '';
+            document.getElementById('profNewPassword').value = '';
+
+            openModal('profileModal');
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const currentUser = loadSessionUser();
+            if (!currentUser) return;
+
+            const updatedName = document.getElementById('profName').value.trim();
+            const updatedJabatan = document.getElementById('profJabatan').value.trim();
+            const updatedPhone = document.getElementById('profPhone').value.trim();
+            const newPass = document.getElementById('profNewPassword').value.trim();
+
+            currentUser.name = updatedName;
+            currentUser.jabatan = updatedJabatan;
+            currentUser.phone = updatedPhone;
+            if (newPass) {
+                currentUser.password = newPass;
+            }
+            if (!currentUser.id) {
+                currentUser.id = `USR-${currentUser.username}`;
+            }
+
+            saveSessionUser(currentUser);
+            const idx = userDatabaseCache.findIndex(u => u.username === currentUser.username);
+            if (idx !== -1) {
+                userDatabaseCache[idx] = { ...userDatabaseCache[idx], ...currentUser };
+            } else {
+                userDatabaseCache.push(currentUser);
+            }
+
+            try {
+                await upsertCloudLog(CLOUD_SHEETS.USERS, currentUser);
+                await syncAllCloudData();
+            } catch (err) {
+                console.error('Cloud sync failed (profile):', err);
+                alert('Gagal sinkronisasi profil ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+            }
+
+            updateHeaderProfileUI(currentUser);
+            alert('Data profil berhasil diperbarui dan disimpan!');
+            closeModal('profileModal');
+        }
+
+        // 8. RANDOM HIGHLIGHT CAMPAIGN POPUP PIC
+        function triggerRandomCampaignModal() {
+            let campaigns = (Array.isArray(campaignsCache) && campaignsCache.length > 0) ? campaignsCache : defaultCampaigns;
+
+            const randomIndex = Math.floor(Math.random() * campaigns.length);
+            activeHighlightCampaign = campaigns[randomIndex];
+            isHighlightLiked = false;
+
+            document.getElementById('hlBadge').innerText = activeHighlightCampaign.kategori;
+            document.getElementById('hlTitle').innerText = activeHighlightCampaign.judul;
+            document.getElementById('hlDesc').innerText = activeHighlightCampaign.deskripsi;
+            document.getElementById('hlImg').src = activeHighlightCampaign.image;
+            document.getElementById('hlNarasi').innerText = activeHighlightCampaign.narasi;
+
+            document.getElementById('hlCommentText').value = '';
+            const likeBtn = document.getElementById('hlLikeBtn');
+            likeBtn.classList.remove('active');
+            document.getElementById('hlLikeIcon').className = 'fa-regular fa-heart';
+            document.getElementById('hlLikeText').innerText = 'Suka / Apresiasi Campaign Ini';
+
+            openModal('campaignHighlightModal');
+        }
+
+        function toggleHighlightLike() {
+            isHighlightLiked = !isHighlightLiked;
+            const likeBtn = document.getElementById('hlLikeBtn');
+            const icon = document.getElementById('hlLikeIcon');
+            const text = document.getElementById('hlLikeText');
+
+            if (isHighlightLiked) {
+                likeBtn.classList.add('active');
+                icon.className = 'fa-solid fa-heart';
+                text.innerText = 'Anda menyukai campaign ini!';
+            } else {
+                likeBtn.classList.remove('active');
+                icon.className = 'fa-regular fa-heart';
+                text.innerText = 'Suka / Apresiasi Campaign Ini';
+            }
+        }
+
+        async function submitMandatoryCampaignResponse() {
+            const commentVal = document.getElementById('hlCommentText').value.trim();
+
+            if (!isHighlightLiked) {
+                alert("Mohon klik tombol 'Suka / Apresiasi' terlebih dahulu!");
+                return;
+            }
+
+            if (!commentVal) {
+                alert("Mohon tuliskan tanggapan/komentar komitmen Anda sebelum melanjutkan!");
+                return;
+            }
+
+            const currentUser = loadSessionUser();
+            let campaigns = (Array.isArray(campaignsCache) && campaignsCache.length > 0) ? [...campaignsCache] : [...defaultCampaigns];
+
+            const targetIdx = campaigns.findIndex(c => String(c.id) === String(activeHighlightCampaign.id));
+            if (targetIdx !== -1) {
+                const targetCampaign = Object.assign({}, campaigns[targetIdx]);
+                targetCampaign.id = targetCampaign.id || `CMP-${Date.now()}`;
+                targetCampaign.likes = (targetCampaign.likes || 0) + 1;
+                targetCampaign.comments = Array.isArray(targetCampaign.comments) ? [...targetCampaign.comments] : [];
+                targetCampaign.comments.push({
+                    author: `${currentUser.name} (${currentUser.company})`,
+                    text: commentVal,
+                    replies: []
+                });
+                campaigns[targetIdx] = targetCampaign;
+                campaignsCache = campaigns;
+
+                try {
+                    await upsertCloudLog(CLOUD_SHEETS.CAMPAIGNS, targetCampaign);
+                    await syncAllCloudData();
+                } catch (err) {
+                    console.error('Cloud sync failed (campaign):', err);
+                }
+            }
+
+            closeModal('campaignHighlightModal');
+            document.getElementById('appContainer').style.display = 'flex';
+        }
+
+        // 9. LOGOUT -> REDIRECT KE index.html
+        function handleLogout() {
+            if (confirm("Apakah Anda yakin ingin keluar dari aplikasi?")) {
+                clearSessionUser();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // MODAL HELPERS
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // SINKRONISASI LINTAS IFRAME (postMessage)
+        window.addEventListener('message', async (event) => {
+            const data = event?.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'DAILY_REPORT_SYNC' && data.payload) {
+                await syncDailyReportSubmission(data.payload);
+            } else if (data.type === 'WEEKLY_REPORT_SYNC' && data.payload) {
+                await recordWeeklyReportSubmission(data.payload);
+            } else if (data.type === 'REFRESH_MONITORING') {
+                await syncAllCloudDataAndRefresh();
+            }
+        });
+
+        // AUTO CHECK SESSION ON LOAD
+        window.addEventListener('DOMContentLoaded', async () => {
+            await syncAllCloudData();
+            const savedUser = loadSessionUser();
+            if (savedUser) {
+                initApp(savedUser);
+            }
+        });
+    </script>
+</body>
+</html>

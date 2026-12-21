@@ -1,0 +1,3892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluasi Perawatan Unit & PA - #SIAGASALINGMENJAGA</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF & SheetJS (XLSX) untuk Download Langsung ke Perangkat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #064e3b;
+            --primary-mid: #059669;
+            --primary-light: #10b981;
+            --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
+            --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #0284c7;
+            --purple: #7c3aed;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 24px 38px -8px rgba(15, 23, 42, 0.14);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            padding: 24px 28px;
+            min-height: 100vh;
+        }
+
+        /* HEADER PAGE */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-title-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--primary-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .page-title h1 {
+            font-size: 1.38rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+        }
+
+        .page-title p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.22);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* SUB MENU TABS */
+        .sub-menu-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid transparent;
+            background: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f0fdf4;
+            color: var(--primary-dark);
+        }
+
+        .tab-btn.active {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: var(--primary-dark);
+        }
+
+        .tab-count-pill {
+            background: var(--primary-mid);
+            color: var(--white);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        /* FILTER BAR */
+        .filter-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        /* KPI CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 5px;
+        }
+        .kpi-card.slate::before { background: #334155; }
+        .kpi-card.blue::before { background: #38bdf8; }
+        .kpi-card.green::before { background: #10b981; }
+        .kpi-card.purple::before { background: #a855f7; }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info span.kpi-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .kpi-info strong {
+            display: block;
+            font-size: 1.38rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        /* CHART & SPLIT SECTION */
+        .chart-card-box {
+            background: var(--white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .card-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .card-section-header h3 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* TABLE STYLES */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.83rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            padding: 13px 14px;
+            font-weight: 800;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* BADGES & CHIPS */
+        .sys-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .chip-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .chip-warn { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .chip-fail { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+        .chip-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-revisi { background: #e0f2fe; color: #0284c7; }
+        .badge-belum { background: #fee2e2; color: #dc2626; }
+
+        /* WEEKLY DEADLINE / STATUS BADGES (IDENTIK FGD.HTML) */
+        .week-status-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .wk-not-send {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .wk-ok {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .wk-late {
+            background: #fef9c3;
+            color: #a16207;
+            border: 1px solid #fde047;
+        }
+
+        .wk-na {
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #0f172a;
+        }
+
+        .approved-action-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #d1fae5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-table {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-detail { background: #475569; color: white; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-revisi { background: #0284c7; color: white; }
+        .btn-edit { background: #f59e0b; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-table:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        /* VISUAL DISPLAY MENU */
+        .slide-stage-wrapper {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 24px;
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 22px;
+        }
+
+        .slide-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .slide-counter-badge {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .slide-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-slide {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-slide:hover {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: #34d399;
+        }
+
+        .btn-slide-download {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-slide-download:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
+
+        .slide-card-canvas {
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 18px;
+            padding: 26px;
+            min-height: 360px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .slide-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .slide-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .slide-metric-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+
+        .slide-metric-box span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .slide-metric-box strong {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slide-dot.active {
+            width: 26px;
+            border-radius: 10px;
+            background: #10b981;
+        }
+
+        /* DOWNLOAD POPUP OPTIONS */
+        .format-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .format-choice-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+
+        .format-choice-card:hover {
+            border-color: var(--primary-mid);
+        }
+
+        .format-choice-card.selected {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+        }
+
+        .company-checklist-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .company-check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .company-check-row:last-child {
+            border-bottom: none;
+        }
+
+        .company-check-row:hover {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        /* POP-UP MODAL STYLING & LAPISAN Z-INDEX TERDEPAN UNTUK PERINGATAN */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        /* POP UP PERINGATAN / NOTIFIKASI HARUS SELALU DI DEPAN */
+        #submitResultModal,
+        #adminNoteModal {
+            z-index: 3000 !important;
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 660px;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-lg);
+            max-height: 94vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .form-control[readonly],
+        .form-control:disabled {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            cursor: not-allowed;
+        }
+
+        .week-lock-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 7px;
+            font-size: 0.75rem;
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .checkbox-container input {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .checkbox-container input:disabled {
+            cursor: not-allowed;
+        }
+
+        .live-pa-preview {
+            background: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 9px 0;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+
+        .detail-label {
+            width: 220px;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .detail-val {
+            flex: 1;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        /* POP UP HASIL PENGIRIMAN SUBMIT / PERINGATAN (IDENTIK FGD.HTML) */
+        .notif-banner-box {
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .notif-banner-success {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .notif-banner-error {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .notif-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            color: #ffffff;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 16px 14px; }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .format-choice-grid { grid-template-columns: 1fr; }
+            .btn-action { width: 100%; }
+            .detail-row { flex-direction: column; gap: 4px; }
+            .detail-label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER PAGE -->
+    <div class="page-header">
+        <div class="page-title">
+            <div class="page-title-icon">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div>
+                <h1>EVALUASI PERAWATAN UNIT &amp; PHYSICAL AVAILABILITY (PA)</h1>
+                <p id="headerSubInfo">Monitoring Kesiapan Unit, Unit Breakdown (BD), Physical Availability (PA%) &amp; PM Achievement Rate</p>
+            </div>
+        </div>
+
+        <!-- Tombol Buka Form Input Data (Khusus Akun PIC) -->
+        <button type="button" class="btn-action" id="openModalBtn" style="display:none;" onclick="openPAUnitModal()">
+            <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+        </button>
+    </div>
+
+    <!-- SUB MENU TABS -->
+    <div class="sub-menu-tabs">
+        <button type="button" class="tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span id="lblDashboardTab">Dashboard PIC</span>
+            <span class="tab-count-pill" id="badgeQueueCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabSlideBtn" onclick="switchTab('slide')">
+            <i class="fa-solid fa-tv"></i> Visual Display Menu
+            <span class="tab-count-pill" style="background:#0284c7;" id="badgeSlideCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabLogBtn" onclick="switchTab('log')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Log History Data
+            <span class="tab-count-pill" style="background:#475569;" id="badgeLogCount">0</span>
+        </button>
+
+        <!-- SUB MENU KHUSUS AKUN ADMIN: STATUS PELAPORAN PERUSAHAAN -->
+        <button type="button" class="tab-btn" id="tabStatusBtn" style="display:none;" onclick="switchTab('status')">
+            <i class="fa-solid fa-building-circle-check"></i> Status Pelaporan Perusahaan
+            <span class="tab-count-pill" style="background:#d97706;" id="badgeStatusCount">0</span>
+        </button>
+    </div>
+
+    <!-- FILTER GLOBAL -->
+    <div class="filter-container">
+        <div class="filter-group">
+            <label><i class="fa-solid fa-building"></i> Perusahaan</label>
+            <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Perusahaan --</option>
+                <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
+                <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar"></i> Dari Tanggal</label>
+            <input type="date" id="filterDateStart" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar-check"></i> Sampai Tanggal</label>
+            <input type="date" id="filterDateEnd" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-clock"></i> Status Waktu Weekly</label>
+            <select id="filterWeeklyStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status Weekly --</option>
+                <option value="NOT SEND">NOT SEND</option>
+                <option value="OK">OK (&le; Rabu 17:00 WITA)</option>
+                <option value="LATE_YELLOW">LATE (Rabu 17:01 - 23:59)</option>
+                <option value="N/A">N/A (Lewat Rabu 23:59)</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-filter"></i> Status Review</label>
+            <select id="filterReviewStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status --</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REVISI">REVISI</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+            <input type="text" id="filterKeyword" class="filter-control" placeholder="Perusahaan, PIC, Keterangan..." onkeyup="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <button type="button" class="btn-secondary" style="height:38px;" onclick="resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- SUB MENU 1: DASHBOARD PIC / ADMIN -->
+    <div id="sectionDashboard">
+        <div class="kpi-grid">
+            <div class="kpi-card slate">
+                <div class="kpi-icon" style="background:#f1f5f9; color:#334155;"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Batas Pelaporan</span>
+                    <strong>RABU 17.00 WITA</strong>
+                </div>
+            </div>
+
+            <div class="kpi-card blue">
+                <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-bus"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Rata-rata Kesiapan Unit</span>
+                    <strong id="statUnitReady">0 Unit</strong>
+                </div>
+            </div>
+
+            <div class="kpi-card green">
+                <div class="kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-gauge-high"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-label">Physical Availability (PA)</span>
+                    <strong id="statPARate">0%</strong>
+                </div>
+            </div>
+
+            <div class="kpi-card purple">
+                <div class="kpi-icon" style="background:#f3e8ff; color:#7c3aed;"><i class="fa-solid fa-clipboard-check"></i></div>
+                <div class="kpi-info">
+                    <span class="kpi-label">PM Achievement Rate</span>
+                    <strong id="statPMAch">0%</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- GRAFIK TREN PLAN VS ACTUAL MINGGUAN -->
+        <div class="chart-card-box">
+            <div class="card-section-header">
+                <h3><i class="fa-solid fa-chart-line" style="color:var(--primary-mid);"></i> Tren Grafik Plan vs Actual Mingguan (Unit, PA% &amp; PM Check)</h3>
+                <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Grafik diperbarui otomatis sesuai filter &amp; input mingguan</span>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="hseDashboardChart"></canvas>
+            </div>
+        </div>
+
+        <!-- TABEL ANTREAN AKTIF -->
+        <div class="card-section-header">
+            <h3>
+                <i class="fa-solid fa-list-check" style="color:var(--primary-mid);"></i>
+                Log Pelaporan Evaluasi PA Unit
+            </h3>
+            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>HARI, TANGGAL &amp; JAM KIRIM</th>
+                        <th>PERUSAHAAN / PIC</th>
+                        <th>UNIT BD &amp; JAM BD</th>
+                        <th>UNIT (PLAN / ACTUAL)</th>
+                        <th>PA%</th>
+                        <th>PM (PLAN / ACTUAL)</th>
+                        <th>STATUS WEEKLY &amp; REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardQueueBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SUB MENU 2: VISUAL DISPLAY MENU -->
+    <div id="sectionSlide" style="display:none;">
+        <div class="slide-stage-wrapper">
+            <div class="slide-toolbar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="slide-counter-badge" id="slidePositionLabel">Slide 0 dari 0</span>
+                    <span style="font-size:0.82rem; color:#cbd5e1; font-weight:600;">
+                        Visual Display Menu — Evaluasi Perawatan Unit &amp; Physical Availability (PA%)
+                    </span>
+                </div>
+
+                <div class="slide-controls">
+                    <button type="button" class="btn-slide btn-slide-download" id="btnAdminVisualDownload" style="display:none;" onclick="openDownloadVisualModal()">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <button type="button" class="btn-slide" onclick="prevSlide()">
+                        <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                    </button>
+                    <button type="button" class="btn-slide" id="btnAutoPlaySlide" onclick="toggleAutoPlaySlide()">
+                        <i class="fa-solid fa-play"></i> Auto Slide
+                    </button>
+                    <button type="button" class="btn-slide" onclick="nextSlide()">
+                        Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="slide-card-canvas" id="slideCanvasContainer"></div>
+            <div class="slide-dots" id="slideDotsContainer"></div>
+        </div>
+    </div>
+
+    <!-- SUB MENU 3: LOG HISTORY DATA -->
+    <div id="sectionLog" style="display:none;">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID, HARI, TANGGAL &amp; JAM</th>
+                        <th>PERUSAHAAN / PIC</th>
+                        <th>UNIT BD &amp; JAM BD</th>
+                        <th>UNIT (PLAN / ACTUAL)</th>
+                        <th>PA%</th>
+                        <th>PM (PLAN / ACTUAL)</th>
+                        <th>STATUS WEEKLY &amp; REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="logHistoryBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SUB MENU 4 (KHUSUS ADMIN): STATUS PELAPORAN PERUSAHAAN -->
+    <div id="sectionStatus" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; background:var(--bg-light); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <div>
+                <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                    <i class="fa-solid fa-building-circle-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                    Monitoring Kelengkapan Laporan Perawatan Unit &amp; PA Perusahaan
+                </h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label style="font-size:0.74rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filter Status Pelaporan:</label>
+                <select id="filterCompanyReportStatus" class="filter-control" style="width:230px;" onchange="renderCompanyStatusTable()">
+                    <option value="ALL">-- Semua (Sudah &amp; Belum) --</option>
+                    <option value="SUDAH">SUDAH MELAPORKAN</option>
+                    <option value="BELUM">BELUM MELAPORKAN (NOT SEND)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px;">NO</th>
+                        <th>NAMA PERUSAHAAN</th>
+                        <th>PIC TERDAFTAR</th>
+                        <th>JUMLAH LAPORAN MASUK</th>
+                        <th>RATA-RATA PA%</th>
+                        <th>PELAPORAN TERAKHIR</th>
+                        <th>STATUS WEEKLY</th>
+                        <th>STATUS PELAPORAN</th>
+                    </tr>
+                </thead>
+                <tbody id="companyStatusTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- POP UP NOTIFIKASI / PERINGATAN HASIL SUBMIT (SELALU DI DEPAN - Z-INDEX 3000) -->
+    <div class="modal-overlay" id="submitResultModal" onclick="if(event.target === this) closeModal('submitResultModal')">
+        <div class="modal-card" style="max-width:500px;">
+            <div class="modal-header">
+                <h3 id="submitResultTitle"><i class="fa-solid fa-bell"></i> Pemberitahuan Pengiriman</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('submitResultModal')"></i>
+            </div>
+            <div id="submitResultBody"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="btn-action" onclick="closeModal('submitResultModal')">
+                    <i class="fa-solid fa-check"></i> Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP UP DOWNLOAD VISUAL DISPLAY (KHUSUS ADMIN) -->
+    <div class="modal-overlay" id="downloadVisualModal" onclick="if(event.target === this) closeModal('downloadVisualModal')">
+        <div class="modal-card" style="max-width:600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-arrow-down"></i> Download Laporan Perawatan Unit &amp; PA</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('downloadVisualModal')"></i>
+            </div>
+
+            <div class="form-group">
+                <label>1. Pilih Format File Download <span style="color:#ef4444;">*</span></label>
+                <div class="format-choice-grid">
+                    <label class="format-choice-card selected" id="cardFormatPdf" onclick="selectDownloadFormat('PDF')">
+                        <input type="radio" name="dlFormatType" value="PDF" checked style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#dc2626;"><i class="fa-solid fa-file-pdf"></i> File PDF (.pdf)</strong>
+                        </div>
+                    </label>
+                    <label class="format-choice-card" id="cardFormatExcel" onclick="selectDownloadFormat('EXCEL')">
+                        <input type="radio" name="dlFormatType" value="EXCEL" style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#059669;"><i class="fa-solid fa-file-excel"></i> File Excel (.xlsx)</strong>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label style="margin-bottom:0;">2. Pilih Perusahaan yang Digabung ke File <span style="color:#ef4444;">*</span></label>
+                    <label style="font-size:0.76rem; font-weight:800; color:var(--primary-mid); cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-transform:none;">
+                        <input type="checkbox" id="chkSelectAllCompanies" checked onchange="toggleAllDownloadCompanies(this)" style="accent-color:#059669; width:15px; height:15px;">
+                        Pilih Semuanya
+                    </label>
+                </div>
+
+                <div class="company-checklist-box" id="downloadCompanyChecklist"></div>
+            </div>
+
+            <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:10px; padding:11px 13px; font-size:0.76rem; color:#065f46; margin-bottom:16px;">
+                <i class="fa-solid fa-circle-info" style="margin-right:5px;"></i>
+                <strong>Catatan Download:</strong>
+                <ul style="margin-left:18px; margin-top:4px; line-height:1.45;">
+                    <li>Data yang terunduh sesuai filter, periode, dan status verifikasi saat ini.</li>
+                </ul>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('downloadVisualModal')">Batal</button>
+                <button type="button" class="btn-action" id="btnExecuteDownload" onclick="executeVisualDownload()">
+                    <i class="fa-solid fa-download"></i> Download Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP MODAL: FORM INPUT EVALUASI PA UNIT (KHUSUS AKUN PIC) -->
+    <div class="modal-overlay" id="formModalOverlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalFormTitle"><i class="fa-solid fa-screwdriver-wrench" style="color:var(--primary-mid);"></i> Form Input Evaluasi PA Unit</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted); font-size:1.2rem;" onclick="closeModal('formModalOverlay')"></i>
+            </div>
+
+            <form id="rosterForm">
+                <input type="hidden" id="editRecordId">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="inpTanggalPelaporan">Tanggal Pelaporan (WITA) <span style="color:#ef4444;">*</span></label>
+                        <input type="date" id="inpTanggalPelaporan" class="form-control" readonly required>
+                        <div class="week-lock-hint" id="dateLockInfoText">
+                            <i class="fa-solid fa-lock"></i> Terkunci Hari Berjalan
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inpPerusahaan">Perusahaan <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inpPerusahaan" class="form-control" readonly required>
+                        <div class="week-lock-hint" id="weekCycleHintText">
+                            <i class="fa-solid fa-calendar-week"></i> Otomatis Mengikuti Master Data &amp; Week
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bdUnitCount">Jumlah Unit Breakdown <span style="color:#ef4444;">*</span></label>
+                        <input type="number" id="bdUnitCount" class="form-control" placeholder="Unit Terkendala" required min="0" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Tanggal Mulai Breakdown</label>
+                        <input type="date" id="startDate" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">Tanggal Selesai Breakdown</label>
+                        <input type="date" id="endDate" class="form-control">
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="ongoingCheck">
+                            <label for="ongoingCheck" style="margin:0; text-transform:none; color:#ef4444; cursor:pointer;">Masih Berlangsung / Belum Selesai</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="planUnit">Plan Unit (Bus/Elf) <span style="color:#ef4444;">*</span></label>
+                        <input type="number" id="planUnit" class="form-control" placeholder="Target Unit" required min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="actUnit">Actual Unit Ready <span style="color:#ef4444;">*</span></label>
+                        <input type="number" id="actUnit" class="form-control" placeholder="Unit Siap Jalan" required min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="planPM">Plan PM Check <span style="color:#ef4444;">*</span></label>
+                        <input type="number" id="planPM" class="form-control" placeholder="Target Servis PM" required min="0" value="0">
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="actPM">Actual PM Check <span style="color:#ef4444;">*</span></label>
+                        <input type="number" id="actPM" class="form-control" placeholder="Realisasi Servis" required min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inpKeteranganBD">Catatan / Keterangan Unit Breakdown &amp; Perawatan (Opsional)</label>
+                    <input type="text" id="inpKeteranganBD" class="form-control" placeholder="Contoh: MIJ 014 Perbaikan Transmisi / Semua unit siap operasi...">
+                </div>
+
+                <div class="live-pa-preview">
+                    <div>
+                        <span style="font-size:0.72rem; font-weight:700; color:#065f46; display:block;">ESTIMASI PHYSICAL AVAILABILITY (PA%)</span>
+                        <strong id="livePreviewPA" style="font-size:1.25rem; color:#047857;">100.0%</strong>
+                        <small id="livePreviewBDHours" style="color:#065f46; margin-left:6px;">(0 Jam BD)</small>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="font-size:0.72rem; font-weight:700; color:#5b21b6; display:block;">PM ACHIEVEMENT</span>
+                        <strong id="livePreviewPM" style="font-size:1.15rem; color:#6d28d9;">0%</strong>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('formModalOverlay')">Batal</button>
+                    <button type="submit" class="btn-action"><i class="fa-solid fa-paper-plane"></i> SUBMIT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- POP-UP DETAIL LENGKAP EVALUASI PERAWATAN UNIT -->
+    <div class="modal-overlay" id="paDetailModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-circle-check"></i> Detail Kinerja Perawatan Unit &amp; PA%</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted); font-size:1.2rem;" onclick="closeModal('paDetailModal')"></i>
+            </div>
+            <div id="paDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CATATAN REVISI ADMIN (Z-INDEX 3000) -->
+    <div class="modal-overlay" id="adminNoteModal">
+        <div class="modal-card" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-rotate"></i> Instruksi Revisi Admin</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('adminNoteModal')"></i>
+            </div>
+            <form onsubmit="submitAdminRevisiAction(event)">
+                <input type="hidden" id="noteTargetId">
+                <div class="form-group">
+                    <label>CATATAN REVISI UNTUK PIC <span style="color:#ef4444;">*</span></label>
+                    <textarea id="inpAdminNote" class="form-control" rows="4" placeholder="Tuliskan bagian data perawatan unit / breakdown / PM Check yang perlu diperbaiki..." required></textarea>
+                </div>
+                <button type="submit" class="btn-action" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim Status Revisi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const REGISTERED_COMPANIES = [
+            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
+            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
+            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
+        ];
+
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'PA_UNIT';
+        const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
+
+        function resolveSessionUser() {
+            const defaultUser = {
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Adil Mursidi Goran',
+                username: 'ODJ39'
+            };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        const currentUser = resolveSessionUser();
+
+        const STORAGE_KEY = 'HSE_Transport_Dashboard_Data_v4_Popup';
+        let datasetHistory = [];
+        let masterLogsCache = [];
+        let dashboardChart = null;
+        let currentSlideIndex = 0;
+        let autoSlideTimer = null;
+        let isCloudSyncing = false;
+
+        function normalizeCloudRecords(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload, sheetName = CLOUD_SHEET_NAME) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchCloudSheetRecords(sheetName) {
+            const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
+            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            return normalizeCloudRecords(json);
+        }
+
+        async function upsertCloudPaRecord(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function deleteCloudPaRecord(id) {
+            await cloudRequest({
+                action: 'delete',
+                id: id
+            }, CLOUD_SHEET_NAME);
+        }
+
+        function safeStorageSet(key, valueStr) {
+            try {
+                localStorage.setItem(key, valueStr);
+                return true;
+            } catch (err) {
+                console.warn(`Gagal menyimpan ${key}:`, err);
+                return false;
+            }
+        }
+
+        // -----------------------------------------------------------
+        // WAKTU WITA (UTC+8) & SIKLUS ISO WEEK (IDENTIK FGD.HTML & INDEX.HTML)
+        // -----------------------------------------------------------
+        function getWitaNow() {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utcMs + (8 * 3600000));
+        }
+
+        function getTodayDateString() {
+            const wita = getWitaNow();
+            const y = wita.getFullYear();
+            const m = String(wita.getMonth() + 1).padStart(2, '0');
+            const d = String(wita.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getCurrentTimeHHMM() {
+            const wita = getWitaNow();
+            return `${String(wita.getHours()).padStart(2, '0')}:${String(wita.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function getIsoWeekInfo(dateObj) {
+            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return { year: d.getUTCFullYear(), week: weekNo };
+        }
+
+        function getWeeksInYear(year) {
+            const dec28 = new Date(Date.UTC(year, 11, 28));
+            return getIsoWeekInfo(dec28).week;
+        }
+
+        function getRunningWeekSchedule(year, runningWeek) {
+            const jan4 = new Date(Date.UTC(year, 0, 4));
+            const jan4Day = jan4.getUTCDay() || 7;
+            const week1Monday = new Date(jan4);
+            week1Monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1);
+
+            const monday = new Date(week1Monday);
+            monday.setUTCDate(week1Monday.getUTCDate() + (runningWeek - 1) * 7);
+
+            const wednesday = new Date(monday);
+            wednesday.setUTCDate(monday.getUTCDate() + 2);
+
+            const sunday = new Date(monday);
+            sunday.setUTCDate(monday.getUTCDate() + 6);
+
+            const wedDeadlineUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                17 - 8, 0, 0, 0
+            );
+
+            const wedEndOfDayUtcMs = Date.UTC(
+                wednesday.getUTCFullYear(),
+                wednesday.getUTCMonth(),
+                wednesday.getUTCDate(),
+                23 - 8, 59, 59, 999
+            );
+
+            const reportedWeek = runningWeek > 1 ? runningWeek - 1 : getWeeksInYear(year - 1);
+            const reportedYear = runningWeek > 1 ? year : year - 1;
+
+            const fmtDate = dt => `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+
+            return {
+                year,
+                runningWeek,
+                reportedWeek,
+                reportedYear,
+                mondayStr: fmtDate(monday),
+                wednesdayStr: fmtDate(wednesday),
+                sundayStr: fmtDate(sunday),
+                wedDeadlineUtcMs,
+                wedEndOfDayUtcMs
+            };
+        }
+
+        function extractTimeFromItem(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [item.time, item.jamInput, item.jam, item.waktu, item.submittedAt, item.createdAt];
+            for (const val of candidates) {
+                if (!val) continue;
+                const match = String(val).match(/(\d{1,2}):(\d{2})/);
+                if (match) {
+                    return `${String(match[1]).padStart(2, '0')}:${match[2]}`;
+                }
+            }
+            return '';
+        }
+
+        function parseSubmissionWitaMs(item) {
+            if (!item || typeof item !== 'object') return null;
+            if (item.submittedAt) {
+                const parsed = Date.parse(item.submittedAt);
+                if (!isNaN(parsed)) return parsed;
+            }
+            const dateStr = (item.date || item.tanggal || item.tanggalPelaporan || '').slice(0, 10);
+            const timeStr = extractTimeFromItem(item);
+            if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                let hh = 8;
+                let mm = 0;
+                if (timeStr && timeStr.includes(':')) {
+                    const parts = timeStr.split(':').map(Number);
+                    hh = parts[0];
+                    mm = parts[1];
+                }
+                return Date.UTC(y, m - 1, d, hh - 8, mm, 0, 0);
+            }
+            return null;
+        }
+
+        function computeWeeklyDeadlineStatus(item) {
+            const rawDate = item ? (item.tanggal || item.tanggalPelaporan || item.date) : '';
+            if (!rawDate) {
+                return { status: 'NOT SEND', label: 'NOT SEND', subMeta: 'Belum dikirimkan' };
+            }
+            const [y, m, d] = String(rawDate).slice(0, 10).split('-').map(Number);
+            const dtWita = new Date(y, (m || 1) - 1, d || 1);
+            const isoInfo = getIsoWeekInfo(dtWita);
+            const runWk = item.runningWeek || isoInfo.week;
+            const sched = getRunningWeekSchedule(isoInfo.year, runWk);
+            const subMs = parseSubmissionWitaMs(item);
+            const timeStr = extractTimeFromItem(item);
+
+            if (subMs !== null) {
+                if (subMs > sched.wedEndOfDayUtcMs) {
+                    return {
+                        status: 'N/A',
+                        label: 'N/A',
+                        subMeta: timeStr ? `Lewat Rabu 23:59 (${timeStr})` : 'Lewat Rabu 23:59 WITA'
+                    };
+                }
+                if (subMs > sched.wedDeadlineUtcMs) {
+                    return {
+                        status: 'LATE_YELLOW',
+                        label: 'LATE',
+                        subMeta: timeStr ? `Rabu ${timeStr} WITA (>17:00)` : 'Rabu > 17:00 WITA'
+                    };
+                }
+                return {
+                    status: 'OK',
+                    label: 'OK',
+                    subMeta: timeStr ? `Jam ${timeStr} WITA (≤ Rabu 17:00)` : 'On Time (≤ Rabu 17:00)'
+                };
+            }
+
+            return { status: 'OK', label: 'OK', subMeta: 'Tercatat' };
+        }
+
+        function buildWeeklyStatusBadge(statusVal) {
+            const st = (statusVal || 'NOT SEND').toUpperCase();
+            if (st === 'OK') {
+                return `<span class="week-status-badge wk-ok"><i class="fa-solid fa-circle-check"></i> OK</span>`;
+            }
+            if (st === 'LATE_YELLOW' || st === 'LATE') {
+                return `<span class="week-status-badge wk-late"><i class="fa-solid fa-clock"></i> LATE</span>`;
+            }
+            if (st === 'N/A') {
+                return `<span class="week-status-badge wk-na"><i class="fa-solid fa-ban"></i> N/A</span>`;
+            }
+            return `<span class="week-status-badge wk-not-send"><i class="fa-solid fa-paper-plane"></i> NOT SEND</span>`;
+        }
+
+        function formatHariTanggalIndo(dtStr) {
+            if (!dtStr) return '-';
+            const datePart = String(dtStr).split('T')[0];
+            const parts = datePart.split('-');
+            if (parts.length !== 3) return dtStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${hariList[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulanList[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        // -----------------------------------------------------------
+        // KONEKSI MASTER DATA (DATA.HTML -> appMasterLogs)
+        // -----------------------------------------------------------
+        function getMasterLogsFromDataHtml() {
+            if (Array.isArray(masterLogsCache) && masterLogsCache.length > 0) {
+                return masterLogsCache;
+            }
+            try {
+                const storedMaster = JSON.parse(localStorage.getItem('appMasterLogs'));
+                return Array.isArray(storedMaster) ? storedMaster : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function resolvePicCompanyFromMasterData() {
+            const masterLogs = getMasterLogsFromDataHtml();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+            const userCompany = (currentUser.company || '').toUpperCase().trim();
+
+            if (userUsername) {
+                const matchByUser = masterLogs.find(m =>
+                    (m.usernamePic || '').toUpperCase().trim() === userUsername && m.company
+                );
+                if (matchByUser && matchByUser.company) {
+                    return matchByUser.company.toUpperCase().trim();
+                }
+            }
+            return userCompany || 'PT MAJAU INTI JAYA';
+        }
+
+        try {
+            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(stored)) {
+                datasetHistory = stored.map((d, idx) => {
+                    const fallbackDate = d.tanggal || d.tanggalPelaporan || d.startDate || getTodayDateString();
+                    const [yy, mm, dd] = fallbackDate.slice(0, 10).split('-').map(Number);
+                    const dtObj = new Date(yy, (mm || 1) - 1, dd || 1);
+                    const isoInfo = getIsoWeekInfo(dtObj);
+                    const sched = getRunningWeekSchedule(isoInfo.year, d.runningWeek || isoInfo.week);
+                    return {
+                        id: d.id || `PA-W${sched.reportedWeek}-${idx + 1}`,
+                        company: d.company || currentUser.company || 'PT MAJAU INTI JAYA',
+                        usernamePic: d.usernamePic || currentUser.username || 'PIC',
+                        namaPic: d.namaPic || currentUser.name || 'PIC Pengawas',
+                        tanggal: fallbackDate,
+                        date: fallbackDate,
+                        tanggalPelaporan: fallbackDate,
+                        hariTanggalLabel: d.hariTanggalLabel || formatHariTanggalIndo(fallbackDate),
+                        time: extractTimeFromItem(d) || '08:00',
+                        jamInput: extractTimeFromItem(d) || '08:00',
+                        submittedAt: d.submittedAt || '',
+                        week: d.week || sched.reportedWeek,
+                        runningWeek: d.runningWeek || sched.runningWeek,
+                        weekYear: d.weekYear || isoInfo.year,
+                        weekLabel: d.weekLabel || `Week ${sched.runningWeek} (Lap. W${sched.reportedWeek})`,
+                        bdUnitCount: parseInt(d.bdUnitCount || 0),
+                        startDate: d.startDate || '',
+                        endDate: d.endDate || '',
+                        isOngoing: Boolean(d.isOngoing),
+                        planUnit: parseInt(d.planUnit || 1),
+                        actUnit: parseInt(d.actUnit || 0),
+                        planPM: parseInt(d.planPM || 0),
+                        actPM: parseInt(d.actPM || 0),
+                        keterangan: d.keterangan || '-',
+                        status: d.status || 'PENDING',
+                        catatanAdmin: d.catatanAdmin || '-'
+                    };
+                });
+            }
+        } catch (e) {
+            datasetHistory = [];
+        }
+
+        function normalizePaRecords(rawList) {
+            return (Array.isArray(rawList) ? rawList : []).filter(Boolean).map((d, idx) => {
+                const fallbackDate = d.tanggal || d.tanggalPelaporan || d.startDate || getTodayDateString();
+                const [yy, mm, dd] = String(fallbackDate).slice(0, 10).split('-').map(Number);
+                const dtObj = new Date(yy || 2026, (mm || 1) - 1, dd || 1);
+                const isoInfo = getIsoWeekInfo(dtObj);
+                const sched = getRunningWeekSchedule(isoInfo.year, d.runningWeek || isoInfo.week);
+                return {
+                    id: d.id || `PA-W${sched.reportedWeek}-${idx + 1}`,
+                    company: d.company || currentUser.company || 'PT MAJAU INTI JAYA',
+                    usernamePic: d.usernamePic || currentUser.username || 'PIC',
+                    namaPic: d.namaPic || currentUser.name || 'PIC Pengawas',
+                    tanggal: fallbackDate,
+                    date: fallbackDate,
+                    tanggalPelaporan: fallbackDate,
+                    hariTanggalLabel: d.hariTanggalLabel || formatHariTanggalIndo(fallbackDate),
+                    time: extractTimeFromItem(d) || '08:00',
+                    jamInput: extractTimeFromItem(d) || '08:00',
+                    submittedAt: d.submittedAt || '',
+                    week: d.week || sched.reportedWeek,
+                    runningWeek: d.runningWeek || sched.runningWeek,
+                    weekYear: d.weekYear || isoInfo.year,
+                    weekLabel: d.weekLabel || `Week ${sched.runningWeek} (Lap. W${sched.reportedWeek})`,
+                    bdUnitCount: parseInt(d.bdUnitCount || 0),
+                    startDate: d.startDate || '',
+                    endDate: d.endDate || '',
+                    isOngoing: Boolean(d.isOngoing),
+                    planUnit: parseInt(d.planUnit || 1),
+                    actUnit: parseInt(d.actUnit || 0),
+                    planPM: parseInt(d.planPM || 0),
+                    actPM: parseInt(d.actPM || 0),
+                    keterangan: d.keterangan || '-',
+                    status: d.status || 'PENDING',
+                    catatanAdmin: d.catatanAdmin || '-'
+                };
+            });
+        }
+
+        async function fetchPaLogsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const [paRows, masterRows] = await Promise.all([
+                    fetchCloudSheetRecords(CLOUD_SHEET_NAME),
+                    fetchCloudSheetRecords(MASTER_CLOUD_SHEET_NAME).catch(() => [])
+                ]);
+                datasetHistory = normalizePaRecords(paRows);
+                masterLogsCache = masterRows;
+                safeStorageSet(STORAGE_KEY, JSON.stringify(datasetHistory));
+                safeStorageSet('paUnitData', JSON.stringify(datasetHistory));
+                safeStorageSet('weeklyPaUnitData', JSON.stringify(datasetHistory));
+            } catch (err) {
+                console.error('Cloud fetch error:', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const btnInput = document.getElementById('openModalBtn');
+            const btnAdminDownload = document.getElementById('btnAdminVisualDownload');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+
+            if (currentUser.role === 'PIC') {
+                if (btnInput) btnInput.style.display = 'inline-flex';
+                if (btnAdminDownload) btnAdminDownload.style.display = 'none';
+                if (tabStatusBtn) tabStatusBtn.style.display = 'none';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard PIC';
+                document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${currentUser.company})`;
+
+                const filterComp = document.getElementById('filterCompany');
+                filterComp.value = currentUser.company;
+                filterComp.disabled = true;
+            } else {
+                if (btnInput) btnInput.style.display = 'none';
+                if (btnAdminDownload) btnAdminDownload.style.display = 'inline-flex';
+                if (tabStatusBtn) tabStatusBtn.style.display = 'inline-flex';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard Admin';
+                document.getElementById('headerSubInfo').innerText = `Mode Administrator (${currentUser.name}) — Evaluasi Perawatan Unit & PA% Semua PIC`;
+            }
+
+            setupBreakdownFormListeners();
+            renderAllViews();
+            await fetchPaLogsFromCloud();
+            renderAllViews();
+        });
+
+        // -----------------------------------------------------------
+        // POP UP PERINGATAN / NOTIFIKASI HASIL SUBMIT (SELALU DI DEPAN)
+        // -----------------------------------------------------------
+        function showSubmitNotificationModal({ success, title, message, details = {} }) {
+            const titleEl = document.getElementById('submitResultTitle');
+            const bodyEl = document.getElementById('submitResultBody');
+
+            if (success) {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#059669;"></i> ${escapeHtml(title || 'Data Berhasil Terkirim')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-success">
+                        <div class="notif-icon-circle" style="background:#059669;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">BERHASIL DIKIRIM &amp; TERSINKRON KE MONITORING</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">ID Laporan</span>
+                            <strong>${escapeHtml(details.id || '-')}</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">Perusahaan &amp; PIC</span>
+                            <strong>${escapeHtml(details.company || '-')} (${escapeHtml(details.pic || '-')})</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;">
+                            <span style="color:var(--text-muted); font-weight:700;">Hari, Tanggal &amp; Jam WITA</span>
+                            <strong>${escapeHtml(details.hariTanggal || details.date || '-')} • ${escapeHtml(details.time || '-')} WITA</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:6px 0 2px; align-items:center;">
+                            <span style="color:var(--text-muted); font-weight:700;">Status Pelaporan Weekly</span>
+                            ${buildWeeklyStatusBadge(details.weekStatus || 'NOT SEND')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> ${escapeHtml(title || 'Peringatan Validasi / Pengiriman')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-error">
+                        <div class="notif-icon-circle" style="background:#dc2626;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">PERINGATAN PELAPORAN PA UNIT</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem; color:var(--text-muted);">
+                        Status pengiriman ke monitoring belum diperbarui. Silakan periksa isian form lalu klik <strong>SUBMIT</strong> kembali.
+                    </div>
+                `;
+            }
+
+            openModal('submitResultModal');
+        }
+
+        // -----------------------------------------------------------
+        // PERHITUNGAN JAM BD, PA% & PM%
+        // -----------------------------------------------------------
+        function hitungJamDariTanggal(tglMulai, tglSelesai, isOngoing) {
+            if (!tglMulai) return 0;
+            const d1 = new Date(tglMulai);
+            const d2 = isOngoing ? new Date() : new Date(tglSelesai);
+            const diffTime = d2 - d1;
+            if (isNaN(diffTime) || diffTime < 0) return 0;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const totalHari = diffDays === 0 ? 1 : diffDays;
+            return Math.min(168, totalHari * 24);
+        }
+
+        function hitungPA(planUnit, bdUnitCount, bdHours) {
+            const pUnit = parseInt(planUnit || 1);
+            const bCount = parseInt(bdUnitCount || 0);
+            const bHours = parseInt(bdHours || 0);
+            const totalJamKalenderArmada = pUnit * 168;
+            const totalJamKerusakanArmada = bCount * bHours;
+            if (totalJamKalenderArmada <= 0 || bCount === 0) return '100.0';
+            const hasilPA = ((totalJamKalenderArmada - totalJamKerusakanArmada) / totalJamKalenderArmada) * 100;
+            return Math.max(0, Math.min(100, hasilPA)).toFixed(1);
+        }
+
+        function hitungPMAch(planPM, actPM) {
+            const pPM = parseInt(planPM || 0);
+            const aPM = parseInt(actPM || 0);
+            if (pPM <= 0) return '0';
+            return ((aPM / pPM) * 100).toFixed(1);
+        }
+
+        function formatRentangBD(data) {
+            if (!data || data.bdUnitCount <= 0 || !data.startDate) return 'Tidak Ada Breakdown';
+            const p1 = data.startDate.split('-');
+            if (p1.length < 3) return data.startDate;
+            if (data.isOngoing) return `${p1[2]}/${p1[1]} - <span style="color:#ef4444; font-weight:700;">Masih BD</span>`;
+            if (data.endDate) {
+                const p2 = data.endDate.split('-');
+                if (p2.length >= 3) return `${p1[2]}/${p1[1]} - ${p2[2]}/${p2[1]}`;
+            }
+            return `${p1[2]}/${p1[1]}`;
+        }
+
+        function formatRentangBDPlain(data) {
+            if (!data || data.bdUnitCount <= 0 || !data.startDate) return 'Tidak Ada Breakdown';
+            const p1 = data.startDate.split('-');
+            if (p1.length < 3) return data.startDate;
+            if (data.isOngoing) return `${p1[2]}/${p1[1]} - Masih BD`;
+            if (data.endDate) {
+                const p2 = data.endDate.split('-');
+                if (p2.length >= 3) return `${p1[2]}/${p1[1]} - ${p2[2]}/${p2[1]}`;
+            }
+            return `${p1[2]}/${p1[1]}`;
+        }
+
+        function monitorBreakdownLogic() {
+            const bdUnitInput = document.getElementById('bdUnitCount');
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            const ongoingCheck = document.getElementById('ongoingCheck');
+            const bdCount = parseInt(bdUnitInput.value || 0);
+
+            if (bdCount <= 0) {
+                startDateInput.value = '';
+                startDateInput.disabled = true;
+                startDateInput.removeAttribute('required');
+
+                endDateInput.value = '';
+                endDateInput.disabled = true;
+                endDateInput.removeAttribute('required');
+
+                ongoingCheck.checked = false;
+                ongoingCheck.disabled = true;
+            } else {
+                startDateInput.disabled = false;
+                startDateInput.setAttribute('required', 'required');
+                ongoingCheck.disabled = false;
+
+                if (ongoingCheck.checked) {
+                    endDateInput.value = '';
+                    endDateInput.disabled = true;
+                    endDateInput.removeAttribute('required');
+                } else {
+                    endDateInput.disabled = false;
+                    endDateInput.setAttribute('required', 'required');
+                }
+            }
+
+            updateLivePreviewCalculation();
+        }
+
+        function updateLivePreviewCalculation() {
+            const bdCount = parseInt(document.getElementById('bdUnitCount').value || 0);
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const isOngoing = document.getElementById('ongoingCheck').checked;
+            const planUnit = parseInt(document.getElementById('planUnit').value || 1);
+            const planPM = parseInt(document.getElementById('planPM').value || 0);
+            const actPM = parseInt(document.getElementById('actPM').value || 0);
+
+            const jamBD = bdCount > 0 ? hitungJamDariTanggal(startDate, endDate, isOngoing) : 0;
+            const pa = hitungPA(planUnit, bdCount, jamBD);
+            const pm = hitungPMAch(planPM, actPM);
+
+            document.getElementById('livePreviewPA').innerText = `${pa}%`;
+            document.getElementById('livePreviewBDHours').innerText = `(${jamBD} Jam BD)`;
+            document.getElementById('livePreviewPM').innerText = `${pm}%`;
+        }
+
+        // -----------------------------------------------------------
+        // SINKRONISASI HARI & JAM PELAPORAN KE INDEX.HTML (WEEKLY REPORT: pa_unit)
+        // -----------------------------------------------------------
+        function syncPaUnitToIndexMonitoring(record, isDeleted = false) {
+            safeStorageSet(STORAGE_KEY, JSON.stringify(datasetHistory));
+            safeStorageSet('paUnitData', JSON.stringify(datasetHistory));
+            safeStorageSet('weeklyPaUnitData', JSON.stringify(datasetHistory));
+
+            const dateStr = record.tanggal || record.tanggalPelaporan || getTodayDateString();
+            const timeStr = extractTimeFromItem(record) || getCurrentTimeHHMM();
+            const submittedAtIso = record.submittedAt || new Date().toISOString();
+            const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+            const dtWita = new Date(y, (m || 1) - 1, d || 1);
+            const isoInfo = getIsoWeekInfo(dtWita);
+            const runningWeek = record.runningWeek || isoInfo.week;
+            const schedule = getRunningWeekSchedule(isoInfo.year, runningWeek);
+            const reportedWeek = record.week || schedule.reportedWeek;
+            const compUpper = (record.company || currentUser.company || '').toUpperCase();
+            const picUsername = record.usernamePic || currentUser.username || '';
+            const picName = record.namaPic || currentUser.name || '';
+
+            const wkEval = computeWeeklyDeadlineStatus({
+                ...record,
+                tanggal: dateStr,
+                time: timeStr,
+                submittedAt: submittedAtIso,
+                runningWeek
+            });
+
+            let weeklyStore = {};
+            try {
+                const parsed = JSON.parse(localStorage.getItem('weeklyReportProgress'));
+                if (parsed && typeof parsed === 'object') weeklyStore = parsed;
+            } catch (e) {}
+
+            let dbLogs = [];
+            try {
+                const parsedDb = JSON.parse(localStorage.getItem('weeklyReportDatabaseLogs'));
+                if (Array.isArray(parsedDb)) dbLogs = parsedDb;
+            } catch (e) {}
+
+            let fraudLogs = [];
+            try {
+                const parsedFraud = JSON.parse(localStorage.getItem('weeklyFraudChartLogs'));
+                if (Array.isArray(parsedFraud)) fraudLogs = parsedFraud;
+            } catch (e) {}
+
+            const ownerKeys = [picUsername, compUpper].filter(Boolean);
+
+            if (isDeleted) {
+                const remainingSameWeek = datasetHistory.find(x => {
+                    const xDate = (x.tanggal || x.tanggalPelaporan || dateStr).slice(0, 10);
+                    const xIso = getIsoWeekInfo(new Date(xDate + 'T12:00:00'));
+                    const xRunWk = x.runningWeek || xIso.week;
+                    const sameOwner =
+                        (picUsername && x.usernamePic === picUsername) ||
+                        (compUpper && (x.company || '').toUpperCase() === compUpper);
+                    return sameOwner && xRunWk === runningWeek;
+                });
+
+                ownerKeys.forEach(k => {
+                    if (weeklyStore[k] && weeklyStore[k]['pa_unit']) {
+                        if (remainingSameWeek) {
+                            const remEval = computeWeeklyDeadlineStatus(remainingSameWeek);
+                            const remJamBD = remainingSameWeek.bdUnitCount > 0
+                                ? hitungJamDariTanggal(remainingSameWeek.startDate, remainingSameWeek.endDate, remainingSameWeek.isOngoing)
+                                : 0;
+                            const remPa = hitungPA(remainingSameWeek.planUnit, remainingSameWeek.bdUnitCount, remJamBD);
+
+                            weeklyStore[k]['pa_unit'] = {
+                                username: picUsername,
+                                company: compUpper,
+                                pic: picName,
+                                reportKey: 'pa_unit',
+                                week: reportedWeek,
+                                runningWeek,
+                                date: remainingSameWeek.tanggal || remainingSameWeek.tanggalPelaporan,
+                                time: extractTimeFromItem(remainingSameWeek),
+                                submittedAt: remainingSameWeek.submittedAt || submittedAtIso,
+                                status: remEval.status,
+                                reviewStatus: remainingSameWeek.status || 'PENDING',
+                                details: `Ready: ${remainingSameWeek.actUnit}/${remainingSameWeek.planUnit} Unit | PA: ${remPa}%`
+                            };
+                        } else {
+                            delete weeklyStore[k]['pa_unit'];
+                        }
+                    }
+                });
+
+                dbLogs = dbLogs.filter(item => !(
+                    item &&
+                    item.reportKey === 'pa_unit' &&
+                    (item.runningWeek === runningWeek || item.week === reportedWeek) &&
+                    (
+                        (picUsername && item.username === picUsername) ||
+                        (compUpper && (item.company || '').toUpperCase() === compUpper)
+                    )
+                ));
+
+                fraudLogs = fraudLogs.filter(item => !(
+                    item &&
+                    item.reportKey === 'pa_unit' &&
+                    (item.runningWeek === runningWeek || item.week === reportedWeek) &&
+                    (
+                        (picUsername && item.username === picUsername) ||
+                        (compUpper && (item.company || '').toUpperCase() === compUpper)
+                    )
+                ));
+            } else {
+                const jamBD = record.bdUnitCount > 0 ? hitungJamDariTanggal(record.startDate, record.endDate, record.isOngoing) : 0;
+                const paStr = hitungPA(record.planUnit, record.bdUnitCount, jamBD);
+
+                const syncRecord = {
+                    username: picUsername,
+                    company: compUpper,
+                    pic: picName,
+                    reportKey: 'pa_unit',
+                    week: reportedWeek,
+                    runningWeek,
+                    date: dateStr,
+                    time: timeStr,
+                    submittedAt: submittedAtIso,
+                    status: wkEval.status,
+                    reviewStatus: record.status || 'PENDING',
+                    isFraud: wkEval.status === 'N/A',
+                    details: `Ready: ${record.actUnit}/${record.planUnit} Unit | PA: ${paStr}% | BD: ${record.bdUnitCount || 0} Unit`
+                };
+
+                ownerKeys.forEach(k => {
+                    if (!weeklyStore[k] || typeof weeklyStore[k] !== 'object') {
+                        weeklyStore[k] = {};
+                    }
+                    weeklyStore[k]['pa_unit'] = syncRecord;
+                });
+
+                dbLogs = dbLogs.filter(item => !(
+                    item &&
+                    item.reportKey === 'pa_unit' &&
+                    (item.runningWeek === runningWeek || item.week === reportedWeek) &&
+                    (
+                        (picUsername && item.username === picUsername) ||
+                        (compUpper && (item.company || '').toUpperCase() === compUpper)
+                    )
+                ));
+                dbLogs.push(syncRecord);
+
+                fraudLogs = fraudLogs.filter(item => !(
+                    item &&
+                    item.reportKey === 'pa_unit' &&
+                    (item.runningWeek === runningWeek || item.week === reportedWeek) &&
+                    (
+                        (picUsername && item.username === picUsername) ||
+                        (compUpper && (item.company || '').toUpperCase() === compUpper)
+                    )
+                ));
+                if (wkEval.status === 'N/A') {
+                    fraudLogs.push(syncRecord);
+                }
+
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.recordWeeklyReportSubmission === 'function') {
+                        window.parent.recordWeeklyReportSubmission(syncRecord);
+                    }
+                } catch (err) {
+                    console.warn('Parent recordWeeklyReportSubmission skipped:', err);
+                }
+            }
+
+            safeStorageSet('weeklyReportProgress', JSON.stringify(weeklyStore));
+            safeStorageSet('weeklyReportDatabaseLogs', JSON.stringify(dbLogs));
+            safeStorageSet('weeklyFraudChartLogs', JSON.stringify(fraudLogs));
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (err) {
+                console.warn('Parent refresh skipped:', err);
+            }
+        }
+
+        function setupBreakdownFormListeners() {
+            const bdUnitInput = document.getElementById('bdUnitCount');
+            const ongoingCheck = document.getElementById('ongoingCheck');
+            const form = document.getElementById('rosterForm');
+
+            ['bdUnitCount', 'startDate', 'endDate', 'planUnit', 'actUnit', 'planPM', 'actPM'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', () => {
+                    if (id === 'bdUnitCount') monitorBreakdownLogic();
+                    else updateLivePreviewCalculation();
+                });
+            });
+
+            if (ongoingCheck) {
+                ongoingCheck.addEventListener('change', monitorBreakdownLogic);
+            }
+
+            if (form) {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+
+                    const editId = document.getElementById('editRecordId').value;
+                    const tanggalPelaporan = getTodayDateString();
+                    const waktuInput = getCurrentTimeHHMM();
+                    const perusahaan = resolvePicCompanyFromMasterData();
+
+                    const witaNow = getWitaNow();
+                    const isoInfo = getIsoWeekInfo(witaNow);
+                    const sched = getRunningWeekSchedule(isoInfo.year, isoInfo.week);
+
+                    const bdUnitCount = parseInt(bdUnitInput.value || 0);
+                    const startDate = document.getElementById('startDate').value;
+                    const isOngoing = ongoingCheck ? ongoingCheck.checked : false;
+                    const endDate = isOngoing ? '' : document.getElementById('endDate').value;
+                    const planUnit = parseInt(document.getElementById('planUnit').value || 0);
+                    const actUnit = parseInt(document.getElementById('actUnit').value || 0);
+                    const planPM = parseInt(document.getElementById('planPM').value || 0);
+                    const actPM = parseInt(document.getElementById('actPM').value || 0);
+                    const keterangan = document.getElementById('inpKeteranganBD').value.trim() || '-';
+
+                    if (bdUnitCount > 0 && !startDate) {
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Validasi Tanggal Breakdown',
+                            message: 'Tanggal Mulai Breakdown wajib diisi jika Jumlah Unit Breakdown lebih dari 0!'
+                        });
+                        return;
+                    }
+
+                    if (bdUnitCount > 0 && !isOngoing && !endDate) {
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Validasi Tanggal Breakdown',
+                            message: 'Isi Tanggal Selesai Breakdown atau centang "Masih Berlangsung / Belum Selesai"!'
+                        });
+                        return;
+                    }
+
+                    if (bdUnitCount > 0 && !isOngoing && new Date(endDate) < new Date(startDate)) {
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Tanggal Breakdown Tidak Valid',
+                            message: 'Tanggal selesai breakdown tidak boleh lebih awal dari tanggal mulai breakdown!'
+                        });
+                        return;
+                    }
+
+                    if (actUnit > planUnit) {
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Validasi Jumlah Unit',
+                            message: `Actual Unit Ready (${actUnit}) tidak boleh melebihi Plan Unit (${planUnit})!`
+                        });
+                        return;
+                    }
+
+                    let savedRecord = null;
+                    const isUpdate = Boolean(editId);
+
+                    const basePayload = {
+                        tanggal: tanggalPelaporan,
+                        date: tanggalPelaporan,
+                        tanggalPelaporan: tanggalPelaporan,
+                        hariTanggalLabel: formatHariTanggalIndo(tanggalPelaporan),
+                        time: waktuInput,
+                        jamInput: waktuInput,
+                        week: sched.reportedWeek,
+                        runningWeek: sched.runningWeek,
+                        weekYear: isoInfo.year,
+                        weekLabel: `Week ${sched.runningWeek} (Lap. W${sched.reportedWeek})`,
+                        submittedAt: new Date().toISOString(),
+                        company: perusahaan,
+                        bdUnitCount,
+                        startDate,
+                        endDate,
+                        isOngoing,
+                        planUnit,
+                        actUnit,
+                        planPM,
+                        actPM,
+                        keterangan
+                    };
+
+                    const wkEval = computeWeeklyDeadlineStatus(basePayload);
+                    basePayload.weeklyStatus = wkEval.status;
+
+                    if (isUpdate) {
+                        const idx = datasetHistory.findIndex(d => d.id === editId);
+                        if (idx !== -1) {
+                            if (datasetHistory[idx].status === 'APPROVED') {
+                                closeModal('formModalOverlay');
+                                showSubmitNotificationModal({
+                                    success: false,
+                                    title: 'Data Terkunci',
+                                    message: 'Data sudah berstatus APPROVED dan tidak dapat diubah.'
+                                });
+                                return;
+                            }
+                            datasetHistory[idx] = {
+                                ...datasetHistory[idx],
+                                ...basePayload,
+                                status: 'PENDING',
+                                catatanAdmin: 'Data diperbarui & dikirim oleh PIC. Menunggu review Admin.'
+                            };
+                            savedRecord = datasetHistory[idx];
+                        }
+                    }
+
+                    if (!savedRecord) {
+                        savedRecord = {
+                            id: `PA-${Date.now().toString().slice(-5)}`,
+                            ...basePayload,
+                            usernamePic: currentUser.username,
+                            namaPic: currentUser.name,
+                            status: 'PENDING',
+                            catatanAdmin: '-'
+                        };
+                        datasetHistory.unshift(savedRecord);
+                    }
+
+                    try {
+                        await upsertCloudPaRecord(savedRecord);
+                        await fetchPaLogsFromCloud();
+                    } catch (err) {
+                        console.error('Cloud upsert error:', err);
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Gagal Sinkronisasi Cloud',
+                            message: 'Data tersimpan lokal sementara, namun gagal tersinkron ke Google Sheets. Periksa koneksi atau deployment Google Apps Script.'
+                        });
+                    }
+
+                    syncPaUnitToIndexMonitoring(savedRecord, false);
+
+                    closeModal('formModalOverlay');
+                    switchTab('dashboard');
+                    renderAllViews();
+
+                    showSubmitNotificationModal({
+                        success: true,
+                        title: isUpdate ? 'Perubahan Berhasil Terkirim' : 'Pengiriman Berhasil',
+                        message: `Laporan Evaluasi PA Unit pada ${formatHariTanggalIndo(tanggalPelaporan)} pukul ${waktuInput} WITA telah ${isUpdate ? 'diperbarui dan ' : ''}tersinkron ke monitoring INDEX.html (Weekly Report).`,
+                        details: {
+                            id: savedRecord.id,
+                            company: perusahaan,
+                            pic: currentUser.name,
+                            date: tanggalPelaporan,
+                            hariTanggal: formatHariTanggalIndo(tanggalPelaporan),
+                            time: waktuInput,
+                            weekStatus: wkEval.status
+                        }
+                    });
+                });
+            }
+        }
+
+        function openPAUnitModal(editItem = null) {
+            if (editItem && editItem.status === 'APPROVED') {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Pengiriman / Perubahan Ditolak',
+                    message: 'Data Evaluasi PA Unit ini sudah berstatus APPROVED dan tidak dapat diubah lagi.'
+                });
+                return;
+            }
+
+            const form = document.getElementById('rosterForm');
+            form.reset();
+
+            const todayStr = getTodayDateString();
+            const tglInp = document.getElementById('inpTanggalPelaporan');
+            tglInp.value = todayStr;
+            tglInp.min = todayStr;
+            tglInp.max = todayStr;
+            document.getElementById('dateLockInfoText').innerHTML = `<i class="fa-solid fa-lock"></i> Terkunci Hari Berjalan: ${formatHariTanggalIndo(todayStr)}`;
+
+            const companyMaster = resolvePicCompanyFromMasterData();
+            document.getElementById('inpPerusahaan').value = companyMaster;
+
+            const witaNow = getWitaNow();
+            const isoInfo = getIsoWeekInfo(witaNow);
+            const sched = getRunningWeekSchedule(isoInfo.year, isoInfo.week);
+            document.getElementById('weekCycleHintText').innerHTML = `<i class="fa-solid fa-calendar-week"></i> Week Berjalan ${sched.runningWeek} (Pelaporan Week ${sched.reportedWeek}) • Max Rabu ${sched.wednesdayStr} 17:00 WITA`;
+
+            if (editItem) {
+                document.getElementById('modalFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:var(--primary-mid);"></i> Ubah Evaluasi PA Unit (${escapeHtml(editItem.id)})`;
+                document.getElementById('editRecordId').value = editItem.id;
+                document.getElementById('bdUnitCount').value = editItem.bdUnitCount || 0;
+                document.getElementById('startDate').value = editItem.startDate || '';
+                document.getElementById('ongoingCheck').checked = Boolean(editItem.isOngoing);
+                document.getElementById('endDate').value = editItem.endDate || '';
+                document.getElementById('planUnit').value = editItem.planUnit;
+                document.getElementById('actUnit').value = editItem.actUnit;
+                document.getElementById('planPM').value = editItem.planPM || 0;
+                document.getElementById('actPM').value = editItem.actPM || 0;
+                document.getElementById('inpKeteranganBD').value = editItem.keterangan && editItem.keterangan !== '-' ? editItem.keterangan : '';
+            } else {
+                document.getElementById('modalFormTitle').innerHTML = `<i class="fa-solid fa-screwdriver-wrench" style="color:var(--primary-mid);"></i> Form Input Evaluasi PA Unit`;
+                document.getElementById('editRecordId').value = '';
+                document.getElementById('bdUnitCount').value = 0;
+                document.getElementById('planPM').value = 0;
+                document.getElementById('actPM').value = 0;
+            }
+
+            monitorBreakdownLogic();
+            openModal('formModalOverlay');
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
+            document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
+            document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+            if (tabStatusBtn) tabStatusBtn.classList.toggle('active', tabName === 'status');
+
+            document.getElementById('sectionDashboard').style.display = tabName === 'dashboard' ? 'block' : 'none';
+            document.getElementById('sectionSlide').style.display = tabName === 'slide' ? 'block' : 'none';
+            document.getElementById('sectionLog').style.display = tabName === 'log' ? 'block' : 'none';
+            const secStatus = document.getElementById('sectionStatus');
+            if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
+
+            if (tabName !== 'slide' && autoSlideTimer) {
+                stopAutoPlaySlide();
+            }
+
+            renderAllViews();
+        }
+
+        function resetFilters() {
+            if (currentUser.role !== 'PIC') {
+                document.getElementById('filterCompany').value = 'ALL';
+            }
+            document.getElementById('filterDateStart').value = '';
+            document.getElementById('filterDateEnd').value = '';
+            document.getElementById('filterWeeklyStatus').value = 'ALL';
+            document.getElementById('filterReviewStatus').value = 'ALL';
+            document.getElementById('filterKeyword').value = '';
+            const statusFilterEl = document.getElementById('filterCompanyReportStatus');
+            if (statusFilterEl) statusFilterEl.value = 'ALL';
+            currentSlideIndex = 0;
+            renderAllViews();
+        }
+
+        function triggerEditRecord(id) {
+            const target = datasetHistory.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            openPAUnitModal(target);
+        }
+
+        async function deleteRecord(id) {
+            const target = datasetHistory.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            if (!confirm(`Hapus laporan Evaluasi PA Unit (${target.id})?`)) return;
+
+            const removedObj = { ...target };
+            datasetHistory = datasetHistory.filter(x => x.id !== id);
+            try {
+                await deleteCloudPaRecord(id);
+                await fetchPaLogsFromCloud();
+            } catch (err) {
+                console.error('Cloud delete error:', err);
+            }
+            syncPaUnitToIndexMonitoring(removedObj, true);
+            renderAllViews();
+
+            const afterEval = computeWeeklyDeadlineStatus(removedObj);
+            showSubmitNotificationModal({
+                success: true,
+                title: 'Laporan Dihapus & Tersinkron',
+                message: `Laporan ${id} berhasil dihapus dan status monitoring Weekly pada INDEX.html telah diperbarui.`,
+                details: {
+                    id: removedObj.id,
+                    company: removedObj.company,
+                    pic: removedObj.namaPic || removedObj.usernamePic,
+                    date: removedObj.tanggal || removedObj.tanggalPelaporan,
+                    hariTanggal: formatHariTanggalIndo(removedObj.tanggal || removedObj.tanggalPelaporan),
+                    time: extractTimeFromItem(removedObj) || '-',
+                    weekStatus: afterEval.status
+                }
+            });
+        }
+
+        async function approveRecord(id) {
+            const idx = datasetHistory.findIndex(x => x.id === id);
+            if (idx === -1) return;
+
+            datasetHistory[idx] = {
+                ...datasetHistory[idx],
+                status: 'APPROVED',
+                catatanAdmin: 'Data Evaluasi PA Unit telah diverifikasi & di-APPROVE Admin.'
+            };
+
+            try {
+                await upsertCloudPaRecord(datasetHistory[idx]);
+                await fetchPaLogsFromCloud();
+            } catch (err) {
+                console.error('Cloud approve error:', err);
+            }
+
+            syncPaUnitToIndexMonitoring(datasetHistory[idx], false);
+            renderAllViews();
+
+            const wkEval = computeWeeklyDeadlineStatus(datasetHistory[idx]);
+            showSubmitNotificationModal({
+                success: true,
+                title: 'Status APPROVED',
+                message: `Laporan Evaluasi PA Unit ${id} telah berstatus APPROVED dan dipindahkan ke Log History Data.`,
+                details: {
+                    id: datasetHistory[idx].id,
+                    company: datasetHistory[idx].company,
+                    pic: datasetHistory[idx].namaPic || datasetHistory[idx].usernamePic,
+                    date: datasetHistory[idx].tanggal || datasetHistory[idx].tanggalPelaporan,
+                    hariTanggal: formatHariTanggalIndo(datasetHistory[idx].tanggal || datasetHistory[idx].tanggalPelaporan),
+                    time: extractTimeFromItem(datasetHistory[idx]) || '-',
+                    weekStatus: wkEval.status
+                }
+            });
+        }
+
+        function openAdminRevisiModal(id) {
+            const target = datasetHistory.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            document.getElementById('noteTargetId').value = id;
+            document.getElementById('inpAdminNote').value = '';
+            openModal('adminNoteModal');
+        }
+
+        async function submitAdminRevisiAction(e) {
+            e.preventDefault();
+            const id = document.getElementById('noteTargetId').value;
+            const note = document.getElementById('inpAdminNote').value.trim();
+
+            const idx = datasetHistory.findIndex(x => x.id === id);
+            if (idx !== -1 && datasetHistory[idx].status !== 'APPROVED') {
+                datasetHistory[idx] = {
+                    ...datasetHistory[idx],
+                    status: 'REVISI',
+                    catatanAdmin: note
+                };
+                try {
+                    await upsertCloudPaRecord(datasetHistory[idx]);
+                    await fetchPaLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud revisi error:', err);
+                }
+                syncPaUnitToIndexMonitoring(datasetHistory[idx], false);
+            }
+
+            closeModal('adminNoteModal');
+            renderAllViews();
+
+            if (idx !== -1) {
+                const wkEval = computeWeeklyDeadlineStatus(datasetHistory[idx]);
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Status REVISI Dikirim',
+                    message: `Status laporan Evaluasi PA Unit ${id} telah diperbarui menjadi REVISI dan langsung tampil pada dashboard.`,
+                    details: {
+                        id: datasetHistory[idx].id,
+                        company: datasetHistory[idx].company,
+                        pic: datasetHistory[idx].namaPic || datasetHistory[idx].usernamePic,
+                        date: datasetHistory[idx].tanggal || datasetHistory[idx].tanggalPelaporan,
+                        hariTanggal: formatHariTanggalIndo(datasetHistory[idx].tanggal || datasetHistory[idx].tanggalPelaporan),
+                        time: extractTimeFromItem(datasetHistory[idx]) || '-',
+                        weekStatus: wkEval.status
+                    }
+                });
+            }
+        }
+
+        function buildRowActions(item) {
+            if (item.status === 'APPROVED') {
+                return `
+                    <div class="action-group">
+                        <span class="approved-action-pill">
+                            <i class="fa-solid fa-circle-check"></i> APPROVED
+                        </span>
+                        <button type="button" class="btn-table btn-detail" onclick="openDetailModal('${item.id}')">
+                            <i class="fa-solid fa-eye"></i> Detail
+                        </button>
+                    </div>
+                `;
+            }
+
+            let buttons = `
+                <button type="button" class="btn-table btn-detail" onclick="openDetailModal('${item.id}')">
+                    <i class="fa-solid fa-eye"></i> Detail
+                </button>
+            `;
+
+            if (currentUser.role === 'PIC') {
+                buttons += `
+                    <button type="button" class="btn-table btn-edit" onclick="triggerEditRecord('${item.id}')">
+                        <i class="fa-solid fa-pen"></i> Ubah
+                    </button>
+                    <button type="button" class="btn-table btn-delete" onclick="deleteRecord('${item.id}')">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                buttons += `
+                    <button type="button" class="btn-table btn-approve" onclick="approveRecord('${item.id}')">
+                        <i class="fa-solid fa-check"></i> Approve
+                    </button>
+                    <button type="button" class="btn-table btn-revisi" onclick="openAdminRevisiModal('${item.id}')">
+                        <i class="fa-solid fa-rotate"></i> Revisi
+                    </button>
+                `;
+            }
+
+            return `<div class="action-group">${buttons}</div>`;
+        }
+
+        function getRoleScopedLogs() {
+            if (currentUser.role === 'PIC') {
+                return datasetHistory.filter(item =>
+                    item.usernamePic === currentUser.username ||
+                    (item.company || '').toUpperCase() === (currentUser.company || '').toUpperCase()
+                );
+            }
+            return datasetHistory;
+        }
+
+        function getFilteredLogs() {
+            const scoped = getRoleScopedLogs();
+            const fComp = document.getElementById('filterCompany').value;
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fWkStat = document.getElementById('filterWeeklyStatus').value;
+            const fRev = document.getElementById('filterReviewStatus').value;
+            const fKey = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+            return scoped.filter(item => {
+                const tgl = item.tanggal || item.tanggalPelaporan || '';
+                if (fComp !== 'ALL' && (item.company || '').toUpperCase() !== fComp.toUpperCase()) return false;
+                if (fDateStart && tgl < fDateStart) return false;
+                if (fDateEnd && tgl > fDateEnd) return false;
+                const wkStatus = computeWeeklyDeadlineStatus(item).status;
+                if (fWkStat !== 'ALL' && wkStatus !== fWkStat) return false;
+                if (fRev !== 'ALL' && item.status !== fRev) return false;
+
+                if (fKey) {
+                    const haystack = [
+                        item.id,
+                        item.company,
+                        item.namaPic,
+                        wkStatus,
+                        item.keterangan,
+                        item.status
+                    ].join(' ').toLowerCase();
+
+                    if (!haystack.includes(fKey)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function buildReviewStatusBadge(status) {
+            let cls = 'badge-pending';
+            if (status === 'APPROVED') cls = 'badge-approved';
+            if (status === 'REVISI') cls = 'badge-revisi';
+            return `<span class="status-badge ${cls}">${escapeHtml(status)}</span>`;
+        }
+
+        function buildCombinedStatusCell(item) {
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            return `
+                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">
+                    ${buildWeeklyStatusBadge(wkEval.status)}
+                    ${buildReviewStatusBadge(item.status)}
+                </div>
+            `;
+        }
+
+        function renderAllViews() {
+            const scoped = getRoleScopedLogs();
+            const filtered = getFilteredLogs();
+
+            let totalActUnit = 0;
+            let totalPARate = 0;
+            let totalPlanPM = 0;
+            let totalActPM = 0;
+
+            filtered.forEach(data => {
+                const jamBDMekanis = data.bdUnitCount > 0 ? hitungJamDariTanggal(data.startDate, data.endDate, data.isOngoing) : 0;
+                const paPersen = hitungPA(data.planUnit, data.bdUnitCount, jamBDMekanis);
+
+                totalActUnit += parseInt(data.actUnit || 0);
+                totalPARate += parseFloat(paPersen);
+                totalPlanPM += parseInt(data.planPM || 0);
+                totalActPM += parseInt(data.actPM || 0);
+            });
+
+            const len = filtered.length;
+            if (len > 0) {
+                document.getElementById('statUnitReady').innerText = `${(totalActUnit / len).toFixed(0)} Unit`;
+                document.getElementById('statPARate').innerText = `${(totalPARate / len).toFixed(1)}%`;
+                document.getElementById('statPMAch').innerText = totalPlanPM === 0 ? '0%' : `${((totalActPM / totalPlanPM) * 100).toFixed(1)}%`;
+            } else {
+                document.getElementById('statUnitReady').innerText = '0 Unit';
+                document.getElementById('statPARate').innerText = '0%';
+                document.getElementById('statPMAch').innerText = '0%';
+            }
+
+            const activeQueue = filtered.filter(i => i.status !== 'APPROVED');
+            document.getElementById('badgeQueueCount').innerText = scoped.filter(i => i.status !== 'APPROVED').length;
+            document.getElementById('badgeSlideCount').innerText = filtered.length;
+            document.getElementById('badgeLogCount').innerText = scoped.length;
+
+            const qBody = document.getElementById('dashboardQueueBody');
+            if (activeQueue.length === 0) {
+                qBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            <div style="margin-bottom:8px;">${buildWeeklyStatusBadge('NOT SEND')}</div>
+                            Belum ada laporan Evaluasi PA Unit aktif pada antrean review saat ini.<br>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                qBody.innerHTML = activeQueue.map(data => {
+                    const jamBD = data.bdUnitCount > 0 ? hitungJamDariTanggal(data.startDate, data.endDate, data.isOngoing) : 0;
+                    const paPersen = hitungPA(data.planUnit, data.bdUnitCount, jamBD);
+                    const rentang = formatRentangBD(data);
+                    const tglRaw = data.tanggal || data.tanggalPelaporan || '-';
+                    const jamStr = extractTimeFromItem(data) || '-';
+                    const tglLabel = data.hariTanggalLabel || formatHariTanggalIndo(tglRaw);
+
+                    return `
+                        <tr style="cursor:pointer;" onclick="openDetailModal('${data.id}')">
+                            <td>
+                                <strong>${escapeHtml(tglLabel)}</strong>
+                                <div style="font-size:0.72rem; color:#0284c7; font-weight:800; margin-top:2px;">Jam ${escapeHtml(jamStr)} WITA (${escapeHtml(tglRaw)})</div>
+                                <span style="color:var(--text-muted); font-size:0.72rem;">BD: ${rentang}</span>
+                            </td>
+                            <td><strong>${escapeHtml(data.company)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(data.namaPic || data.usernamePic)}</small></td>
+                            <td>
+                                <span style="color:${data.bdUnitCount > 0 ? '#ef4444' : '#059669'}; font-weight:800;">${data.bdUnitCount || 0} Unit BD</span><br>
+                                <small style="color:var(--text-muted);">${jamBD} Jam Total</small>
+                            </td>
+                            <td>${data.planUnit} / <strong style="color:#0284c7;">${data.actUnit} Unit</strong></td>
+                            <td><span class="sys-chip ${parseFloat(paPersen) >= 90 ? 'chip-ok' : 'chip-warn'}">${paPersen}%</span></td>
+                            <td>${data.planPM} / <strong style="color:#059669;">${data.actPM}</strong></td>
+                            <td>${buildCombinedStatusCell(data)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(data)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            updateDashboardCharts(filtered);
+            renderVisualSlideView(filtered);
+
+            const logBody = document.getElementById('logHistoryBody');
+            if (filtered.length === 0) {
+                logBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            Tidak ada data Log History Evaluasi PA Unit yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                logBody.innerHTML = filtered.map(data => {
+                    const jamBD = data.bdUnitCount > 0 ? hitungJamDariTanggal(data.startDate, data.endDate, data.isOngoing) : 0;
+                    const paPersen = hitungPA(data.planUnit, data.bdUnitCount, jamBD);
+                    const rentang = formatRentangBD(data);
+                    const tglRaw = data.tanggal || data.tanggalPelaporan || '-';
+                    const jamStr = extractTimeFromItem(data) || '-';
+                    const tglLabel = data.hariTanggalLabel || formatHariTanggalIndo(tglRaw);
+
+                    return `
+                        <tr style="cursor:pointer;" onclick="openDetailModal('${data.id}')">
+                            <td>
+                                <strong>${escapeHtml(data.id)}</strong><br>
+                                <small>${escapeHtml(tglLabel)}</small>
+                                <div style="font-size:0.71rem; color:#059669; font-weight:800;">Jam ${escapeHtml(jamStr)} WITA</div>
+                                <span style="color:var(--text-muted); font-size:0.72rem;">BD: ${rentang}</span>
+                            </td>
+                            <td><strong>${escapeHtml(data.company)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(data.namaPic || data.usernamePic)}</small></td>
+                            <td>
+                                <span style="color:${data.bdUnitCount > 0 ? '#ef4444' : '#059669'}; font-weight:800;">${data.bdUnitCount || 0} Unit BD</span><br>
+                                <small style="color:var(--text-muted);">${jamBD} Jam Total</small>
+                            </td>
+                            <td>${data.planUnit} / <strong style="color:#0284c7;">${data.actUnit} Unit</strong></td>
+                            <td><span class="sys-chip ${parseFloat(paPersen) >= 90 ? 'chip-ok' : 'chip-warn'}">${paPersen}%</span></td>
+                            <td>${data.planPM} / <strong style="color:#059669;">${data.actPM}</strong></td>
+                            <td>${buildCombinedStatusCell(data)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(data)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (currentUser.role === 'ADMIN') {
+                renderCompanyStatusTable();
+            }
+        }
+
+        function renderCompanyStatusTable() {
+            const tbody = document.getElementById('companyStatusTableBody');
+            if (!tbody) return;
+
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fComp = document.getElementById('filterCompany').value;
+            const fWkStat = document.getElementById('filterWeeklyStatus').value;
+            const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
+
+            const companyMap = new Map();
+            REGISTERED_COMPANIES.forEach(c => {
+                companyMap.set(c.company.toUpperCase(), {
+                    company: c.company.toUpperCase(),
+                    pic: c.pic
+                });
+            });
+            datasetHistory.forEach(log => {
+                const key = (log.company || '').toUpperCase();
+                if (key && !companyMap.has(key)) {
+                    companyMap.set(key, {
+                        company: key,
+                        pic: `${log.namaPic || log.usernamePic || '-'}`
+                    });
+                }
+            });
+
+            let rows = Array.from(companyMap.values()).map(item => {
+                const matchingLogs = datasetHistory.filter(l => {
+                    const tgl = l.tanggal || l.tanggalPelaporan || '';
+                    if ((l.company || '').toUpperCase() !== item.company) return false;
+                    if (fDateStart && tgl < fDateStart) return false;
+                    if (fDateEnd && tgl > fDateEnd) return false;
+                    return true;
+                });
+
+                const hasReported = matchingLogs.length > 0;
+                let avgPA = '-';
+                if (hasReported) {
+                    let sumPA = 0;
+                    matchingLogs.forEach(m => {
+                        const jamBD = m.bdUnitCount > 0 ? hitungJamDariTanggal(m.startDate, m.endDate, m.isOngoing) : 0;
+                        sumPA += parseFloat(hitungPA(m.planUnit, m.bdUnitCount, jamBD));
+                    });
+                    avgPA = `${(sumPA / matchingLogs.length).toFixed(1)}%`;
+                }
+
+                const latest = hasReported ? matchingLogs[0] : null;
+                const latestTgl = latest ? (latest.tanggal || latest.tanggalPelaporan) : '';
+                const latestReport = latest
+                    ? `${latest.hariTanggalLabel || formatHariTanggalIndo(latestTgl)} (${extractTimeFromItem(latest) || '-'} WITA)`
+                    : '-';
+                const wkEval = latest ? computeWeeklyDeadlineStatus(latest) : { status: 'NOT SEND', subMeta: '' };
+
+                return {
+                    ...item,
+                    count: matchingLogs.length,
+                    avgPA,
+                    latestReport,
+                    hasReported,
+                    weeklyStatus: wkEval.status,
+                    weeklySubMeta: wkEval.subMeta
+                };
+            });
+
+            if (fComp && fComp !== 'ALL') {
+                rows = rows.filter(r => r.company === fComp.toUpperCase());
+            }
+            if (fWkStat !== 'ALL') {
+                rows = rows.filter(r => r.weeklyStatus === fWkStat);
+            }
+
+            const reportedCount = rows.filter(r => r.hasReported).length;
+            const badgeStatus = document.getElementById('badgeStatusCount');
+            if (badgeStatus) badgeStatus.innerText = `${reportedCount}/${rows.length}`;
+
+            if (fReportStatus === 'SUDAH') {
+                rows = rows.filter(r => r.hasReported);
+            } else if (fReportStatus === 'BELUM') {
+                rows = rows.filter(r => !r.hasReported);
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:28px 16px; color:var(--text-muted);">
+                            Tidak ada data perusahaan yang sesuai dengan filter status pelaporan.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    <td><strong>${escapeHtml(r.company)}</strong></td>
+                    <td>${escapeHtml(r.pic)}</td>
+                    <td><strong>${r.count}</strong> Laporan</td>
+                    <td><strong>${escapeHtml(r.avgPA)}</strong></td>
+                    <td>${escapeHtml(r.latestReport)}</td>
+                    <td>
+                        ${buildWeeklyStatusBadge(r.weeklyStatus)}
+                        ${r.weeklySubMeta ? `<div style="font-size:0.69rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(r.weeklySubMeta)}</div>` : ''}
+                    </td>
+                    <td>
+                        ${r.hasReported
+                            ? `<span class="status-badge badge-approved"><i class="fa-solid fa-circle-check"></i> SUDAH MELAPORKAN</span>`
+                            : `<span class="status-badge badge-belum"><i class="fa-solid fa-circle-xmark"></i> BELUM MELAPORKAN (NOT SEND)</span>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDashboardCharts(filteredList) {
+            if (typeof Chart === 'undefined') return;
+            const canvas = document.getElementById('hseDashboardChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const chartSource = filteredList.length > 0
+                ? [...filteredList].reverse()
+                : [{ id: '-', tanggal: '-', planUnit: 0, actUnit: 0, bdUnitCount: 0, startDate: '', endDate: '', isOngoing: false, planPM: 0, actPM: 0 }];
+
+            const labels = chartSource.map(d => d.tanggal === '-' ? '-' : `${d.tanggal} (${d.company ? d.company.slice(0, 10) : '-'})`);
+            const dataPlanUnit = chartSource.map(d => d.planUnit);
+            const dataActUnit = chartSource.map(d => d.actUnit);
+            const dataPA = chartSource.map(d => {
+                const jam = d.bdUnitCount > 0 ? hitungJamDariTanggal(d.startDate, d.endDate, d.isOngoing) : 0;
+                return hitungPA(d.planUnit, d.bdUnitCount, jam);
+            });
+            const dataPlanPM = chartSource.map(d => d.planPM);
+            const dataActPM = chartSource.map(d => d.actPM);
+
+            if (dashboardChart) dashboardChart.destroy();
+
+            dashboardChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Plan Unit', data: dataPlanUnit, backgroundColor: 'rgba(56, 189, 248, 0.35)', borderColor: '#38bdf8', borderWidth: 1, yAxisID: 'y' },
+                        { label: 'Actual Unit Ready', data: dataActUnit, backgroundColor: 'rgba(2, 132, 199, 0.85)', borderColor: '#0284c7', borderWidth: 1, yAxisID: 'y' },
+                        { label: 'PA%', data: dataPA, type: 'line', borderColor: '#ef4444', borderWidth: 2.5, pointBackgroundColor: '#ef4444', tension: 0.25, yAxisID: 'yPercentage' },
+                        { label: 'Plan PM Check', data: dataPlanPM, backgroundColor: 'rgba(168, 85, 247, 0.35)', borderColor: '#a855f7', borderWidth: 1, yAxisID: 'y' },
+                        { label: 'Actual PM', data: dataActPM, backgroundColor: 'rgba(16, 185, 129, 0.85)', borderColor: '#059669', borderWidth: 1, yAxisID: 'y' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0,
+                            suggestedMax: 30,
+                            title: { display: true, text: 'Unit / Aktivitas', font: { size: 11, weight: '700' } },
+                            ticks: { beginAtZero: true }
+                        },
+                        yPercentage: {
+                            type: 'linear',
+                            position: 'right',
+                            min: 0,
+                            max: 100,
+                            title: { display: true, text: 'PA (%)', font: { size: 11, weight: '700' } },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderVisualSlideView(filteredList) {
+            const canvas = document.getElementById('slideCanvasContainer');
+            const dotsEl = document.getElementById('slideDotsContainer');
+            const posLabel = document.getElementById('slidePositionLabel');
+
+            if (!filteredList || filteredList.length === 0) {
+                posLabel.innerText = 'Slide 0 dari 0';
+                dotsEl.innerHTML = '';
+                canvas.innerHTML = `
+                    <div style="text-align:center; padding:65px 20px; color:var(--text-muted);">
+                        <i class="fa-solid fa-tv" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:12px; display:block;"></i>
+                        <strong style="font-size:1rem; color:var(--text-dark);">Belum Ada Data Slide Evaluasi PA Unit</strong>
+                    </div>
+                `;
+                return;
+            }
+
+            if (currentSlideIndex >= filteredList.length) currentSlideIndex = 0;
+            if (currentSlideIndex < 0) currentSlideIndex = filteredList.length - 1;
+
+            const item = filteredList[currentSlideIndex];
+            const jamBD = item.bdUnitCount > 0 ? hitungJamDariTanggal(item.startDate, item.endDate, item.isOngoing) : 0;
+            const paPersen = hitungPA(item.planUnit, item.bdUnitCount, jamBD);
+            const pmPersen = hitungPMAch(item.planPM, item.actPM);
+            const rentang = formatRentangBD(item);
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            const tglRaw = item.tanggal || item.tanggalPelaporan || '-';
+            const jamStr = extractTimeFromItem(item) || '-';
+            const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(tglRaw);
+
+            posLabel.innerText = `Slide ${currentSlideIndex + 1} dari ${filteredList.length}`;
+
+            canvas.innerHTML = `
+                <div class="slide-header-bar">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                            <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(item.id)}
+                            </span>
+                            <span style="background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(tglLabel)} • Jam ${escapeHtml(jamStr)} WITA
+                            </span>
+                            ${buildWeeklyStatusBadge(wkEval.status)}
+                            ${buildReviewStatusBadge(item.status)}
+                        </div>
+                        <h2 style="font-size:1.22rem; font-weight:800; color:var(--primary-dark);">
+                            ${escapeHtml(item.company)} — Evaluasi Perawatan Unit &amp; PA%
+                        </h2>
+                        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+                            <i class="fa-regular fa-calendar"></i> Tanggal: <strong>${escapeHtml(tglRaw)}</strong> &nbsp;|&nbsp;
+                            <i class="fa-solid fa-user-check"></i> PIC: <strong>${escapeHtml(item.namaPic || item.usernamePic)}</strong> &nbsp;|&nbsp;
+                            Rentang BD: <strong>${rentang}</strong>
+                        </div>
+                    </div>
+
+                    <div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:10px 18px; border-radius:14px; text-align:center;">
+                        <span style="display:block; font-size:0.7rem; font-weight:800; color:#065f46;">PHYSICAL AVAILABILITY (PA)</span>
+                        <strong style="font-size:1.55rem; color:#047857;">${paPersen}%</strong>
+                    </div>
+                </div>
+
+                <div class="slide-metric-grid">
+                    <div class="slide-metric-box">
+                        <span>Kesiapan Unit (Actual / Plan)</span>
+                        <strong style="color:#0284c7;">${item.actUnit} / ${item.planUnit} Unit</strong>
+                    </div>
+                    <div class="slide-metric-box">
+                        <span>Unit Breakdown &amp; Durasi</span>
+                        <strong style="color:${item.bdUnitCount > 0 ? '#dc2626' : '#059669'};">${item.bdUnitCount || 0} Unit (${jamBD} Jam)</strong>
+                    </div>
+                    <div class="slide-metric-box">
+                        <span>PM Check (Actual / Plan)</span>
+                        <strong style="color:#7c3aed;">${item.actPM} / ${item.planPM} (${pmPersen}%)</strong>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc; border-left:4px solid var(--primary-mid); padding:13px 16px; border-radius:10px;">
+                    <strong style="display:block; font-size:0.76rem; color:var(--primary-dark); text-transform:uppercase; margin-bottom:4px;">
+                        Catatan Perawatan Unit &amp; Breakdown:
+                    </strong>
+                    <p style="font-size:0.85rem; color:var(--text-dark); line-height:1.45;">
+                        ${escapeHtml(item.keterangan || '-')}
+                    </p>
+                </div>
+            `;
+
+            dotsEl.innerHTML = filteredList.map((_, idx) => `
+                <div class="slide-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})"></div>
+            `).join('');
+        }
+
+        function prevSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex - 1 + filtered.length) % filtered.length;
+            renderVisualSlideView(filtered);
+        }
+
+        function nextSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex + 1) % filtered.length;
+            renderVisualSlideView(filtered);
+        }
+
+        function goToSlide(idx) {
+            currentSlideIndex = idx;
+            renderVisualSlideView(getFilteredLogs());
+        }
+
+        function toggleAutoPlaySlide() {
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (autoSlideTimer) {
+                stopAutoPlaySlide();
+            } else {
+                autoSlideTimer = setInterval(() => nextSlide(), 5000);
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> Stop Auto`;
+            }
+        }
+
+        function stopAutoPlaySlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-play"></i> Auto Slide`;
+        }
+
+        function openDownloadVisualModal() {
+            if (currentUser.role !== 'ADMIN') return;
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Data Download Kosong',
+                    message: 'Tidak ada data laporan Evaluasi PA Unit yang tersedia untuk didownload pada filter saat ini.'
+                });
+                return;
+            }
+
+            selectDownloadFormat('PDF');
+            document.getElementById('chkSelectAllCompanies').checked = true;
+
+            const companyCounts = {};
+            filtered.forEach(item => {
+                const c = (item.company || 'LAINNYA').toUpperCase();
+                companyCounts[c] = (companyCounts[c] || 0) + 1;
+            });
+
+            const checklistEl = document.getElementById('downloadCompanyChecklist');
+            checklistEl.innerHTML = Object.keys(companyCounts).map(comp => `
+                <label class="company-check-row">
+                    <span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);">
+                        <input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllDownloadCheckbox()" style="accent-color:#059669; width:16px; height:16px;">
+                        ${escapeHtml(comp)}
+                    </span>
+                    <span class="tab-count-pill" style="background:#e2e8f0; color:#0f172a;">${companyCounts[comp]} Laporan</span>
+                </label>
+            `).join('');
+
+            openModal('downloadVisualModal');
+        }
+
+        function selectDownloadFormat(fmt) {
+            document.querySelectorAll('input[name="dlFormatType"]').forEach(r => { r.checked = (r.value === fmt); });
+            document.getElementById('cardFormatPdf').classList.toggle('selected', fmt === 'PDF');
+            document.getElementById('cardFormatExcel').classList.toggle('selected', fmt === 'EXCEL');
+        }
+
+        function toggleAllDownloadCompanies(masterChk) {
+            document.querySelectorAll('.dl-company-chk').forEach(c => { c.checked = masterChk.checked; });
+        }
+
+        function syncSelectAllDownloadCheckbox() {
+            const chks = Array.from(document.querySelectorAll('.dl-company-chk'));
+            document.getElementById('chkSelectAllCompanies').checked = chks.length > 0 && chks.every(c => c.checked);
+        }
+
+        async function executeVisualDownload() {
+            const selectedFmtEl = document.querySelector('input[name="dlFormatType"]:checked');
+            const format = selectedFmtEl ? selectedFmtEl.value : 'PDF';
+            const selectedCompanies = Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value.toUpperCase());
+
+            if (selectedCompanies.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Pilih Perusahaan',
+                    message: 'Silakan centang minimal satu perusahaan yang ingin digabung dan didownload!'
+                });
+                return;
+            }
+
+            const filtered = getFilteredLogs().filter(item =>
+                selectedCompanies.includes((item.company || 'LAINNYA').toUpperCase())
+            );
+
+            if (filtered.length === 0) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Data Tidak Ditemukan',
+                    message: 'Tidak ada data laporan untuk perusahaan yang dipilih.'
+                });
+                return;
+            }
+
+            const btn = document.getElementById('btnExecuteDownload');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses File...`;
+
+            try {
+                if (format === 'PDF') {
+                    await generateDirectPdfDownload(filtered, selectedCompanies);
+                } else {
+                    generateDirectExcelDownload(filtered, selectedCompanies);
+                }
+                closeModal('downloadVisualModal');
+            } catch (err) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Membuat File',
+                    message: 'Terjadi kesalahan saat membuat file download: ' + err.message
+                });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function renderOffscreenPaChartImage(records) {
+            return new Promise(resolve => {
+                if (typeof Chart === 'undefined') {
+                    resolve(null);
+                    return;
+                }
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = 1100;
+                tempCanvas.height = 420;
+                tempCanvas.style.position = 'fixed';
+                tempCanvas.style.left = '-9999px';
+                tempCanvas.style.top = '-9999px';
+                document.body.appendChild(tempCanvas);
+
+                const chartSource = records.length > 0
+                    ? [...records].reverse()
+                    : [{ id: '-', tanggal: '-', planUnit: 0, actUnit: 0, bdUnitCount: 0, startDate: '', endDate: '', isOngoing: false, planPM: 0, actPM: 0 }];
+
+                const labels = chartSource.map(d => {
+                    const tgl = d.tanggal || d.tanggalPelaporan || '-';
+                    return tgl === '-' ? '-' : `${tgl} (${d.company ? d.company.slice(0, 12) : '-'})`;
+                });
+                const dataPlanUnit = chartSource.map(d => parseInt(d.planUnit || 0));
+                const dataActUnit = chartSource.map(d => parseInt(d.actUnit || 0));
+                const dataPA = chartSource.map(d => {
+                    const jam = d.bdUnitCount > 0 ? hitungJamDariTanggal(d.startDate, d.endDate, d.isOngoing) : 0;
+                    return parseFloat(hitungPA(d.planUnit, d.bdUnitCount, jam));
+                });
+                const dataPlanPM = chartSource.map(d => parseInt(d.planPM || 0));
+                const dataActPM = chartSource.map(d => parseInt(d.actPM || 0));
+
+                const ctx = tempCanvas.getContext('2d');
+                const tempChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Plan Unit', data: dataPlanUnit, backgroundColor: 'rgba(56, 189, 248, 0.45)', borderColor: '#38bdf8', borderWidth: 1.5, yAxisID: 'y' },
+                            { label: 'Actual Unit Ready', data: dataActUnit, backgroundColor: 'rgba(2, 132, 199, 0.88)', borderColor: '#0284c7', borderWidth: 1.5, yAxisID: 'y' },
+                            { label: 'PA%', data: dataPA, type: 'line', borderColor: '#ef4444', backgroundColor: '#ef4444', borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#ef4444', tension: 0.25, yAxisID: 'yPercentage' },
+                            { label: 'Plan PM Check', data: dataPlanPM, backgroundColor: 'rgba(168, 85, 247, 0.45)', borderColor: '#a855f7', borderWidth: 1.5, yAxisID: 'y' },
+                            { label: 'Actual PM', data: dataActPM, backgroundColor: 'rgba(16, 185, 129, 0.88)', borderColor: '#059669', borderWidth: 1.5, yAxisID: 'y' }
+                        ]
+                    },
+                    options: {
+                        responsive: false,
+                        animation: false,
+                        devicePixelRatio: 2,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 14, font: { size: 12, weight: 'bold' }, color: '#0f172a' }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { font: { size: 10, weight: '600' }, color: '#334155' },
+                                grid: { color: '#e2e8f0' }
+                            },
+                            y: {
+                                type: 'linear',
+                                position: 'left',
+                                min: 0,
+                                suggestedMax: 30,
+                                title: { display: true, text: 'Unit / Aktivitas', font: { size: 12, weight: 'bold' }, color: '#0f172a' },
+                                ticks: { beginAtZero: true, font: { size: 11 }, color: '#334155' },
+                                grid: { color: '#e2e8f0' }
+                            },
+                            yPercentage: {
+                                type: 'linear',
+                                position: 'right',
+                                min: 0,
+                                max: 100,
+                                title: { display: true, text: 'PA (%)', font: { size: 12, weight: 'bold' }, color: '#dc2626' },
+                                ticks: { font: { size: 11 }, color: '#dc2626' },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+
+                try {
+                    const imgData = tempCanvas.toDataURL('image/png', 1.0);
+                    tempChart.destroy();
+                    tempCanvas.remove();
+                    resolve(imgData);
+                } catch (err) {
+                    try { tempChart.destroy(); } catch (e) {}
+                    tempCanvas.remove();
+                    resolve(null);
+                }
+            });
+        }
+
+        async function generateDirectPdfDownload(records, selectedCompanies) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 12;
+            const contentWidth = pageWidth - margin * 2;
+            const footerReserved = 14;
+
+            const C = {
+                darkGreen: [6, 78, 59],
+                midGreen: [5, 150, 105],
+                lightGreen: [16, 185, 129],
+                softGreen: [236, 253, 245],
+                borderGreen: [167, 243, 208],
+                slate900: [15, 23, 42],
+                slate700: [51, 65, 85],
+                slate500: [100, 116, 139],
+                slate200: [226, 232, 240],
+                slate100: [241, 245, 249],
+                slate50: [248, 250, 252],
+                white: [255, 255, 255]
+            };
+
+            const getBadgeStyle = (st) => {
+                const s = (st || '').toUpperCase();
+                if (s === 'OK' || s === 'APPROVED') return { bg: [209, 250, 229], fg: [6, 95, 70], text: s };
+                if (s === 'LATE_YELLOW' || s === 'LATE' || s === 'PENDING') return { bg: [254, 243, 199], fg: [180, 83, 9], text: s === 'LATE_YELLOW' ? 'LATE' : s };
+                if (s === 'REVISI') return { bg: [224, 242, 254], fg: [3, 105, 161], text: 'REVISI' };
+                if (s === 'N/A') return { bg: [15, 23, 42], fg: [255, 255, 255], text: 'N/A' };
+                return { bg: [239, 246, 255], fg: [29, 78, 216], text: s || 'NOT SEND' };
+            };
+
+            const drawContinuationHeader = () => {
+                doc.setFillColor(...C.darkGreen);
+                doc.rect(0, 0, pageWidth, 10.5, 'F');
+                doc.setFillColor(...C.lightGreen);
+                doc.rect(0, 10.5, pageWidth, 0.8, 'F');
+                doc.setTextColor(...C.white);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.2);
+                doc.text('EVALUASI PERAWATAN UNIT & PHYSICAL AVAILABILITY (PA%) — #SIAGASALINGMENJAGA', margin, 6.8);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.4);
+                doc.text(`Periode Cetak: ${getTodayDateString()}`, pageWidth - margin, 6.8, { align: 'right' });
+            };
+
+            const ensureSpace = (neededHeight, onNewPage) => {
+                if (y + neededHeight > pageHeight - footerReserved) {
+                    doc.addPage();
+                    drawContinuationHeader();
+                    y = 16;
+                    if (typeof onNewPage === 'function') onNewPage();
+                    return true;
+                }
+                return false;
+            };
+
+            // 1. HERO HEADER BANNER (IDENTIK GAYA FGD.HTML)
+            doc.setFillColor(...C.darkGreen);
+            doc.rect(0, 0, pageWidth, 32, 'F');
+            doc.setFillColor(...C.lightGreen);
+            doc.rect(0, 32, pageWidth, 1.5, 'F');
+
+            doc.setFillColor(...C.midGreen);
+            doc.roundedRect(pageWidth - margin - 46, 6.5, 46, 7.5, 2, 2, 'F');
+            doc.setTextColor(...C.white);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.text('#SIAGASALINGMENJAGA', pageWidth - margin - 23, 11.5, { align: 'center' });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14.5);
+            doc.text('LAPORAN EVALUASI PERAWATAN UNIT & PHYSICAL AVAILABILITY (PA%)', margin, 12.2);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.8);
+            doc.setTextColor(209, 250, 229);
+            doc.text('Monitoring Kesiapan Unit, Unit Breakdown (BD), Physical Availability (PA%) & PM Achievement Rate', margin, 18.2);
+
+            const fStart = document.getElementById('filterDateStart')?.value || '';
+            const fEnd = document.getElementById('filterDateEnd')?.value || '';
+            const periodeLabel = (fStart || fEnd) ? `${fStart || 'Awal'} s/d ${fEnd || 'Sekarang'}` : 'Semua Periode';
+            const compSummary = selectedCompanies.length > 3
+                ? `${selectedCompanies.length} Perusahaan Terpilih`
+                : selectedCompanies.join(', ');
+
+            doc.setFontSize(7.8);
+            doc.setTextColor(...C.white);
+            doc.text(`Perusahaan: ${compSummary}`, margin, 24.5);
+            doc.text(`Filter Periode: ${periodeLabel}   |   Dicetak: ${new Date().toLocaleString('id-ID')} WITA`, margin, 29.2);
+
+            let y = 38.5;
+
+            // 2. EXECUTIVE KPI SUMMARY CARDS (4 KARTU SEJAJAR)
+            let totalActUnit = 0, totalPlanUnit = 0, totalPARate = 0, totalPlanPM = 0, totalActPM = 0, totalBDUnit = 0;
+            records.forEach(d => {
+                const jamBD = d.bdUnitCount > 0 ? hitungJamDariTanggal(d.startDate, d.endDate, d.isOngoing) : 0;
+                const pa = parseFloat(hitungPA(d.planUnit, d.bdUnitCount, jamBD));
+                totalPlanUnit += parseInt(d.planUnit || 0);
+                totalActUnit += parseInt(d.actUnit || 0);
+                totalPARate += pa;
+                totalPlanPM += parseInt(d.planPM || 0);
+                totalActPM += parseInt(d.actPM || 0);
+                totalBDUnit += parseInt(d.bdUnitCount || 0);
+            });
+
+            const len = records.length;
+            const avgReady = len > 0 ? `${(totalActUnit / len).toFixed(0)} Unit` : '0 Unit';
+            const avgPA = len > 0 ? `${(totalPARate / len).toFixed(1)}%` : '0%';
+            const pmAch = totalPlanPM === 0 ? '0%' : `${((totalActPM / totalPlanPM) * 100).toFixed(1)}%`;
+
+            const kpiItems = [
+                { label: 'BATAS PELAPORAN', val: 'RABU 17.00 WITA', sub: `${len} Laporan Terfilter`, accent: [51, 65, 85], bg: [241, 245, 249] },
+                { label: 'RATA-RATA KESIAPAN UNIT', val: avgReady, sub: `Total Actual ${totalActUnit} / Plan ${totalPlanUnit} Unit`, accent: [2, 132, 199], bg: [240, 249, 255] },
+                { label: 'PHYSICAL AVAILABILITY (PA)', val: avgPA, sub: `Total Unit BD: ${totalBDUnit} Unit`, accent: C.midGreen, bg: [236, 253, 245] },
+                { label: 'PM ACHIEVEMENT RATE', val: pmAch, sub: `Actual ${totalActPM} / Plan ${totalPlanPM} PM Check`, accent: [124, 58, 237], bg: [250, 245, 255] }
+            ];
+
+            const kpiGap = 4;
+            const kpiW = (contentWidth - kpiGap * (kpiItems.length - 1)) / kpiItems.length;
+            const kpiH = 18.5;
+
+            kpiItems.forEach((k, i) => {
+                const kx = margin + i * (kpiW + kpiGap);
+                doc.setFillColor(...k.bg);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(kx, y, kpiW, kpiH, 2.2, 2.2, 'FD');
+
+                doc.setFillColor(...k.accent);
+                doc.rect(kx + 2, y, kpiW - 4, 1.2, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.6);
+                doc.setTextColor(...C.slate500);
+                doc.text(k.label, kx + 3.5, y + 5.6);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.5);
+                doc.setTextColor(...C.slate900);
+                doc.text(k.val, kx + 3.5, y + 11.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.8);
+                doc.setTextColor(...k.accent);
+                doc.text(k.sub, kx + 3.5, y + 16.2);
+            });
+
+            y += kpiH + 6;
+
+            // 3. GRAFIK TREN PLAN VS ACTUAL MINGGUAN (DARI PAUNIT.HTML)
+            const chartImgData = await renderOffscreenPaChartImage(records);
+            if (chartImgData) {
+                const chartBoxH = 66;
+                ensureSpace(chartBoxH + 4);
+
+                doc.setFillColor(...C.white);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.35);
+                doc.roundedRect(margin, y, contentWidth, chartBoxH, 2.2, 2.2, 'FD');
+
+                doc.setFillColor(...C.softGreen);
+                doc.rect(margin, y, contentWidth, 7.5, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.2);
+                doc.setTextColor(...C.darkGreen);
+                doc.text('TREN GRAFIK PLAN VS ACTUAL MINGGUAN (UNIT, PA% & PM CHECK)', margin + 4, y + 5.1);
+
+                doc.addImage(chartImgData, 'PNG', margin + 3, y + 8.5, contentWidth - 6, chartBoxH - 10);
+                y += chartBoxH + 6;
+            }
+
+            // 4. TABEL DATA EVALUASI PERAWATAN UNIT & PA% (SESUAI VISUAL DISPLAY & TABEL PAUNIT.HTML)
+            const cols = [
+                { key: 'no', label: 'NO', width: 9, align: 'center' },
+                { key: 'waktu', label: 'HARI, TANGGAL & JAM KIRIM', width: 46, align: 'left' },
+                { key: 'perusahaan', label: 'PERUSAHAAN / PIC', width: 45, align: 'left' },
+                { key: 'bd', label: 'UNIT BD & JAM BD', width: 35, align: 'left' },
+                { key: 'unit', label: 'UNIT (PLAN/ACT)', width: 25, align: 'center' },
+                { key: 'pa', label: 'PA%', width: 17, align: 'center' },
+                { key: 'pm', label: 'PM (PLAN/ACT)', width: 25, align: 'center' },
+                { key: 'status', label: 'STATUS WEEKLY & REVIEW', width: 32, align: 'center' },
+                { key: 'catatan', label: 'CATATAN PERAWATAN / BD', width: contentWidth - (9 + 46 + 45 + 35 + 25 + 17 + 25 + 32), align: 'left' }
+            ];
+
+            const drawSectionAndTableHeader = () => {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(...C.darkGreen);
+                doc.text('TABEL RINCIAN EVALUASI PERAWATAN UNIT & PHYSICAL AVAILABILITY (PA%)', margin, y);
+                y += 3;
+
+                const thH = 9.5;
+                doc.setFillColor(...C.darkGreen);
+                doc.rect(margin, y, contentWidth, thH, 'F');
+
+                let cx = margin;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.8);
+                doc.setTextColor(...C.white);
+
+                cols.forEach(col => {
+                    const headerLines = doc.splitTextToSize(col.label, col.width - 3);
+                    const startTextY = headerLines.length > 1 ? y + 3.8 : y + 5.8;
+                    if (col.align === 'center') {
+                        doc.text(headerLines, cx + col.width / 2, startTextY, { align: 'center' });
+                    } else {
+                        doc.text(headerLines, cx + 2, startTextY);
+                    }
+                    cx += col.width;
+                });
+                y += thH;
+            };
+
+            ensureSpace(24);
+            drawSectionAndTableHeader();
+
+            records.forEach((item, idx) => {
+                const jamBD = item.bdUnitCount > 0 ? hitungJamDariTanggal(item.startDate, item.endDate, item.isOngoing) : 0;
+                const paPersen = hitungPA(item.planUnit, item.bdUnitCount, jamBD);
+                const pmPersen = hitungPMAch(item.planPM, item.actPM);
+                const wkEval = computeWeeklyDeadlineStatus(item);
+                const tglRaw = item.tanggal || item.tanggalPelaporan || '-';
+                const jamStr = extractTimeFromItem(item) || '-';
+                const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(tglRaw);
+                const rentangPlain = formatRentangBDPlain(item);
+
+                const waktuLines = doc.splitTextToSize(`${tglLabel}
+Jam ${jamStr} WITA (${tglRaw})
+ID: ${item.id || '-'}`, cols[1].width - 3.5);
+                const compLines = doc.splitTextToSize(`${item.company || '-'}
+PIC: ${item.namaPic || item.usernamePic || '-'}`, cols[2].width - 3.5);
+                const bdLines = doc.splitTextToSize(`${item.bdUnitCount || 0} Unit BD (${jamBD} Jam)
+${rentangPlain}`, cols[3].width - 3.5);
+                const unitLines = doc.splitTextToSize(`${item.planUnit} / ${item.actUnit} Unit`, cols[4].width - 3);
+                const pmLines = doc.splitTextToSize(`${item.planPM} / ${item.actPM}
+(${pmPersen}%)`, cols[6].width - 3);
+                const ketText = (item.catatanAdmin && item.catatanAdmin !== '-')
+                    ? `${item.keterangan || '-'}
+[Admin: ${item.catatanAdmin}]`
+                    : (item.keterangan || '-');
+                const catLines = doc.splitTextToSize(ketText, cols[8].width - 3.5);
+
+                const maxLines = Math.max(
+                    waktuLines.length,
+                    compLines.length,
+                    bdLines.length,
+                    unitLines.length,
+                    pmLines.length,
+                    catLines.length,
+                    3
+                );
+                const rowH = Math.max(13, maxLines * 3.7 + 4.5);
+
+                ensureSpace(rowH, () => {
+                    drawSectionAndTableHeader();
+                });
+
+                // Zebra striping row
+                if (idx % 2 === 1) {
+                    doc.setFillColor(...C.slate50);
+                } else {
+                    doc.setFillColor(...C.white);
+                }
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.25);
+                doc.rect(margin, y, contentWidth, rowH, 'FD');
+
+                // Vertical grid lines
+                let vx = margin;
+                cols.forEach((col, cIdx) => {
+                    if (cIdx > 0) {
+                        doc.line(vx, y, vx, y + rowH);
+                    }
+                    vx += col.width;
+                });
+
+                let cx = margin;
+                const textTopY = y + 4.2;
+
+                // 1. NO
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(...C.slate900);
+                doc.text(String(idx + 1), cx + cols[0].width / 2, textTopY + 1, { align: 'center' });
+                cx += cols[0].width;
+
+                // 2. HARI, TANGGAL & JAM KIRIM
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(...C.slate900);
+                doc.text(waktuLines[0] || '', cx + 2, textTopY);
+                if (waktuLines.length > 1) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.8);
+                    doc.setTextColor(2, 132, 199);
+                    doc.text(waktuLines.slice(1), cx + 2, textTopY + 3.6);
+                }
+                cx += cols[1].width;
+
+                // 3. PERUSAHAAN / PIC
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(...C.darkGreen);
+                doc.text(compLines[0] || '', cx + 2, textTopY);
+                if (compLines.length > 1) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.8);
+                    doc.setTextColor(...C.slate500);
+                    doc.text(compLines.slice(1), cx + 2, textTopY + 3.6);
+                }
+                cx += cols[2].width;
+
+                // 4. UNIT BD & JAM BD
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(item.bdUnitCount > 0 ? 220 : 5, item.bdUnitCount > 0 ? 38 : 150, item.bdUnitCount > 0 ? 38 : 105);
+                doc.text(bdLines[0] || '', cx + 2, textTopY);
+                if (bdLines.length > 1) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.7);
+                    doc.setTextColor(...C.slate500);
+                    doc.text(bdLines.slice(1), cx + 2, textTopY + 3.6);
+                }
+                cx += cols[3].width;
+
+                // 5. UNIT (PLAN / ACTUAL)
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.3);
+                doc.setTextColor(2, 132, 199);
+                doc.text(unitLines, cx + cols[4].width / 2, textTopY + 1, { align: 'center' });
+                cx += cols[4].width;
+
+                // 6. PA% PILL
+                const paNum = parseFloat(paPersen);
+                const paBg = paNum >= 90 ? [209, 250, 229] : [254, 243, 199];
+                const paFg = paNum >= 90 ? [6, 95, 70] : [180, 83, 9];
+                const pillW = 13.5;
+                const pillH = 5.2;
+                const pillX = cx + (cols[5].width - pillW) / 2;
+                const pillY = y + (rowH - pillH) / 2;
+                doc.setFillColor(...paBg);
+                doc.roundedRect(pillX, pillY, pillW, pillH, 1.3, 1.3, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.1);
+                doc.setTextColor(...paFg);
+                doc.text(`${paPersen}%`, cx + cols[5].width / 2, pillY + 3.7, { align: 'center' });
+                cx += cols[5].width;
+
+                // 7. PM (PLAN / ACTUAL)
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.1);
+                doc.setTextColor(5, 150, 105);
+                doc.text(pmLines, cx + cols[6].width / 2, textTopY, { align: 'center' });
+                cx += cols[6].width;
+
+                // 8. STATUS WEEKLY & REVIEW BADGES
+                const wkSt = getBadgeStyle(wkEval.status);
+                const revSt = getBadgeStyle(item.status || 'PENDING');
+                const badgeW = 24;
+                const badgeH = 4.4;
+                const bx = cx + (cols[7].width - badgeW) / 2;
+
+                doc.setFillColor(...wkSt.bg);
+                doc.roundedRect(bx, y + 2.2, badgeW, badgeH, 1.1, 1.1, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.3);
+                doc.setTextColor(...wkSt.fg);
+                doc.text(wkSt.text, cx + cols[7].width / 2, y + 5.2, { align: 'center' });
+
+                doc.setFillColor(...revSt.bg);
+                doc.roundedRect(bx, y + 7.4, badgeW, badgeH, 1.1, 1.1, 'F');
+                doc.setTextColor(...revSt.fg);
+                doc.text(revSt.text, cx + cols[7].width / 2, y + 10.4, { align: 'center' });
+                cx += cols[7].width;
+
+                // 9. CATATAN PERAWATAN / BD
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(...C.slate700);
+                doc.text(catLines, cx + 2, textTopY);
+
+                y += rowH;
+            });
+
+            // 5. FOOTER NOMOR HALAMAN PADA SELURUH HALAMAN (IDENTIK FGD.HTML)
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.line(margin, pageHeight - 10, pageWidth - margin, pageHeight - 10);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.4);
+                doc.setTextColor(...C.slate500);
+                doc.text('Evaluasi Perawatan Unit & Physical Availability (PA%) • #SIAGASALINGMENJAGA', margin, pageHeight - 5.8);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkGreen);
+                doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 5.8, { align: 'right' });
+            }
+
+            const slug = selectedCompanies.length === 1 ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_') : 'Multi_Perusahaan';
+            doc.save(`Evaluasi_PA_Unit_${slug}_${getTodayDateString()}.pdf`);
+        }
+
+        function generateDirectExcelDownload(records, selectedCompanies) {
+            const wb = XLSX.utils.book_new();
+
+            // --- SHEET 1: RINGKASAN EKSEKUTIF & REKAP PERUSAHAAN (SERAGAM DENGAN FGD.HTML) ---
+            let totalActUnit = 0, totalPlanUnit = 0, totalPARate = 0, totalPlanPM = 0, totalActPM = 0, totalBDUnit = 0;
+            records.forEach(d => {
+                const jamBD = d.bdUnitCount > 0 ? hitungJamDariTanggal(d.startDate, d.endDate, d.isOngoing) : 0;
+                const pa = parseFloat(hitungPA(d.planUnit, d.bdUnitCount, jamBD));
+                totalPlanUnit += parseInt(d.planUnit || 0);
+                totalActUnit += parseInt(d.actUnit || 0);
+                totalPARate += pa;
+                totalPlanPM += parseInt(d.planPM || 0);
+                totalActPM += parseInt(d.actPM || 0);
+                totalBDUnit += parseInt(d.bdUnitCount || 0);
+            });
+
+            const len = records.length;
+            const avgReady = len > 0 ? `${(totalActUnit / len).toFixed(0)} Unit` : '0 Unit';
+            const avgPA = len > 0 ? `${(totalPARate / len).toFixed(1)}%` : '0%';
+            const pmAch = totalPlanPM === 0 ? '0%' : `${((totalActPM / totalPlanPM) * 100).toFixed(1)}%`;
+
+            const summaryAoA = [
+                ['LAPORAN EVALUASI PERAWATAN UNIT & PHYSICAL AVAILABILITY (PA%) — #SIAGASALINGMENJAGA'],
+                [`Perusahaan Terpilih: ${selectedCompanies.join(', ')}`],
+                [`Waktu Cetak: ${new Date().toLocaleString('id-ID')} WITA`],
+                [],
+                ['RINGKASAN KPI EVALUASI PA UNIT', 'NILAI', 'KETERANGAN'],
+                ['Total Laporan Evaluasi PA Unit', len, 'Laporan perawatan unit pada filter aktif'],
+                ['Rata-rata Kesiapan Unit', avgReady, `Total Actual ${totalActUnit} / Plan ${totalPlanUnit} Unit`],
+                ['Rata-rata Physical Availability (PA%)', avgPA, `Total Unit Breakdown: ${totalBDUnit} Unit`],
+                ['PM Achievement Rate', pmAch, `Actual ${totalActPM} / Plan ${totalPlanPM} PM Check`],
+                [],
+                ['REKAPITULASI PER PERUSAHAAN', 'JUMLAH LAPORAN', 'STATUS OK', 'STATUS LATE', 'STATUS N/A', 'TOTAL UNIT BD', 'RATA-RATA PA (%)', 'PM ACHIEVEMENT (%)']
+            ];
+
+            selectedCompanies.forEach(comp => {
+                const compRecs = records.filter(r => (r.company || '').toUpperCase() === comp.toUpperCase());
+                let okCnt = 0, lateCnt = 0, naCnt = 0, bdSum = 0, paSum = 0, pPmSum = 0, aPmSum = 0;
+
+                compRecs.forEach(r => {
+                    const st = computeWeeklyDeadlineStatus(r).status;
+                    if (st === 'OK') okCnt++;
+                    else if (st === 'LATE_YELLOW' || st === 'LATE') lateCnt++;
+                    else if (st === 'N/A') naCnt++;
+
+                    const jamBD = r.bdUnitCount > 0 ? hitungJamDariTanggal(r.startDate, r.endDate, r.isOngoing) : 0;
+                    bdSum += parseInt(r.bdUnitCount || 0);
+                    paSum += parseFloat(hitungPA(r.planUnit, r.bdUnitCount, jamBD));
+                    pPmSum += parseInt(r.planPM || 0);
+                    aPmSum += parseInt(r.actPM || 0);
+                });
+
+                const cAvgPa = compRecs.length > 0 ? `${(paSum / compRecs.length).toFixed(1)}%` : '0%';
+                const cPmAch = pPmSum > 0 ? `${((aPmSum / pPmSum) * 100).toFixed(1)}%` : '0%';
+                summaryAoA.push([comp, compRecs.length, okCnt, lateCnt, naCnt, bdSum, cAvgPa, cPmAch]);
+            });
+
+            const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoA);
+            wsSummary['!cols'] = [
+                { wch: 36 }, { wch: 18 }, { wch: 14 }, { wch: 14 },
+                { wch: 14 }, { wch: 16 }, { wch: 18 }, { wch: 20 }
+            ];
+            wsSummary['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan Eksekutif');
+
+            // --- SHEET 2: DETAIL EVALUASI PA UNIT ---
+            const detailHeaders = [
+                'No', 'ID Laporan', 'Tanggal Pelaporan', 'Jam Kirim WITA', 'Hari / Tanggal',
+                'Perusahaan', 'Nama PIC', 'Status Weekly', 'Status Review',
+                'Unit BD', 'Rentang BD', 'Total Jam BD', 'Plan Unit',
+                'Actual Unit Ready', 'PA (%)', 'Plan PM', 'Actual PM',
+                'PM Achievement (%)', 'Catatan Perawatan', 'Catatan Admin'
+            ];
+
+            const detailAoA = [
+                ['DATA DETAIL EVALUASI PERAWATAN UNIT & PA% — #SIAGASALINGMENJAGA'],
+                [`Perusahaan: ${selectedCompanies.join(', ')} | Dicetak: ${new Date().toLocaleString('id-ID')} WITA`],
+                [],
+                detailHeaders
+            ];
+
+            records.forEach((item, idx) => {
+                const jamBD = item.bdUnitCount > 0 ? hitungJamDariTanggal(item.startDate, item.endDate, item.isOngoing) : 0;
+                const paPersen = hitungPA(item.planUnit, item.bdUnitCount, jamBD);
+                const pmPersen = hitungPMAch(item.planPM, item.actPM);
+                const wkEval = computeWeeklyDeadlineStatus(item);
+                const tglRaw = item.tanggal || item.tanggalPelaporan || '-';
+                detailAoA.push([
+                    idx + 1,
+                    item.id,
+                    tglRaw,
+                    extractTimeFromItem(item) || '-',
+                    item.hariTanggalLabel || formatHariTanggalIndo(tglRaw),
+                    item.company,
+                    item.namaPic || item.usernamePic,
+                    wkEval.label,
+                    item.status,
+                    item.bdUnitCount || 0,
+                    formatRentangBDPlain(item),
+                    jamBD,
+                    item.planUnit,
+                    item.actUnit,
+                    parseFloat(paPersen),
+                    item.planPM,
+                    item.actPM,
+                    parseFloat(pmPersen),
+                    item.keterangan || '-',
+                    item.catatanAdmin || '-'
+                ]);
+            });
+
+            const wsDetail = XLSX.utils.aoa_to_sheet(detailAoA);
+            wsDetail['!cols'] = [
+                { wch: 6 }, { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 24 },
+                { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 11 },
+                { wch: 20 }, { wch: 13 }, { wch: 12 }, { wch: 16 }, { wch: 10 },
+                { wch: 11 }, { wch: 11 }, { wch: 18 }, { wch: 36 }, { wch: 28 }
+            ];
+            wsDetail['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: detailHeaders.length - 1 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: detailHeaders.length - 1 } }
+            ];
+            wsDetail['!autofilter'] = {
+                ref: XLSX.utils.encode_range({
+                    s: { r: 3, c: 0 },
+                    e: { r: 3 + records.length, c: detailHeaders.length - 1 }
+                })
+            };
+
+            XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Evaluasi PA Unit');
+            const slug = selectedCompanies.length === 1 ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_') : 'Multi_Perusahaan';
+            XLSX.writeFile(wb, `Evaluasi_PA_Unit_${slug}_${getTodayDateString()}.xlsx`);
+        }
+
+        function openDetailModal(id) {
+            const item = datasetHistory.find(x => x.id === id);
+            if (!item) return;
+
+            const jamBD = item.bdUnitCount > 0 ? hitungJamDariTanggal(item.startDate, item.endDate, item.isOngoing) : 0;
+            const paPersen = hitungPA(item.planUnit, item.bdUnitCount, jamBD);
+            const pmPersen = hitungPMAch(item.planPM, item.actPM);
+            const rentang = formatRentangBD(item);
+            const wkEval = computeWeeklyDeadlineStatus(item);
+            const tglRaw = item.tanggal || item.tanggalPelaporan || '-';
+            const jamStr = extractTimeFromItem(item) || '-';
+            const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(tglRaw);
+
+            let footerHtml = '';
+            if (item.status === 'APPROVED') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; justify-content:flex-end;">
+                        <span class="approved-action-pill"><i class="fa-solid fa-circle-check"></i> APPROVED (Terkunci)</span>
+                    </div>
+                `;
+            } else if (currentUser.role === 'PIC') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-edit" style="padding:9px 16px;" onclick="closeModal('paDetailModal'); triggerEditRecord('${item.id}')">
+                            <i class="fa-solid fa-pen"></i> Ubah
+                        </button>
+                        <button type="button" class="btn-table btn-delete" style="padding:9px 16px;" onclick="closeModal('paDetailModal'); deleteRecord('${item.id}')">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-approve" style="padding:9px 16px;" onclick="closeModal('paDetailModal'); approveRecord('${item.id}')">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </button>
+                        <button type="button" class="btn-table btn-revisi" style="padding:9px 16px;" onclick="closeModal('paDetailModal'); openAdminRevisiModal('${item.id}')">
+                            <i class="fa-solid fa-rotate"></i> Revisi
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('paDetailContent').innerHTML = `
+                <div class="detail-row"><div class="detail-label">ID Laporan:</div><div class="detail-val"><strong>${escapeHtml(item.id)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Hari, Tanggal &amp; Jam WITA:</div><div class="detail-val"><strong>${escapeHtml(tglLabel)} • ${escapeHtml(jamStr)} WITA</strong> (${escapeHtml(tglRaw)})</div></div>
+                <div class="detail-row"><div class="detail-label">Status Weekly (INDEX.html):</div><div class="detail-val">${buildWeeklyStatusBadge(wkEval.status)} <small style="color:var(--text-muted);">${escapeHtml(wkEval.subMeta)}</small></div></div>
+                <div class="detail-row"><div class="detail-label">Perusahaan / PIC Pengawas:</div><div class="detail-val"><strong>${escapeHtml(item.company)}</strong> (${escapeHtml(item.namaPic || item.usernamePic)})</div></div>
+                <div class="detail-row"><div class="detail-label">Unit Breakdown &amp; Rentang:</div><div class="detail-val"><strong>${item.bdUnitCount || 0} Unit</strong> (${rentang} — Total ${jamBD} Jam)</div></div>
+                <div class="detail-row"><div class="detail-label">Kesiapan Unit (Actual / Plan):</div><div class="detail-val"><strong>${item.actUnit} Unit Ready</strong> dari Plan ${item.planUnit} Unit</div></div>
+                <div class="detail-row"><div class="detail-label">Physical Availability (PA%):</div><div class="detail-val"><span class="sys-chip chip-ok" style="font-size:0.82rem;">${paPersen}%</span></div></div>
+                <div class="detail-row"><div class="detail-label">PM Check (Actual / Plan):</div><div class="detail-val"><strong>${item.actPM} / ${item.planPM}</strong> (Achievement: ${pmPersen}%)</div></div>
+                <div class="detail-row"><div class="detail-label">Catatan Perawatan / BD:</div><div class="detail-val">${escapeHtml(item.keterangan || '-')}</div></div>
+                <div class="detail-row"><div class="detail-label">Status Review:</div><div class="detail-val">${buildReviewStatusBadge(item.status)}</div></div>
+                <div class="detail-row"><div class="detail-label">Catatan Admin:</div><div class="detail-val" style="color:#0284c7; font-weight:600;">${escapeHtml(item.catatanAdmin || '-')}</div></div>
+                ${footerHtml}
+            `;
+
+            openModal('paDetailModal');
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

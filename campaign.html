@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign - Pengawasan Awal Shift</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-dark: #1b4d3e;
+            --primary-light: #2ecc71;
+            --gradient-accent: linear-gradient(135deg, #0d3b2e 0%, #1b4d3e 50%, #2ecc71 100%);
+            --gradient-btn: linear-gradient(135deg, #1b4d3e 0%, #2ecc71 100%);
+            --gradient-hover: linear-gradient(135deg, #143a2f 0%, #27ae60 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            padding: 24px;
+        }
+
+        /* HEADER HALAMAN */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            font-size: 1.8rem;
+            color: var(--primary-light);
+            background: rgba(46, 204, 113, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .page-title p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(46, 204, 113, 0.3);
+        }
+
+        /* EVALUASI CAMPAIGN (6 FITUR KINERJA - KHUSUS ADMIN) */
+        .eval-section {
+            display: none;
+            margin-bottom: 24px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .eval-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .eval-card {
+            background: var(--bg-light);
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .eval-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .eval-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--gradient-btn);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .eval-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .eval-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* FITUR REVISI 2: 3 MENU FILTER CAMPAIGN */
+        .filter-bar {
+            background: var(--bg-light);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .filter-group-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-select, .filter-input {
+            padding: 9px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .filter-select:focus, .filter-input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.15);
+        }
+
+        .filter-input {
+            min-width: 220px;
+        }
+
+        /* GRID CAMPAIGN CARD */
+        .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+        }
+
+        .campaign-card {
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .campaign-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-5px);
+            border-color: rgba(46, 204, 113, 0.5);
+        }
+
+        .campaign-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .campaign-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .campaign-badge {
+            align-self: flex-start;
+            padding: 4px 12px;
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .campaign-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .campaign-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-expand-modal {
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        .btn-expand-modal:hover {
+            color: var(--primary-light);
+        }
+
+        /* ENGAGEMENT BUTTONS CARD FOOTER */
+        .campaign-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .engagement-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .eng-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .eng-btn:hover, .eng-btn.liked {
+            color: #e11d48;
+        }
+
+        /* FITUR REVISI 1: MODAL POP-UP DIPERBESAR UNTUK DETAIL ITEM CAMPAIGN */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 580px;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFade 0.3s ease-out;
+        }
+
+        /* Modal Khusus Item Detail Campaign yang Diperbesar */
+        .modal-card-large {
+            max-width: 800px;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 92vh;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: var(--white);
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .modal-detail-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-detail-img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .modal-detail-narasi {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary-light);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.6;
+            margin: 16px 0;
+            white-space: pre-line;
+        }
+
+        /* SECTION KOMENTAR MODAL */
+        .comments-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .comment-item {
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .comment-author {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .comment-text {
+            color: var(--text-dark);
+            margin-top: 3px;
+        }
+
+        .reply-list {
+            margin-left: 18px;
+            margin-top: 8px;
+            padding-left: 12px;
+            border-left: 2px solid #cbd5e1;
+        }
+
+        .btn-reply {
+            font-size: 0.75rem;
+            color: var(--primary-light);
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .input-box input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .input-box button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 20px;
+            background: var(--gradient-btn);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER PAGE -->
+    <div class="page-header">
+        <div class="page-title">
+            <i class="fa-solid fa-bullhorn"></i>
+            <div>
+                <h1>Campaign & Pengumuman Keselamatan</h1>
+                
+            </div>
+        </div>
+        <!-- Tombol Tambah Campaign (Hanya Tampil di Akun Admin) -->
+        <button class="btn-action" id="btnUploadModal" style="display: none;" onclick="openUploadModal()">
+            <i class="fa-solid fa-plus"></i> Upload Campaign Baru
+        </button>
+    </div>
+
+    <!-- EVALUASI CAMPAIGN (6 FITUR KINERJA - KHUSUS AKUN ADMIN) -->
+    <div class="eval-section" id="adminEvalSection">
+        <div class="section-subtitle">
+            <i class="fa-solid fa-chart-line"></i> Evaluasi Campaign & Engagement Sektor Keselamatan
+        </div>
+        <div class="eval-grid">
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="eval-val" id="totalCampaigns">0</div>
+                <div class="eval-lbl">Total Campaign Broadcast</div>
+            </div>
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-heart"></i></div>
+                <div class="eval-val" id="totalLikes">0</div>
+                <div class="eval-lbl">Total Suka / Apresiasi</div>
+            </div>
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-comments"></i></div>
+                <div class="eval-val" id="totalComments">0</div>
+                <div class="eval-lbl">Total Diskusi / Interaksi</div>
+            </div>
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-eye"></i></div>
+                <div class="eval-val">98%</div>
+                <div class="eval-lbl">Jangkauan Pembaca PIC</div>
+            </div>
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-award"></i></div>
+                <div class="eval-val">Top Shift</div>
+                <div class="eval-lbl">Campaign Terpopuler</div>
+            </div>
+            <div class="eval-card">
+                <div class="eval-icon"><i class="fa-solid fa-shield-cat"></i></div>
+                <div class="eval-val">100%</div>
+                <div class="eval-lbl">Compliance Keselamatan</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FITUR REVISI 2: BARIS 3 MENU FILTER -->
+    <div class="filter-bar">
+        <!-- 1. FILTER KATEGORI -->
+        <div class="filter-group-item">
+            <span class="filter-label"><i class="fa-solid fa-tags"></i> Kategori:</span>
+            <select id="filterCategory" class="filter-select" onchange="applyCampaignFilters()">
+                <option value="ALL">-- Semua Kategori --</option>
+                <option value="Keselamatan Road Safety">Keselamatan Road Safety</option>
+                <option value="Fatigue Management">Fatigue Management</option>
+                <option value="Inspeksi & CCTV">Inspeksi & CCTV</option>
+                <option value="P5M & Briefing">P5M & Briefing</option>
+            </select>
+        </div>
+
+        <!-- 2. FILTER URUTAN / SORTING -->
+        <div class="filter-group-item">
+            <span class="filter-label"><i class="fa-solid fa-arrow-down-wide-short"></i> Urutkan:</span>
+            <select id="filterSort" class="filter-select" onchange="applyCampaignFilters()">
+                <option value="LATEST">Terbaru</option>
+                <option value="MOST_LIKED">Terpopuler (Paling Banyak Suka)</option>
+                <option value="MOST_COMMENTED">Paling Banyak Diskusi</option>
+            </select>
+        </div>
+
+        <!-- 3. FILTER PENCARIAN KATA KUNCI -->
+        <div class="filter-group-item">
+            <span class="filter-label"><i class="fa-solid fa-magnifying-glass"></i> Cari:</span>
+            <input type="text" id="filterSearch" class="filter-input" placeholder="Cari judul / narasi..." onkeyup="applyCampaignFilters()">
+        </div>
+    </div>
+
+    <!-- DAFTAR CAMPAIGN GRID -->
+    <div class="campaign-grid" id="campaignContainer">
+        <!-- Rendered via JavaScript -->
+    </div>
+
+    <!-- FITUR REVISI 1: MODAL POP-UP ITEM CAMPAIGN DIPERBESAR (DETAIL POP-UP) -->
+    <div class="modal-overlay" id="campaignDetailModal">
+        <div class="modal-card modal-card-large">
+            <div class="modal-header">
+                <h3 id="modalDetailTitle">Judul Campaign</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.3rem;" onclick="closeModal('campaignDetailModal')"></i>
+            </div>
+            <div class="modal-detail-body">
+                <span class="campaign-badge" id="modalDetailBadge">KATEGORI</span>
+                <img id="modalDetailImg" src="" class="modal-detail-img" alt="Campaign Banner" onerror="this.src='https://via.placeholder.com/800x400?text=Campaign+Safety'">
+                
+                <h4 style="font-size:1.05rem; font-weight:700; color:var(--text-dark); margin-bottom:8px;">Deskripsi Ringkas:</h4>
+                <p id="modalDetailDesc" style="color:var(--text-muted); font-size:0.9rem; line-height:1.5;"></p>
+
+                <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary-dark); margin-top:20px;">Narasi & Instruksi Lengkap:</h4>
+                <div class="modal-detail-narasi" id="modalDetailNarasi"></div>
+
+                <!-- ENGAGEMENT FOOTER DI DALAM MODAL POP-UP -->
+                <div class="campaign-footer" style="margin-bottom:16px;">
+                    <div class="engagement-actions" id="modalEngagementBox">
+                        <!-- Rendered Dynamic -->
+                    </div>
+                </div>
+
+                <!-- KONTEN DISKUSI KOMENTAR & REPLY DI DALAM MODAL -->
+                <div class="comments-section">
+                    <h4 style="font-size:0.95rem; font-weight:800; color:var(--primary-dark); margin-bottom:12px;">
+                        <i class="fa-regular fa-comments"></i> Diskusi & Respon Pengawas:
+                    </h4>
+                    <div id="modalCommentList">
+                        <!-- Rendered Dynamic -->
+                    </div>
+                    <div class="input-box">
+                        <input type="text" id="modalInputComment" placeholder="Tulis tanggapan atau laporan pelaksanaan...">
+                        <button onclick="submitModalComment()">Kirim Respon</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP UPLOAD CAMPAIGN BARU (KHUSUS AKUN ADMIN) -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Form Upload Campaign Baru</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('uploadModal')"></i>
+            </div>
+            <form id="campaignForm" onsubmit="handleUploadCampaign(event)">
+                <div class="form-group">
+                    <label>JUDUL CAMPAIGN</label>
+                    <input type="text" id="campJudul" class="form-control" placeholder="Contoh: Kampanye Keselamatan Berkendara" required>
+                </div>
+                <div class="form-group">
+                    <label>KATEGORI / LABEL</label>
+                    <select id="campKategori" class="form-control" required>
+                        <option value="Keselamatan Road Safety">Keselamatan Road Safety</option>
+                        <option value="Fatigue Management">Fatigue Management</option>
+                        <option value="Inspeksi & CCTV">Inspeksi & CCTV</option>
+                        <option value="P5M & Briefing">P5M & Briefing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>DESKRIPSI SINGKAT</label>
+                    <input type="text" id="campDeskripsi" class="form-control" placeholder="Ringkasan singkat campaign..." required>
+                </div>
+                <div class="form-group">
+                    <label>NARASI LENGKAP</label>
+                    <textarea id="campNarasi" class="form-control" rows="5" placeholder="Tuliskan arahan/narasi lengkap keselamatan..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>URL FOTO (OPSIONAL)</label>
+                    <input type="url" id="campUrlFoto" class="form-control" placeholder="https://domain.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label>UPLOAD FOTO (LOCAL PREVIEW)</label>
+                    <input type="file" id="campFileFoto" class="form-control" accept="image/*" onchange="previewFileImage(this)">
+                </div>
+                <button type="submit" class="btn-action" style="width: 100%; justify-content: center; margin-top: 12px;">
+                    <i class="fa-solid fa-paper-plane"></i> Publish Ke Semua Akun PIC
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'CAMPAIGN';
+
+        const defaultCampaigns = [
+            {
+                id: 1,
+                judul: "UTAMAKAN CEK FATIGUE SEBELUM SHIFT",
+                kategori: "Fatigue Management",
+                deskripsi: "Pastikan jam tidur terpenuhi minimal 7 jam sebelum memasuki area operasional tambang.",
+                narasi: "Seluruh pengawas dan driver wajib memastikan kesiapan fisik. Apabila merasa mengantuk atau kurang fit, segera laporkan ke tim pengawas untuk tindakan pengujian fatigue test lebih lanjut.",
+                image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80",
+                likes: 12,
+                likedByMe: false,
+                comments: [
+                    {
+                        author: "Adil Mursidi Goran (PT MAJAU INTI JAYA)",
+                        text: "Siap laksanakan, tim shift pagi sudah dicek 100%.",
+                        replies: [
+                            { author: "Suyadi (Admin)", text: "Mantap, pertahankan pengetatan ini!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                judul: "PATUHI BATAS KECEPATAN & MANIFEST DERMAGA",
+                kategori: "Keselamatan Road Safety",
+                deskripsi: "Pengetatan limitasi HP dan pemantauan DMS/CCTV Dermaga secara aktif.",
+                narasi: "Dilarang keras mengoperasikan perangkat seluler saat mengemudi. Tim monitoring akan mereview log CCTV secara berkala.",
+                image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80",
+                likes: 8,
+                likedByMe: false,
+                comments: []
+            }
+        ];
+
+        function resolveSessionUser() {
+            const defaultUser = { role: 'PIC', name: 'User Guest', company: 'PT MAJAU INTI JAYA', username: 'ODJ39' };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        let uploadedImageBase64 = "";
+        let activeDetailCampaignId = null;
+
+        const currentUser = resolveSessionUser();
+        let campaigns = [...defaultCampaigns];
+        let isCloudSyncing = false;
+
+        function normalizeCampaignsPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: CLOUD_SHEET_NAME }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchCampaignsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                campaigns = normalizeCampaignsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error:', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function upsertCloudCampaign(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (currentUser.role === 'ADMIN') {
+                document.getElementById('btnUploadModal').style.display = 'flex';
+                document.getElementById('adminEvalSection').style.display = 'block';
+            }
+
+            renderCampaigns();
+            updateAdminMetrics();
+            await fetchCampaignsFromCloud();
+            renderCampaigns();
+            updateAdminMetrics();
+        });
+
+        // 3 MENU FILTER LOGIC (Category, Sort, Search)
+        function getFilteredCampaigns() {
+            const cat = document.getElementById('filterCategory').value;
+            const sort = document.getElementById('filterSort').value;
+            const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+
+            let result = campaigns.filter(item => {
+                if (cat !== 'ALL' && item.kategori !== cat) return false;
+                if (search && !item.judul.toLowerCase().includes(search) && !item.narasi.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            if (sort === 'MOST_LIKED') {
+                result.sort((a, b) => b.likes - a.likes);
+            } else if (sort === 'MOST_COMMENTED') {
+                result.sort((a, b) => {
+                    const cA = a.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0);
+                    const cB = b.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0);
+                    return cB - cA;
+                });
+            } else {
+                result.sort((a, b) => b.id - a.id);
+            }
+
+            return result;
+        }
+
+        function applyCampaignFilters() {
+            renderCampaigns();
+        }
+
+        // RENDER GRID CARD CAMPAIGN
+        function renderCampaigns() {
+            const container = document.getElementById('campaignContainer');
+            container.innerHTML = '';
+
+            const dataset = getFilteredCampaigns();
+
+            if (dataset.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#94a3b8;">Tidak ada campaign yang sesuai dengan filter pencarian.</div>`;
+                return;
+            }
+
+            dataset.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'campaign-card';
+                card.onclick = () => openCampaignDetailModal(item.id);
+
+                const commentCount = item.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0);
+
+                card.innerHTML = `
+                    <img src="${item.image}" class="campaign-img" alt="Campaign Image" onerror="this.src='https://via.placeholder.com/600x300?text=Campaign+Safety'">
+                    <div class="campaign-body">
+                        <span class="campaign-badge">${item.kategori}</span>
+                        <h3 class="campaign-title">${item.judul}</h3>
+                        <p class="campaign-desc">${item.deskripsi}</p>
+                        
+                        <div class="btn-expand-modal">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Selengkapnya...
+                        </div>
+
+                        <div class="campaign-footer">
+                            <div class="engagement-actions" onclick="event.stopPropagation()">
+                                <button class="eng-btn ${item.likedByMe ? 'liked' : ''}" onclick="toggleLike(${item.id})">
+                                    <i class="${item.likedByMe ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                                    <span>${item.likes}</span>
+                                </button>
+                                <button class="eng-btn" onclick="openCampaignDetailModal(${item.id})">
+                                    <i class="fa-regular fa-comment"></i>
+                                    <span>${commentCount}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // FITUR REVISI 1: OPEN MODAL POP-UP DETAIL ITEM CAMPAIGN (DIPERBESAR)
+        function openCampaignDetailModal(id) {
+            activeDetailCampaignId = id;
+            const item = campaigns.find(c => c.id === id);
+            if (!item) return;
+
+            document.getElementById('modalDetailTitle').innerText = item.judul;
+            document.getElementById('modalDetailBadge').innerText = item.kategori;
+            document.getElementById('modalDetailImg').src = item.image;
+            document.getElementById('modalDetailDesc').innerText = item.deskripsi;
+            document.getElementById('modalDetailNarasi').innerText = item.narasi;
+
+            renderModalEngagement(item);
+            renderModalComments(item);
+
+            openModal('campaignDetailModal');
+        }
+
+        function renderModalEngagement(item) {
+            const box = document.getElementById('modalEngagementBox');
+            const commentCount = item.comments.reduce((acc, c) => acc + 1 + (c.replies ? c.replies.length : 0), 0);
+
+            box.innerHTML = `
+                <button class="eng-btn ${item.likedByMe ? 'liked' : ''}" onclick="toggleLikeModal(${item.id})">
+                    <i class="${item.likedByMe ? 'fa-solid' : 'fa-regular'} fa-heart" style="font-size:1.2rem;"></i>
+                    <span style="font-size:1rem; font-weight:700;">${item.likes} Menyukai</span>
+                </button>
+                <div class="eng-btn" style="cursor:default; color:var(--text-dark);">
+                    <i class="fa-regular fa-comment" style="font-size:1.2rem;"></i>
+                    <span style="font-size:1rem; font-weight:700;">${commentCount} Respon / Diskusi</span>
+                </div>
+            `;
+        }
+
+        function renderModalComments(item) {
+            const container = document.getElementById('modalCommentList');
+            container.innerHTML = '';
+
+            if (item.comments.length === 0) {
+                container.innerHTML = `<div style="font-size:0.85rem; color:#94a3b8; padding:10px 0;">Belum ada respon diskusi pada campaign ini. Tulis respon pertama Anda!</div>`;
+                return;
+            }
+
+            item.comments.forEach((c, cIdx) => {
+                container.innerHTML += `
+                    <div class="comment-item">
+                        <span class="comment-author">${c.author}:</span>
+                        <div class="comment-text">${c.text}</div>
+                        <span class="btn-reply" onclick="toggleModalReplyBox(${cIdx})"><i class="fa-solid fa-reply"></i> Balas</span>
+                        
+                        <div class="reply-list">
+                            ${(c.replies || []).map(r => `
+                                <div class="comment-item" style="border:none; padding-bottom:4px; margin-bottom:4px;">
+                                    <span class="comment-author">${r.author}:</span>
+                                    <span class="comment-text">${r.text}</span>
+                                </div>
+                            `).join('')}
+                            <div id="modal-reply-box-${cIdx}" style="display:none;" class="input-box">
+                                <input type="text" id="modal-input-reply-${cIdx}" placeholder="Tulis balasan...">
+                                <button onclick="submitModalReply(${cIdx})">Kirim</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // LIKE LOGIC
+        async function toggleLike(id) {
+            const item = campaigns.find(c => c.id === id);
+            if (item) {
+                item.likedByMe = !item.likedByMe;
+                item.likes += item.likedByMe ? 1 : -1;
+                await saveAndRefresh(item);
+            }
+        }
+
+        async function toggleLikeModal(id) {
+            await toggleLike(id);
+            const item = campaigns.find(c => c.id === id);
+            if (item) renderModalEngagement(item);
+        }
+
+        // SUBMIT KOMENTAR DI DALAM MODAL
+        async function submitModalComment() {
+            const input = document.getElementById('modalInputComment');
+            const val = input.value.trim();
+            if (!val || !activeDetailCampaignId) return;
+
+            const item = campaigns.find(c => c.id === activeDetailCampaignId);
+            item.comments.push({
+                author: `${currentUser.name} (${currentUser.company || 'PIC'})`,
+                text: val,
+                replies: []
+            });
+
+            input.value = '';
+            await saveAndRefresh(item);
+            renderModalEngagement(item);
+            renderModalComments(item);
+        }
+
+        function toggleModalReplyBox(cIdx) {
+            const box = document.getElementById(`modal-reply-box-${cIdx}`);
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        async function submitModalReply(cIdx) {
+            const input = document.getElementById(`modal-input-reply-${cIdx}`);
+            const val = input.value.trim();
+            if (!val || !activeDetailCampaignId) return;
+
+            const item = campaigns.find(c => c.id === activeDetailCampaignId);
+            if (!item.comments[cIdx].replies) item.comments[cIdx].replies = [];
+
+            item.comments[cIdx].replies.push({
+                author: `${currentUser.name} (${currentUser.company || 'Admin/PIC'})`,
+                text: val
+            });
+
+            await saveAndRefresh(item);
+            renderModalEngagement(item);
+            renderModalComments(item);
+        }
+
+        // UPLOAD CAMPAIGN (ADMIN)
+        function previewFileImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageBase64 = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function handleUploadCampaign(e) {
+            e.preventDefault();
+            const judul = document.getElementById('campJudul').value;
+            const kategori = document.getElementById('campKategori').value;
+            const deskripsi = document.getElementById('campDeskripsi').value;
+            const narasi = document.getElementById('campNarasi').value;
+            const urlFoto = document.getElementById('campUrlFoto').value;
+
+            const finalImage = uploadedImageBase64 || urlFoto || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80';
+
+            const newCamp = {
+                id: Date.now(),
+                judul: judul,
+                kategori: kategori,
+                deskripsi: deskripsi,
+                narasi: narasi,
+                image: finalImage,
+                likes: 0,
+                likedByMe: false,
+                comments: []
+            };
+
+            campaigns.unshift(newCamp);
+            await saveAndRefresh(newCamp);
+            closeModal('uploadModal');
+            document.getElementById('campaignForm').reset();
+            uploadedImageBase64 = "";
+            alert("Campaign berhasil di-broadcast ke seluruh akun PIC!");
+        }
+
+        async function saveAndRefresh(entryToSync) {
+            if (entryToSync) {
+                try {
+                    await upsertCloudCampaign(entryToSync);
+                    await fetchCampaignsFromCloud();
+                } catch (err) {
+                    console.error('Cloud sync failed:', err);
+                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                }
+            }
+            renderCampaigns();
+            updateAdminMetrics();
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+        }
+
+        function updateAdminMetrics() {
+            if (currentUser.role !== 'ADMIN') return;
+            const totalC = campaigns.length;
+            let totalL = 0;
+            let totalCom = 0;
+
+            campaigns.forEach(c => {
+                totalL += c.likes;
+                totalCom += c.comments.reduce((acc, curr) => acc + 1 + (curr.replies ? curr.replies.length : 0), 0);
+            });
+
+            document.getElementById('totalCampaigns').innerText = totalC;
+            document.getElementById('totalLikes').innerText = totalL;
+            document.getElementById('totalComments').innerText = totalCom;
+        }
+
+        function openUploadModal() {
+            openModal('uploadModal');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>

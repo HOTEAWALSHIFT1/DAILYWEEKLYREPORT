@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data - Pengawasan Awal Shift</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-dark: #1b4d3e;
+            --primary-light: #2ecc71;
+            --gradient-accent: linear-gradient(135deg, #0d3b2e 0%, #1b4d3e 50%, #2ecc71 100%);
+            --gradient-btn: linear-gradient(135deg, #1b4d3e 0%, #2ecc71 100%);
+            --gradient-hover: linear-gradient(135deg, #143a2f 0%, #27ae60 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            padding: 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            font-size: 1.8rem;
+            color: var(--primary-light);
+            background: rgba(46, 204, 113, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+        }
+
+        .sub-menu-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--primary-dark);
+        }
+
+        .filter-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-control {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            background: var(--white);
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary-light);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            padding: 14px 16px;
+            font-weight: 700;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-revisi { background: #e0f2fe; color: #0284c7; }
+        .badge-rejected { background: #fee2e2; color: #dc2626; }
+
+        .btn-table {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 4px;
+        }
+
+        .btn-detail { background: #475569; color: white; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-revisi { background: #0284c7; color: white; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-edit { background: #f59e0b; color: white; }
+
+        .btn-table:hover { opacity: 0.85; transform: scale(1.03); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-card-large {
+            max-width: 700px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 10px 0;
+            font-size: 0.88rem;
+        }
+
+        .detail-label {
+            width: 180px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .detail-val {
+            flex: 1;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .checkbox-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .btn-select-all {
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            color: var(--primary-dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-select-all:hover {
+            background: #ecfdf5;
+            border-color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="page-title">
+            <i class="fa-solid fa-database"></i>
+            <div>
+                <h1>MASTER DATA</h1>
+            </div>
+        </div>
+        <button class="btn-action" id="btnPengajuanModal" style="display: none;" onclick="openPengajuanModal()">
+            <i class="fa-solid fa-plus-circle"></i> Buat Pengajuan Data Baru
+        </button>
+    </div>
+
+    <div class="sub-menu-tabs">
+        <button class="tab-btn active" id="tabLogBtn" onclick="switchSubMenu('log')">
+            <i class="fa-solid fa-list-check"></i> Log Pengajuan Data
+        </button>
+        <button class="tab-btn" id="tabVerifiedBtn" onclick="switchSubMenu('verified')">
+            <i class="fa-solid fa-shield-halved"></i> Data Verified
+        </button>
+    </div>
+
+    <div class="filter-container">
+        <div class="filter-group">
+            <label><i class="fa-solid fa-filter"></i> Filter Kategori Master</label>
+            <select id="filterType" class="filter-control" onchange="applyFilters()">
+                <option value="ALL">-- Semua Kategori --</option>
+                <option value="DRIVER">Daftar Driver</option>
+                <option value="PENGAWAS">Daftar Pengawas / Pemateri</option>
+                <option value="PERUSAHAAN">Daftar Perusahaan</option>
+                <option value="PENGAWASAN">Daftar Jenis Pengawasan (Daily)</option>
+                <option value="WEEKLY_REPORT">Daftar Jenis Laporan Weekly Report</option>
+                <option value="LAYER_PENGAWAS">Daftar Layer Pengawas</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-building"></i> Filter Perusahaan</label>
+            <select id="filterCompany" class="filter-control" onchange="applyFilters()">
+                <option value="ALL">-- Semua Perusahaan --</option>
+                <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT HUTAN RINDANG BANUA">PT HUTAN RINDANG BANUA</option>
+                <option value="PT PAMAPERSADA NUSANTARA">PT PAMAPERSADA NUSANTARA</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-location-dot"></i> Filter Site / Location</label>
+            <select id="filterSite" class="filter-control" onchange="applyFilters()">
+                <option value="ALL">-- Semua Site --</option>
+                <option value="HO">HO</option>
+                <option value="BMO 1">BMO 1</option>
+                <option value="BMO 2">BMO 2</option>
+                <option value="BMO 3">BMO 3</option>
+                <option value="LMO">LMO</option>
+                <option value="GMO">GMO</option>
+                <option value="SMO">SMO</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-magnifying-glass"></i> Pencarian Kata Kunci</label>
+            <input type="text" id="filterSearch" class="filter-control" placeholder="Cari Nama / SID / Jenis Laporan..." onkeyup="applyFilters()">
+        </div>
+    </div>
+
+    <div id="logSection">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>TANGGAL & PERUSAHAAN</th>
+                        <th>KATEGORI</th>
+                        <th>RINCIAN DATA PENGAJUAN</th>
+                        <th>STATUS REVIEW</th>
+                        <th>CATATAN REVISI / REJECT</th>
+                        <th>AKSI / DETAIL</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="verifiedSection" style="display: none;">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID MASTER</th>
+                        <th>KATEGORI</th>
+                        <th>RINCIAN MASTER DATA VERIFIED</th>
+                        <th>PERUSAHAAN / PIC</th>
+                        <th>TANGGAL APPROVAL</th>
+                        <th>STATUS / DETAIL</th>
+                    </tr>
+                </thead>
+                <tbody id="verifiedTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="masterDetailModal">
+        <div class="modal-card modal-card-large">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-id-card"></i> Detail Lengkap Data Master</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('masterDetailModal')"></i>
+            </div>
+            <div id="masterDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pengajuanModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitleForm"><i class="fa-solid fa-folder-plus"></i> Form Pengajuan Master Data</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('pengajuanModal')"></i>
+            </div>
+            <form id="masterForm" onsubmit="handleFormSubmit(event)">
+                <input type="hidden" id="editDataId">
+
+                <div class="form-group">
+                    <label>JENIS REGISTRASI</label>
+                    <select id="regType" class="form-control" onchange="toggleFormFields()" required>
+                        <option value="DRIVER">DAFTAR DRIVER</option>
+                        <option value="PENGAWAS">DAFTAR PENGAWAS / PEMATERI</option>
+                        <option value="PERUSAHAAN">DAFTAR PERUSAHAAN</option>
+                        <option value="PENGAWASAN">DAFTAR PENGAWASAN (DAILY)</option>
+                        <option value="WEEKLY_REPORT">JENIS LAPORAN WEEKLY REPORT</option>
+                        <option value="LAYER_PENGAWAS">DAFTAR LAYER PENGAWAS</option>
+                    </select>
+                </div>
+
+                <div id="formDriver">
+                    <div class="form-group">
+                        <label>NAMA DRIVER</label>
+                        <input type="text" id="drvName" class="form-control" placeholder="Nama Lengkap Driver">
+                    </div>
+                    <div class="form-group">
+                        <label>PERUSAHAAN</label>
+                        <input type="text" id="drvCompany" class="form-control" readonly style="background:#f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                        <label>NO SID</label>
+                        <input type="text" id="drvSid" class="form-control" placeholder="Nomor SID">
+                    </div>
+                    <div class="form-group">
+                        <label>SITE OPERASIONAL</label>
+                        <select id="drvSite" class="form-control">
+                            <option value="HO">HO</option>
+                            <option value="BMO 1">BMO 1</option>
+                            <option value="BMO 2">BMO 2</option>
+                            <option value="BMO 3">BMO 3</option>
+                            <option value="LMO">LMO</option>
+                            <option value="GMO">GMO</option>
+                            <option value="SMO">SMO</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>EXPIRATION SID</label>
+                        <input type="date" id="drvExpSid" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>EXPIRATION SIMPER</label>
+                        <input type="date" id="drvExpSimper" class="form-control">
+                    </div>
+                </div>
+
+                <div id="formPengawas" style="display:none;">
+                    <div class="form-group">
+                        <label>NAMA PENGAWAS / PEMATERI</label>
+                        <input type="text" id="pngName" class="form-control" placeholder="Nama Lengkap">
+                    </div>
+                    <div class="form-group">
+                        <label>NO SID</label>
+                        <input type="text" id="pngSid" class="form-control" placeholder="Nomor SID">
+                    </div>
+                    <div class="form-group">
+                        <label>JABATAN</label>
+                        <input type="text" id="pngJabatan" class="form-control" placeholder="Contoh: Safety Inspector / Supervisor">
+                    </div>
+                    <div class="form-group">
+                        <label>LAYER PENGAWAS</label>
+                        <select id="pngLayer" class="form-control">
+                            <option value="LAYER 1">LAYER 1</option>
+                            <option value="LAYER 2">LAYER 2</option>
+                            <option value="LAYER 3">LAYER 3</option>
+                            <option value="LAYER 4">LAYER 4</option>
+                            <option value="PENGAWAS RIC">PENGAWAS RIC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="formPerusahaan" style="display:none;">
+                    <div class="form-group">
+                        <label>NAMA PERUSAHAAN BARU</label>
+                        <input type="text" id="coName" class="form-control" placeholder="Nama Perusahaan PT Subkon / Contractor">
+                    </div>
+                </div>
+
+                <div id="formPengawasan" style="display:none;">
+                    <div class="form-group">
+                        <div class="checkbox-toolbar">
+                            <label style="margin-bottom:0;">CHECKLIST PENGAWASAN DAILY (BISA DIPILIH LEBIH DARI SATU)</label>
+                            <button type="button" class="btn-select-all" onclick="toggleAllCheckboxes('dailyCheck')">Pilih Semua</button>
+                        </div>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="P5M"> P5M</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="FATIGUE TEST"> FATIGUE TEST</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="PENGAWASAN BERJARAK DMS"> DMS BERJARAK</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="CCTV - MANIFEST DERMAGA"> CCTV DERMAGA</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="LIMITASI BOX HP"> LIMITASI BOX HP</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="PARENTAL CONTROL"> PARENTAL CONTROL</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="SPEAK UP - SELF DECLARE DRIVER"> SPEAK UP DRIVER</label>
+                            <label class="checkbox-item"><input type="checkbox" name="dailyCheck" value="SAFETY TALK"> SAFETY TALK</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="formWeeklyReport" style="display:none;">
+                    <div class="form-group">
+                        <div class="checkbox-toolbar">
+                            <label style="margin-bottom:0;">PILIH JENIS LAPORAN WEEKLY REPORT (SINKRON DENGAN INDEX.HTML)</label>
+                            <button type="button" class="btn-select-all" onclick="toggleAllCheckboxes('weeklyCheck')">Pilih Semua</button>
+                        </div>
+                        <div class="checkbox-grid">
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Evaluasi Roster Kerja"> 1. Evaluasi Roster Kerja</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Evaluasi DOP"> 2. Evaluasi DOP</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Kesehatan Driver"> 3. Kesehatan Driver</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Kunjungan Tempat Tinggal"> 4. Kunjungan Tempat Tinggal</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Evaluasi PA Unit"> 5. Evaluasi PA Unit</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Self Assastment Seatbelt"> 6. Self Assastment Seatbelt</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Pelaksanaan Inspeksi"> 7. Pelaksanaan Inspeksi</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Inspeksi Area Parkir"> 8. Inspeksi Area Parkir</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Inspeksi Jalan Negara"> 9. Inspeksi Jalan Negara</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Evaluasi Pelaksanaan PM Check"> 10. Evaluasi Pelaksanaan PM Check</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Inseksi Dermaga"> 11. Inseksi Dermaga</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Observasi Pengoprasian Unit"> 12. Observasi Pengoprasian Unit</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Observasi Pengawasan Berjarak"> 13. Observasi Pengawasan Berjarak</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Evaluasi MTMS"> 14. Evaluasi MTMS</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="SAP Performance"> 15. SAP Performance</label>
+                            <label class="checkbox-item"><input type="checkbox" name="weeklyCheck" value="Laporan FGD Weekly"> 16. Laporan FGD Weekly</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="formLayerPengawas" style="display:none;">
+                    <div class="form-group">
+                        <label>PILIH LAYER</label>
+                        <select id="lpLayer" class="form-control">
+                            <option value="Layer 1">Layer 1</option>
+                            <option value="Layer 2">Layer 2</option>
+                            <option value="Layer 3">Layer 3</option>
+                            <option value="Layer 4">Layer 4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>NAMA PENGAWAS</label>
+                        <input type="text" id="lpName" class="form-control" placeholder="Nama Pengawas">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-action" style="width: 100%; justify-content: center; margin-top: 16px;">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="adminReviewModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clipboard-check"></i> Form Catatan Review Layer 5</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('adminReviewModal')"></i>
+            </div>
+            <form onsubmit="confirmAdminReview(event)">
+                <input type="hidden" id="reviewTargetId">
+                <input type="hidden" id="reviewTargetAction">
+                <div class="form-group">
+                    <label id="lblReviewNotes">CATATAN REVISI / ALASAN REJECT</label>
+                    <textarea id="reviewNotes" class="form-control" rows="4" placeholder="Tulis catatan instruksi revisi untuk PIC..." required></textarea>
+                </div>
+                <button type="submit" class="btn-action" style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-check-double"></i> Simpan Hasil Review
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'MASTER_DATA';
+
+        const initialLogData = [];
+
+        function resolveSessionUser() {
+            const defaultUser = { role: 'PIC', company: 'PT MAJAU INTI JAYA', username: 'ODJ39' };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        const currentUser = resolveSessionUser();
+        let masterLogs = [...initialLogData];
+        let isCloudSyncing = false;
+
+        function normalizeLogsPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: CLOUD_SHEET_NAME }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchMasterLogsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                masterLogs = normalizeLogsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error:', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function upsertCloudLog(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (currentUser.role === 'PIC') {
+                document.getElementById('btnPengajuanModal').style.display = 'flex';
+                document.getElementById('drvCompany').value = currentUser.company;
+                document.getElementById('filterCompany').value = currentUser.company;
+                document.getElementById('filterCompany').disabled = true;
+            }
+            renderTableData();
+            await fetchMasterLogsFromCloud();
+            renderTableData();
+        });
+
+        function formatTypeLabel(type) {
+            if (type === 'WEEKLY_REPORT') return 'JENIS LAPORAN WEEKLY REPORT';
+            if (type === 'PENGAWASAN') return 'PENGAWASAN DAILY';
+            if (type === 'LAYER_PENGAWAS') return 'LAYER PENGAWAS';
+            return type;
+        }
+
+        function switchSubMenu(tab) {
+            document.getElementById('tabLogBtn').classList.toggle('active', tab === 'log');
+            document.getElementById('tabVerifiedBtn').classList.toggle('active', tab === 'verified');
+
+            document.getElementById('logSection').style.display = tab === 'log' ? 'block' : 'none';
+            document.getElementById('verifiedSection').style.display = tab === 'verified' ? 'block' : 'none';
+
+            renderTableData();
+        }
+
+        function getFilteredData() {
+            const fType = document.getElementById('filterType').value;
+            const fCompany = document.getElementById('filterCompany').value;
+            const fSite = document.getElementById('filterSite').value;
+            const fSearch = document.getElementById('filterSearch').value.toLowerCase();
+
+            return masterLogs.filter(item => {
+                if (!item) return false;
+                if (currentUser.role === 'PIC' && item.usernamePic !== currentUser.username) {
+                    return false;
+                }
+                if (fType !== 'ALL' && item.type !== fType) return false;
+                if (fCompany !== 'ALL' && item.company !== fCompany) return false;
+                if (fSite !== 'ALL' && !String(item.details || '').includes(`Site: ${fSite}`)) return false;
+                if (fSearch && !String(item.details || '').toLowerCase().includes(fSearch) && !String(item.company || '').toLowerCase().includes(fSearch) && !formatTypeLabel(item.type).toLowerCase().includes(fSearch)) return false;
+
+                return true;
+            });
+        }
+
+        function renderTableData() {
+            const filtered = getFilteredData();
+
+            const logTbody = document.getElementById('logTableBody');
+            logTbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                logTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:24px; color:#64748b; font-weight:600;">
+                            Belum ada data pada MASTER DATA.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                filtered.forEach(item => {
+                    let badgeClass = 'badge-pending';
+                    if (item.status === 'APPROVED') badgeClass = 'badge-approved';
+                    if (item.status === 'REVISI') badgeClass = 'badge-revisi';
+                    if (item.status === 'REJECTED') badgeClass = 'badge-rejected';
+
+                    let actionBtns = '';
+                    if (currentUser.role === 'ADMIN' && item.status === 'PENDING') {
+                        actionBtns = `
+                            <button class="btn-table btn-detail" onclick="openMasterDetailPopUp('${item.id}')"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> Pop-Up</button>
+                            <button class="btn-table btn-approve" onclick="reviewAdmin('${item.id}', 'APPROVED')"><i class="fa-solid fa-check"></i></button>
+                            <button class="btn-table btn-revisi" onclick="openAdminReviewModal('${item.id}', 'REVISI')"><i class="fa-solid fa-rotate"></i></button>
+                        `;
+                    } else if (currentUser.role === 'PIC' && item.status === 'REVISI') {
+                        actionBtns = `
+                            <button class="btn-table btn-detail" onclick="openMasterDetailPopUp('${item.id}')"><i class="fa-solid fa-eye"></i> Pop-Up</button>
+                            <button class="btn-table btn-edit" onclick="openRevisiModal('${item.id}')"><i class="fa-solid fa-pen"></i> Perbaiki</button>
+                        `;
+                    } else {
+                        actionBtns = `
+                            <button class="btn-table btn-detail" onclick="openMasterDetailPopUp('${item.id}')"><i class="fa-solid fa-eye"></i> Detail </button>
+                        `;
+                    }
+
+                    logTbody.innerHTML += `
+                        <tr style="cursor:pointer;" onclick="openMasterDetailPopUp('${item.id}')">
+                            <td>
+                                <strong>${item.company}</strong><br>
+                                <small class="text-muted"><i class="fa-regular fa-calendar"></i> ${item.date}</small>
+                            </td>
+                            <td><span class="status-badge" style="background:#e2e8f0; color:#334155;">${formatTypeLabel(item.type)}</span></td>
+                            <td>${item.details}</td>
+                            <td><span class="status-badge ${badgeClass}">${item.status}</span></td>
+                            <td style="color: ${item.status === 'REVISI' ? '#0284c7' : 'inherit'}; font-weight:${item.status === 'REVISI' ? '600' : 'normal'}">${item.notes || '-'}</td>
+                            <td onclick="event.stopPropagation()">${actionBtns}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            const verifiedTbody = document.getElementById('verifiedTableBody');
+            verifiedTbody.innerHTML = '';
+
+            const verifiedList = filtered.filter(i => i.status === 'APPROVED');
+            if (verifiedList.length === 0) {
+                verifiedTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:24px; color:#64748b; font-weight:600;">
+                            Belum ada data verified pada MASTER DATA.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                verifiedList.forEach(item => {
+                    verifiedTbody.innerHTML += `
+                        <tr style="cursor:pointer;" onclick="openMasterDetailPopUp('${item.id}')">
+                            <td><strong>${item.id}</strong></td>
+                            <td><span class="status-badge" style="background:#e2e8f0; color:#334155;">${formatTypeLabel(item.type)}</span></td>
+                            <td>${item.details}</td>
+                            <td>${item.company} <br><small>(${item.usernamePic})</small></td>
+                            <td>${item.date}</td>
+                            <td onclick="event.stopPropagation()">
+                                <button class="btn-table btn-detail" onclick="openMasterDetailPopUp('${item.id}')"><i class="fa-solid fa-shield-halved"></i> Detail </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function openMasterDetailPopUp(id) {
+            const item = masterLogs.find(i => i.id === id);
+            if (!item) return;
+
+            const raw = item.raw || {};
+            const content = document.getElementById('masterDetailContent');
+
+            let badgeClass = 'badge-pending';
+            if (item.status === 'APPROVED') badgeClass = 'badge-approved';
+            if (item.status === 'REVISI') badgeClass = 'badge-revisi';
+            if (item.status === 'REJECTED') badgeClass = 'badge-rejected';
+
+            let rawDetailsHTML = '';
+            if (item.type === 'DRIVER') {
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">NAMA DRIVER:</div><div class="detail-val"><strong>${raw.drvName || '-'}</strong></div></div>
+                    <div class="detail-row"><div class="detail-label">NOMOR SID:</div><div class="detail-val">${raw.drvSid || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">SITE OPERASIONAL:</div><div class="detail-val">${raw.drvSite || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">EXPIRATION SID:</div><div class="detail-val">${raw.drvExpSid || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">EXPIRATION SIMPER:</div><div class="detail-val">${raw.drvExpSimper || '-'}</div></div>
+                `;
+            } else if (item.type === 'PENGAWAS') {
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">NAMA PENGAWAS:</div><div class="detail-val"><strong>${raw.pngName || '-'}</strong></div></div>
+                    <div class="detail-row"><div class="detail-label">NOMOR SID:</div><div class="detail-val">${raw.pngSid || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">JABATAN:</div><div class="detail-val">${raw.pngJabatan || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">LAYER PENGAWAS:</div><div class="detail-val">${raw.pngLayer || '-'}</div></div>
+                `;
+            } else if (item.type === 'PERUSAHAAN') {
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">NAMA PERUSAHAAN:</div><div class="detail-val"><strong>${raw.coName || item.company}</strong></div></div>
+                `;
+            } else if (item.type === 'PENGAWASAN') {
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">CHECKLIST DAILY:</div><div class="detail-val">${raw.selectedDaily || '-'}</div></div>
+                `;
+            } else if (item.type === 'WEEKLY_REPORT') {
+                const weeklyList = Array.isArray(raw.weeklyCheck)
+                    ? raw.weeklyCheck.join(', ')
+                    : (raw.selectedWeekly || '-');
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">JENIS WEEKLY REPORT:</div><div class="detail-val"><strong>${weeklyList}</strong></div></div>
+                `;
+            } else if (item.type === 'LAYER_PENGAWAS') {
+                rawDetailsHTML = `
+                    <div class="detail-row"><div class="detail-label">PILIH LAYER:</div><div class="detail-val"><strong>${raw.lpLayer || '-'}</strong></div></div>
+                    <div class="detail-row"><div class="detail-label">NAMA PENGAWAS:</div><div class="detail-val"><strong>${raw.lpName || '-'}</strong></div></div>
+                `;
+            }
+
+            let adminActionFooter = '';
+            if (currentUser.role === 'ADMIN' && item.status === 'PENDING') {
+                adminActionFooter = `
+                    <div style="margin-top:24px; display:flex; gap:10px; justify-content:flex-end;">
+                        <button class="btn-table btn-approve" style="padding:10px 18px; font-size:0.85rem;" onclick="closeModal('masterDetailModal'); reviewAdmin('${item.id}', 'APPROVED')"><i class="fa-solid fa-check"></i> Approve Data</button>
+                        <button class="btn-table btn-revisi" style="padding:10px 18px; font-size:0.85rem;" onclick="closeModal('masterDetailModal'); openAdminReviewModal('${item.id}', 'REVISI')"><i class="fa-solid fa-rotate"></i> Minta Revisi</button>
+                        <button class="btn-table btn-reject" style="padding:10px 18px; font-size:0.85rem;" onclick="closeModal('masterDetailModal'); openAdminReviewModal('${item.id}', 'REJECTED')"><i class="fa-solid fa-xmark"></i> Reject</button>
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <div class="detail-row"><div class="detail-label">ID MASTER DATA:</div><div class="detail-val"><strong>${item.id}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">TANGGAL REGISTRASI:</div><div class="detail-val">${item.date}</div></div>
+                <div class="detail-row"><div class="detail-label">PERUSAHAAN / PIC:</div><div class="detail-val"><strong>${item.company}</strong> (${item.usernamePic})</div></div>
+                <div class="detail-row"><div class="detail-label">KATEGORI MASTER:</div><div class="detail-val"><span class="status-badge" style="background:#e2e8f0; color:#334155;">${formatTypeLabel(item.type)}</span></div></div>
+                
+                <h4 style="margin-top:16px; margin-bottom:8px; font-size:0.95rem; color:var(--primary-dark); font-weight:800;">
+                    <i class="fa-solid fa-list-ul"></i> Parameter Detail Rincian:
+                </h4>
+                ${rawDetailsHTML}
+
+                <div class="detail-row" style="margin-top:12px;"><div class="detail-label">STATUS VERIFIKASI:</div><div class="detail-val"><span class="status-badge ${badgeClass}">${item.status}</span></div></div>
+                <div class="detail-row"><div class="detail-label">CATATAN LAYER 5:</div><div class="detail-val" style="color:#0284c7; font-weight:600;">${item.notes || '-'}</div></div>
+
+                ${adminActionFooter}
+            `;
+
+            openModal('masterDetailModal');
+        }
+
+        function applyFilters() {
+            renderTableData();
+        }
+
+        function toggleAllCheckboxes(inputName) {
+            const boxes = Array.from(document.querySelectorAll(`input[name="${inputName}"]`));
+            const allChecked = boxes.every(cb => cb.checked);
+            boxes.forEach(cb => cb.checked = !allChecked);
+        }
+
+        function toggleFormFields() {
+            const type = document.getElementById('regType').value;
+            document.getElementById('formDriver').style.display = type === 'DRIVER' ? 'block' : 'none';
+            document.getElementById('formPengawas').style.display = type === 'PENGAWAS' ? 'block' : 'none';
+            document.getElementById('formPerusahaan').style.display = type === 'PERUSAHAAN' ? 'block' : 'none';
+            document.getElementById('formPengawasan').style.display = type === 'PENGAWASAN' ? 'block' : 'none';
+            document.getElementById('formWeeklyReport').style.display = type === 'WEEKLY_REPORT' ? 'block' : 'none';
+            document.getElementById('formLayerPengawas').style.display = type === 'LAYER_PENGAWAS' ? 'block' : 'none';
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editDataId').value;
+            const regType = document.getElementById('regType').value;
+
+            let detailsText = '';
+            let rawData = {};
+
+            if (regType === 'DRIVER') {
+                const name = document.getElementById('drvName').value;
+                const sid = document.getElementById('drvSid').value;
+                const site = document.getElementById('drvSite').value;
+                const expSid = document.getElementById('drvExpSid').value;
+                const expSimper = document.getElementById('drvExpSimper').value;
+                detailsText = `Driver: ${name} | SID: ${sid} | Site: ${site} | Exp SID: ${expSid} | Exp Simper: ${expSimper}`;
+                rawData = { drvName: name, drvCompany: currentUser.company, drvSid: sid, drvSite: site, drvExpSid: expSid, drvExpSimper: expSimper };
+            } else if (regType === 'PENGAWAS') {
+                const name = document.getElementById('pngName').value;
+                const sid = document.getElementById('pngSid').value;
+                const jbt = document.getElementById('pngJabatan').value;
+                const layer = document.getElementById('pngLayer').value;
+                detailsText = `Pengawas: ${name} | SID: ${sid} | Jabatan: ${jbt} | Layer: ${layer}`;
+                rawData = { pngName: name, pngSid: sid, pngJabatan: jbt, pngLayer: layer };
+            } else if (regType === 'PERUSAHAAN') {
+                const co = document.getElementById('coName').value;
+                detailsText = `Perusahaan: ${co}`;
+                rawData = { coName: co };
+            } else if (regType === 'PENGAWASAN') {
+                const selectedDailyArr = Array.from(document.querySelectorAll('input[name="dailyCheck"]:checked')).map(cb => cb.value);
+                if (selectedDailyArr.length === 0) {
+                    alert('Silakan pilih minimal satu jenis pengawasan daily!');
+                    return;
+                }
+                const selectedDaily = selectedDailyArr.join(', ');
+                detailsText = `Daily: [${selectedDaily}]`;
+                rawData = { dailyCheck: selectedDailyArr, selectedDaily: selectedDaily };
+            } else if (regType === 'WEEKLY_REPORT') {
+                const selectedWeeklyArr = Array.from(document.querySelectorAll('input[name="weeklyCheck"]:checked')).map(cb => cb.value);
+                if (selectedWeeklyArr.length === 0) {
+                    alert('Silakan pilih minimal satu jenis laporan weekly report!');
+                    return;
+                }
+                const selectedWeekly = selectedWeeklyArr.join(', ');
+                detailsText = `Weekly: [${selectedWeekly}]`;
+                rawData = { weeklyCheck: selectedWeeklyArr, selectedWeekly: selectedWeekly };
+            } else if (regType === 'LAYER_PENGAWAS') {
+                const layer = document.getElementById('lpLayer').value;
+                const name = document.getElementById('lpName').value;
+                detailsText = `Layer: ${layer} | Pengawas: ${name}`;
+                rawData = { lpLayer: layer, lpName: name };
+            }
+
+            let targetEntry = null;
+            if (editId) {
+                const target = masterLogs.find(i => i.id === editId);
+                if (!target) return;
+                target.type = regType;
+                target.details = detailsText;
+                target.raw = rawData;
+                target.status = 'PENDING';
+                target.notes = 'Revisi telah disesuaikan oleh PIC. Menunggu verifikasi Layer 5.';
+                targetEntry = target;
+                alert('Data revisi berhasil dikirim ulang ke Layer 5!');
+            } else {
+                const newEntry = {
+                    id: `LOG-${Date.now().toString().slice(-4)}`,
+                    company: currentUser.company,
+                    usernamePic: currentUser.username,
+                    type: regType,
+                    date: new Date().toISOString().split('T')[0],
+                    details: detailsText,
+                    raw: rawData,
+                    status: 'PENDING',
+                    notes: '-'
+                };
+                masterLogs.unshift(newEntry);
+                targetEntry = newEntry;
+                alert('Pengajuan Master Data berhasil dikirim ke Layer 5!');
+            }
+
+            await saveAndRefresh(targetEntry);
+            closeModal('pengajuanModal');
+            document.getElementById('masterForm').reset();
+        }
+
+        async function reviewAdmin(id, status, notes = 'Data disetujui oleh Layer 5.') {
+            const target = masterLogs.find(i => i.id === id);
+            if (!target) return;
+            target.status = status;
+            target.notes = notes;
+            await saveAndRefresh(target);
+            alert(`Status pengajuan ${id} berhasil diperbarui menjadi ${status}!`);
+        }
+
+        function openAdminReviewModal(id, action) {
+            document.getElementById('reviewTargetId').value = id;
+            document.getElementById('reviewTargetAction').value = action;
+            document.getElementById('lblReviewNotes').innerText = action === 'REVISI' ? 'CATATAN REVISI UNTUK PIC' : 'ALASAN REJECT PENGAJUAN';
+            openModal('adminReviewModal');
+        }
+
+        async function confirmAdminReview(e) {
+            e.preventDefault();
+            const id = document.getElementById('reviewTargetId').value;
+            const action = document.getElementById('reviewTargetAction').value;
+            const notes = document.getElementById('reviewNotes').value;
+
+            await reviewAdmin(id, action, notes);
+            closeModal('adminReviewModal');
+            document.getElementById('reviewNotes').value = '';
+        }
+
+        function openRevisiModal(id) {
+            const target = masterLogs.find(i => i.id === id);
+            if (!target) return;
+            const raw = target.raw || {};
+            document.getElementById('editDataId').value = target.id;
+            document.getElementById('regType').value = target.type;
+            document.getElementById('modalTitleForm').innerHTML = `<i class="fa-solid fa-pen"></i> Form Revisi Master Data (${target.id})`;
+
+            toggleFormFields();
+
+            if (target.type === 'DRIVER') {
+                document.getElementById('drvName').value = raw.drvName || '';
+                document.getElementById('drvSid').value = raw.drvSid || '';
+                document.getElementById('drvSite').value = raw.drvSite || 'HO';
+                document.getElementById('drvExpSid').value = raw.drvExpSid || '';
+                document.getElementById('drvExpSimper').value = raw.drvExpSimper || '';
+            } else if (target.type === 'PENGAWAS') {
+                document.getElementById('pngName').value = raw.pngName || '';
+                document.getElementById('pngSid').value = raw.pngSid || '';
+                document.getElementById('pngJabatan').value = raw.pngJabatan || '';
+                document.getElementById('pngLayer').value = raw.pngLayer || 'LAYER 1';
+            } else if (target.type === 'PERUSAHAAN') {
+                document.getElementById('coName').value = raw.coName || '';
+            } else if (target.type === 'PENGAWASAN') {
+                const savedDaily = Array.isArray(raw.dailyCheck)
+                    ? raw.dailyCheck
+                    : String(raw.selectedDaily || '').split(',').map(s => s.trim());
+                document.querySelectorAll('input[name="dailyCheck"]').forEach(cb => {
+                    cb.checked = savedDaily.includes(cb.value);
+                });
+            } else if (target.type === 'WEEKLY_REPORT') {
+                const savedWeekly = Array.isArray(raw.weeklyCheck)
+                    ? raw.weeklyCheck
+                    : String(raw.selectedWeekly || '').split(',').map(s => s.trim());
+                document.querySelectorAll('input[name="weeklyCheck"]').forEach(cb => {
+                    cb.checked = savedWeekly.includes(cb.value);
+                });
+            } else if (target.type === 'LAYER_PENGAWAS') {
+                document.getElementById('lpLayer').value = raw.lpLayer || 'Layer 1';
+                document.getElementById('lpName').value = raw.lpName || '';
+            }
+
+            openModal('pengajuanModal');
+        }
+
+        async function saveAndRefresh(entryToSync) {
+            if (entryToSync) {
+                try {
+                    await upsertCloudLog(entryToSync);
+                    await fetchMasterLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud sync failed:', err);
+                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                }
+            }
+            renderTableData();
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+        }
+
+        function openPengajuanModal() {
+            document.getElementById('editDataId').value = '';
+            document.getElementById('masterForm').reset();
+            if (currentUser.role === 'PIC') {
+                document.getElementById('drvCompany').value = currentUser.company;
+            }
+            document.getElementById('modalTitleForm').innerHTML = `<i class="fa-solid fa-folder-plus"></i> Form Pengajuan Master Data`;
+            toggleFormFields();
+            openModal('pengajuanModal');
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</body>
+</html>

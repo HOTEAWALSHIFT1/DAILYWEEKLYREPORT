@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelaporan Fatigue Test - #SIAGASALINGMENJAGA</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF, jsPDF-AutoTable & SheetJS (XLSX) untuk Download Langsung ke Perangkat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #064e3b;
+            --primary-mid: #059669;
+            --primary-light: #10b981;
+            --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
+            --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #0284c7;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 24px 38px -8px rgba(15, 23, 42, 0.14);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            padding: 24px 28px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-title-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--primary-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .page-title h1 {
+            font-size: 1.38rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+        }
+
+        .page-title p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.22);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 10px 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .sub-menu-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid transparent;
+            background: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f0fdf4;
+            color: var(--primary-dark);
+        }
+
+        .tab-btn.active {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: var(--primary-dark);
+        }
+
+        .tab-count-pill {
+            background: var(--primary-mid);
+            color: var(--white);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .filter-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .kpi-info strong {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.83rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            padding: 13px 14px;
+            font-weight: 800;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .unit-pill-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .unit-pill-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 7px 10px;
+            font-size: 0.77rem;
+            line-height: 1.4;
+        }
+
+        .unit-pill-item strong {
+            color: var(--primary-dark);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-revisi { background: #e0f2fe; color: #0284c7; }
+        .badge-belum { background: #fee2e2; color: #dc2626; }
+
+        .fit-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .unfit-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .shift-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .shift-not-send {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .shift-ok {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .shift-late {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+
+        .shift-not-oke {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .approved-action-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #d1fae5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-table {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-detail { background: #475569; color: white; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-revisi { background: #0284c7; color: white; }
+        .btn-edit { background: #f59e0b; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-table:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .eviden-thumb-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .eviden-thumb {
+            width: 52px;
+            height: 40px;
+            border-radius: 7px;
+            object-fit: cover;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .eviden-thumb:hover {
+            transform: scale(1.08);
+            border-color: var(--primary-mid);
+        }
+
+        .slide-stage-wrapper {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 24px;
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 22px;
+        }
+
+        .slide-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .slide-counter-badge {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .slide-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-slide {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-slide:hover {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: #34d399;
+        }
+
+        .btn-slide-download {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-slide-download:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
+
+        .slide-card-canvas {
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 18px;
+            padding: 24px;
+            min-height: 410px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .slide-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .fatigue-official-scroll {
+            width: 100%;
+            overflow-x: auto;
+            border: 1.5px solid #334155;
+            border-radius: 10px;
+            background: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .fatigue-official-table {
+            width: 100%;
+            min-width: 1820px;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+
+        .fatigue-official-table th,
+        .fatigue-official-table td {
+            border: 1px solid #334155;
+            padding: 6px 5px;
+            vertical-align: middle;
+            color: #0f172a;
+        }
+
+        .fatigue-official-table th {
+            font-weight: 800;
+            line-height: 1.25;
+            white-space: normal;
+        }
+
+        .th-grey { background-color: #d9d9d9 !important; color: #0f172a !important; }
+        .th-pekerja { background-color: #d8e4bc !important; color: #0f172a !important; }
+        .th-pengawas { background-color: #ffc000 !important; color: #0f172a !important; }
+        .th-unfit-group { background-color: #92d050 !important; color: #0f172a !important; }
+
+        .ttd-preview-img {
+            max-width: 88px;
+            max-height: 44px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 2px;
+            border-bottom: 1px dashed #94a3b8;
+            background: #ffffff;
+        }
+
+        .slide-evidence-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .slide-evidence-box h4 {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .slide-photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 10px;
+        }
+
+        .slide-photo-grid img {
+            width: 100%;
+            height: 112px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+        }
+
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slide-dot.active {
+            width: 26px;
+            border-radius: 10px;
+            background: #10b981;
+        }
+
+        .format-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .format-choice-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+
+        .format-choice-card:hover { border-color: var(--primary-mid); }
+        .format-choice-card.selected {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+        }
+
+        .company-checklist-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .company-check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .company-check-row:last-child { border-bottom: none; }
+        .company-check-row:hover { background: #f1f5f9; border-radius: 8px; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        #submitResultModal { z-index: 1500; }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 980px;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-lg);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .wizard-stepper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .wizard-step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--white);
+            border: 1.5px solid #e2e8f0;
+            transition: var(--transition);
+        }
+
+        .wizard-step-item.active {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.12);
+        }
+
+        .wizard-step-item.completed {
+            border-color: #6ee7b7;
+            background: #f0fdf4;
+        }
+
+        .wizard-step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #475569;
+            font-weight: 800;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .wizard-step-item.active .wizard-step-num,
+        .wizard-step-item.completed .wizard-step-num {
+            background: var(--gradient-btn);
+            color: var(--white);
+        }
+
+        .wizard-step-label strong {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .wizard-step-label small {
+            font-size: 0.69rem;
+            color: var(--text-muted);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            outline: none;
+            background: var(--white);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .form-control[readonly] {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            font-weight: 800;
+            cursor: not-allowed;
+        }
+
+        .week-lock-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .master-checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 9px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            max-height: 175px;
+            overflow-y: auto;
+        }
+
+        .master-chk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 10px;
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.81rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .master-chk-item:hover {
+            border-color: var(--primary-light);
+            background: #f0fdf4;
+        }
+
+        .master-chk-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-mid);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .driver-fatigue-card {
+            background: var(--white);
+            border: 1.5px solid #cbd5e1;
+            border-top: 4px solid var(--primary-mid);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .driver-fatigue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1.5px solid #f1f5f9;
+        }
+
+        .section-block-pekerja {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .section-block-pengawas {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .section-block-unfit {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .section-block-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pekerja-question-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .pq-item {
+            background: var(--white);
+            border: 1px solid #d1fae5;
+            border-radius: 9px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .pq-item span {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.35;
+        }
+
+        .pq-item select, .pq-item input {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: var(--white);
+        }
+
+        .sig-pad-wrapper {
+            background: #ffffff;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sig-canvas {
+            width: 100%;
+            height: 88px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+        }
+
+        .sig-pad-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.71rem;
+            color: var(--text-muted);
+        }
+
+        .btn-clear-sig {
+            padding: 3px 9px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #dc2626;
+            border-radius: 6px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-clear-sig:hover { background: #fee2e2; }
+
+        .upload-category-card {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed #10b981;
+            background: #f0fdf4;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-dropzone:hover { background: #ecfdf5; }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            height: 95px;
+            background: #0f172a;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(239, 68, 68, 0.92);
+            color: white;
+            font-size: 0.7rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wizard-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 9px 0;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+
+        .detail-label {
+            width: 220px;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .detail-val {
+            flex: 1;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        .notif-banner-box {
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .notif-banner-success {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .notif-banner-error {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .notif-icon-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            color: #ffffff;
+        }
+
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .lightbox-box {
+            max-width: 92vw;
+            max-height: 90vh;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lightbox-box img {
+            max-width: 88vw;
+            max-height: 78vh;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #0f172a;
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 16px 14px; }
+            .format-choice-grid { grid-template-columns: 1fr; }
+            .wizard-stepper { grid-template-columns: 1fr; }
+            .btn-action { width: 100%; }
+            .detail-row { flex-direction: column; gap: 4px; }
+            .detail-label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="page-title">
+            <div class="page-title-icon">
+                <i class="fa-solid fa-bed-pulse"></i>
+            </div>
+            <div>
+                <h1>PELAPORAN FATIGUE TEST</h1>
+                <p id="headerSubInfo">Pemeriksaan Kesiapan Kerja, Jam Tidur, Sobriety Test & Kondisi Fit Driver</p>
+            </div>
+        </div>
+
+        <button type="button" class="btn-action" id="btnOpenFatigueWizard" style="display:none;" onclick="openFatigueWizardModal()">
+            <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+        </button>
+    </div>
+
+    <div class="sub-menu-tabs">
+        <button type="button" class="tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span id="lblDashboardTab">Dashboard PIC</span>
+            <span class="tab-count-pill" id="badgeQueueCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabSlideBtn" onclick="switchTab('slide')">
+            <i class="fa-solid fa-tv"></i> Visual Display Menu
+            <span class="tab-count-pill" style="background:#0284c7;" id="badgeSlideCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabLogBtn" onclick="switchTab('log')">
+            <i class="fa-solid fa-clock-rotate-left"></i> Log History Data
+            <span class="tab-count-pill" style="background:#475569;" id="badgeLogCount">0</span>
+        </button>
+
+        <button type="button" class="tab-btn" id="tabStatusBtn" style="display:none;" onclick="switchTab('status')">
+            <i class="fa-solid fa-building-circle-check"></i> Status Pelaporan Perusahaan
+            <span class="tab-count-pill" style="background:#d97706;" id="badgeStatusCount">0</span>
+        </button>
+    </div>
+
+    <div class="filter-container">
+        <div class="filter-group">
+            <label><i class="fa-solid fa-building"></i> Perusahaan</label>
+            <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Perusahaan --</option>
+                <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT PAMAPERSADA NUSANTARA">PT PAMAPERSADA NUSANTARA</option>
+                <option value="PT HUTAN RINDANG BANUA">PT HUTAN RINDANG BANUA</option>
+                <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar"></i> Dari Tanggal</label>
+            <input type="date" id="filterDateStart" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-regular fa-calendar-check"></i> Sampai Tanggal</label>
+            <input type="date" id="filterDateEnd" class="filter-control" onchange="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-clock"></i> Status Waktu Shift</label>
+            <select id="filterShiftStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status Shift --</option>
+                <option value="NOT SEND">NOT SEND</option>
+                <option value="OK">OK (&lt; 09:00)</option>
+                <option value="OK (LATE)">OK (LATE) (09:00 - 12:00)</option>
+                <option value="NOT OKE">NOT OKE (&gt; 12:00)</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-heart-pulse"></i> Kesimpulan Fatigue</label>
+            <select id="filterFitResult" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Hasil --</option>
+                <option value="FIT">ADA FIT</option>
+                <option value="UNFIT">ADA UNFIT</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-filter"></i> Status Review</label>
+            <select id="filterReviewStatus" class="filter-control" onchange="renderAllViews()">
+                <option value="ALL">-- Semua Status --</option>
+                <option value="PENDING">PENDING</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REVISI">REVISI</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+            <input type="text" id="filterKeyword" class="filter-control" placeholder="Driver, NIK, Lokasi, Pengawas..." onkeyup="renderAllViews()">
+        </div>
+
+        <div class="filter-group">
+            <button type="button" class="btn-secondary" style="height:38px;" onclick="resetFilters()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <div id="sectionDashboard">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#f1f5f9; color:#334155;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="kpi-info"><span>Pelaporan Sebelum</span><strong>JAM 09.00 WITA</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-file-medical"></i></div>
+                <div class="kpi-info"><span>Total Laporan Fatigue</span><strong id="kpiTotalLaporan">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-id-card"></i></div>
+                <div class="kpi-info"><span>Total Driver Diperiksa</span><strong id="kpiTotalDriver">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#d1fae5; color:#059669;"><i class="fa-solid fa-user-check"></i></div>
+                <div class="kpi-info"><span>Driver FIT</span><strong id="kpiTotalFit">0</strong></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fee2e2; color:#dc2626;"><i class="fa-solid fa-user-xmark"></i></div>
+                <div class="kpi-info"><span>Driver UNFIT</span><strong id="kpiTotalUnfit">0</strong></div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                <i class="fa-solid fa-list-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                Log Pelaporan Fatigue Test
+            </h3>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>TANGGAL & JAM KIRIM</th>
+                        <th>PERUSAHAAN / LOKASI TEST</th>
+                        <th>PENGAWAS & DRIVER</th>
+                        <th>HASIL FATIGUE TEST DRIVER</th>
+                        <th>EVIDEN</th>
+                        <th>STATUS SHIFT & REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardQueueBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="sectionSlide" style="display:none;">
+        <div class="slide-stage-wrapper">
+            <div class="slide-toolbar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="slide-counter-badge" id="slidePositionLabel">Slide 0 dari 0</span>
+                    <span style="font-size:0.82rem; color:#cbd5e1; font-weight:600;">
+                        Log Pemeriksaan Fatigue Test
+                    </span>
+                </div>
+
+                <div class="slide-controls">
+                    <button type="button" class="btn-slide btn-slide-download" id="btnAdminVisualDownload" style="display:none;" onclick="openDownloadVisualModal()">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+                    <button type="button" class="btn-slide" onclick="prevSlide()">
+                        <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                    </button>
+                    <button type="button" class="btn-slide" id="btnAutoPlaySlide" onclick="toggleAutoPlaySlide()">
+                        <i class="fa-solid fa-play"></i> Auto Slide
+                    </button>
+                    <button type="button" class="btn-slide" onclick="nextSlide()">
+                        Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="slide-card-canvas" id="slideCanvasContainer"></div>
+            <div class="slide-dots" id="slideDotsContainer"></div>
+        </div>
+    </div>
+
+    <div id="sectionLog" style="display:none;">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID, TANGGAL & JAM</th>
+                        <th>PERUSAHAAN / LOKASI TEST</th>
+                        <th>PENGAWAS & DRIVER</th>
+                        <th>HASIL FATIGUE TEST DRIVER</th>
+                        <th>EVIDEN</th>
+                        <th>STATUS SHIFT & REVIEW</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="logHistoryBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="sectionStatus" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; background:var(--bg-light); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <div>
+                <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                    <i class="fa-solid fa-building-circle-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                    Monitoring Kelengkapan Laporan Fatigue Test Perusahaan
+                </h3>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label style="font-size:0.74rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filter Status Pelaporan:</label>
+                <select id="filterCompanyReportStatus" class="filter-control" style="width:230px;" onchange="renderCompanyStatusTable()">
+                    <option value="ALL">-- SEMUA --</option>
+                    <option value="SUDAH">SUDAH MELAPORKAN</option>
+                    <option value="BELUM">BELUM MELAPORKAN </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px;">NO</th>
+                        <th>NAMA PERUSAHAAN</th>
+                        <th>LAST UPLOAD BY</th>
+                        <th>JUMLAH LAPORAN MASUK</th>
+                        <th>TOTAL DRIVER (FIT / UNFIT)</th>
+                        <th>PELAPORAN TERAKHIR</th>
+                        <th>STATUS SHIFT HARI INI</th>
+                        <th>STATUS PELAPORAN</th>
+                    </tr>
+                </thead>
+                <tbody id="companyStatusTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="submitResultModal" onclick="if(event.target === this) closeModal('submitResultModal')">
+        <div class="modal-card" style="max-width:500px;">
+            <div class="modal-header">
+                <h3 id="submitResultTitle"><i class="fa-solid fa-bell"></i> Pemberitahuan Pengiriman</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('submitResultModal')"></i>
+            </div>
+            <div id="submitResultBody"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="btn-action" onclick="closeModal('submitResultModal')">
+                    <i class="fa-solid fa-check"></i> Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="downloadVisualModal" onclick="if(event.target === this) closeModal('downloadVisualModal')">
+        <div class="modal-card" style="max-width:600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-arrow-down"></i> Download Laporan Fatigue Test</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('downloadVisualModal')"></i>
+            </div>
+
+            <div class="form-group">
+                <label>1. Pilih Format File Download <span style="color:#ef4444;">*</span></label>
+                <div class="format-choice-grid">
+                    <label class="format-choice-card selected" id="cardFormatPdf" onclick="selectDownloadFormat('PDF')">
+                        <input type="radio" name="dlFormatType" value="PDF" checked style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#dc2626;"><i class="fa-solid fa-file-pdf"></i> File PDF (.pdf)</strong>
+                        </div>
+                    </label>
+                    <label class="format-choice-card" id="cardFormatExcel" onclick="selectDownloadFormat('EXCEL')">
+                        <input type="radio" name="dlFormatType" value="EXCEL" style="accent-color:#059669; width:17px; height:17px;">
+                        <div>
+                            <strong style="display:block; font-size:0.88rem; color:#059669;"><i class="fa-solid fa-file-excel"></i> File Excel (.xlsx)</strong>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label style="margin-bottom:0;">2. Pilih Perusahaan yang Digabung ke File <span style="color:#ef4444;">*</span></label>
+                    <label style="font-size:0.76rem; font-weight:800; color:var(--primary-mid); cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-transform:none;">
+                        <input type="checkbox" id="chkSelectAllCompanies" checked onchange="toggleAllDownloadCompanies(this)" style="accent-color:#059669; width:15px; height:15px;">
+                        Pilih Semuanya
+                    </label>
+                </div>
+
+                <div class="company-checklist-box" id="downloadCompanyChecklist"></div>
+            </div>
+
+            <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:10px; padding:11px 13px; font-size:0.76rem; color:#065f46; margin-bottom:16px;">
+                <i class="fa-solid fa-circle-info" style="margin-right:5px;"></i>
+                <strong>Catatan Download:</strong>
+                <ul style="margin-left:18px; margin-top:4px; line-height:1.45;">
+                    <li>Data yang terunduh sesuai filter, periode, dan status verifikasi saat ini.</li>
+                </ul>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn-secondary" onclick="closeModal('downloadVisualModal')">Batal</button>
+                <button type="button" class="btn-action" id="btnExecuteDownload" onclick="executeVisualDownload()">
+                    <i class="fa-solid fa-download"></i> Download Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="fatigueWizardModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="wizardModalTitle"><i class="fa-solid fa-bed-pulse"></i> Form Input Pelaporan Fatigue Test</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('fatigueWizardModal')"></i>
+            </div>
+
+            <div class="wizard-stepper">
+                <div class="wizard-step-item active" id="stepIndicator1">
+                    <div class="wizard-step-num">1</div>
+                    <div class="wizard-step-label">
+                        <strong>Data Umum &amp; Personel</strong>
+                        <small>Tanggal, Lokasi, Pengawas &amp; Driver</small>
+                    </div>
+                </div>
+                <div class="wizard-step-item" id="stepIndicator2">
+                    <div class="wizard-step-num">2</div>
+                    <div class="wizard-step-label">
+                        <strong>Form Pemeriksaan Fatigue</strong>
+                        <small>Isian &amp; TTD Pengawas per Driver</small>
+                    </div>
+                </div>
+                <div class="wizard-step-item" id="stepIndicator3">
+                    <div class="wizard-step-num">3</div>
+                    <div class="wizard-step-label">
+                        <strong>Upload Eviden &amp; Submit</strong>
+                        <small>Dokumentasi &amp; Kirim Laporan</small>
+                    </div>
+                </div>
+            </div>
+
+            <form id="fatigueWizardForm" onsubmit="handleFatigueFormSubmit(event)">
+                <input type="hidden" id="editFatigueId">
+
+                <div id="wizardStep1">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="inpTanggalPelaporan">1. Tanggal Pelaporan <span style="color:#ef4444;">*</span></label>
+                            <input type="date" id="inpTanggalPelaporan" class="form-control" readonly required>
+                            <div class="week-lock-hint" id="dateLockInfoText">
+                                <i class="fa-solid fa-lock"></i> Otomatis Terkunci di Hari Berjalan
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inpPerusahaan">2. Perusahaan <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="inpPerusahaan" class="form-control" readonly required>
+                            <div class="week-lock-hint">
+                                <i class="fa-solid fa-building-lock"></i> Otomatis Mengikuti Master Data
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inpLokasiTest">3. Lokasi Test <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="inpLokasiTest" class="form-control" placeholder="Contoh: Pos K3L / Parkiran Bus / Mess Perusahaan / Gate Utama..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>4. Nama Pengawas (Sesuai Master Data) <span style="color:#ef4444;">*</span></label>
+                        <div class="master-checklist-grid" id="boxPengawas"></div>
+                        <div id="pengawasMasterHint" style="font-size:0.72rem; color:#065f46; font-weight:700; margin-top:5px;">
+                            <i class="fa-solid fa-database"></i> Terhubung langsung dengan Master Data Pengawas
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                            <label style="margin-bottom:0;">4. Nama Driver (Sesuai Master Data — Bisa Pilih Lebih Dari Satu) <span style="color:#ef4444;">*</span></label>
+                            <span id="selectedDriverBadge" style="font-size:0.73rem; font-weight:800; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 10px; border-radius:20px;">
+                                0 Driver Dipilih
+                            </span>
+                        </div>
+                        <div class="master-checklist-grid" id="boxDrivers"></div>
+                        <div id="driverMasterHint" style="font-size:0.72rem; color:#065f46; font-weight:700; margin-top:5px;">
+                            <i class="fa-solid fa-database"></i> Centang 1 atau lebih Nama Driver yang diperiksa pada sesi Fatigue Test ini
+                        </div>
+                    </div>
+
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('fatigueWizardModal')">Batal</button>
+                        <button type="button" class="btn-action" onclick="goToWizardStep(2)">
+                            Lanjut Pemeriksaan Fatigue <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="wizardStep2" style="display:none;">
+                    <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:12px; padding:12px 15px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div style="font-size:0.8rem; color:#065f46; font-weight:700;">
+                            <i class="fa-solid fa-clipboard-check" style="margin-right:6px;"></i>
+                            Lengkapi Formulir Pemeriksaan Fatigue &amp; TTD Pengawas untuk setiap <strong>Driver terpilih</strong>:
+                        </div>
+                        <span id="step2DriverSummaryPill" style="font-size:0.75rem; font-weight:800; background:#059669; color:#ffffff; padding:4px 12px; border-radius:20px;">
+                            0 Driver
+                        </span>
+                    </div>
+
+                    <div id="driverFatigueCardsContainer"></div>
+
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-secondary" onclick="goToWizardStep(1)">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali (Pilih Driver)
+                        </button>
+                        <button type="button" class="btn-action" onclick="goToWizardStep(3)">
+                            Lanjut Upload Eviden <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="wizardStep3" style="display:none;">
+                    <div class="upload-category-card">
+                        <label style="font-size:0.78rem; font-weight:800; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:8px;">
+                            <i class="fa-solid fa-camera" style="color:var(--primary-mid); margin-right:5px;"></i>
+                            Upload Foto Eviden Pelaksanaan Fatigue Test <span style="color:#ef4444;">*</span>
+                        </label>
+                        <div class="upload-dropzone" onclick="document.getElementById('inpEvidenPhotos').click()">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.9rem; color:var(--primary-mid); margin-bottom:6px;"></i>
+                            <div style="font-weight:700; font-size:0.85rem; color:var(--primary-dark);">Klik untuk Upload Foto Eviden Pelaksanaan Fatigue Test</div>
+                            <input type="file" id="inpEvidenPhotos" accept="image/*" multiple style="display:none;" onchange="handleEvidenceUpload(this)">
+                        </div>
+                        <div class="preview-grid" id="evidenPreviewGrid"></div>
+                    </div>
+
+                    <div id="step3SummaryPreview" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px; font-size:0.81rem;"></div>
+
+                    <div class="wizard-footer">
+                        <button type="button" class="btn-secondary" onclick="goToWizardStep(2)">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Form Fatigue
+                        </button>
+                        <button type="submit" class="btn-action" id="btnSubmitFatigueForm">
+                            <i class="fa-solid fa-paper-plane"></i> SUBMIT LAPORAN FATIGUE
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="fatigueDetailModal">
+        <div class="modal-card" style="max-width:1100px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-medical"></i> Detail Pelaporan Fatigue Test</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('fatigueDetailModal')"></i>
+            </div>
+            <div id="fatigueDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="adminNoteModal">
+        <div class="modal-card" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-rotate"></i> Instruksi Revisi Admin</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('adminNoteModal')"></i>
+            </div>
+            <form onsubmit="submitAdminRevisiAction(event)">
+                <input type="hidden" id="noteTargetId">
+                <div class="form-group">
+                    <label>CATATAN REVISI UNTUK PIC <span style="color:#ef4444;">*</span></label>
+                    <textarea id="inpAdminNote" class="form-control" rows="4" placeholder="Tuliskan bagian pelaporan Fatigue Test yang perlu direvisi..." required></textarea>
+                </div>
+                <button type="submit" class="btn-action" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim Status Revisi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="lightbox-overlay" id="photoLightboxModal" onclick="closePhotoLightbox()">
+        <div class="lightbox-box" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.85rem; color:var(--primary-dark);">Pratinjau Eviden Pelaporan Fatigue Test</strong>
+                <button type="button" class="btn-table btn-delete" onclick="closePhotoLightbox()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <img id="lightboxImgEl" src="" alt="Eviden Fatigue">
+        </div>
+    </div>
+
+    <script>
+        /* ==============================================================
+           KONFIGURASI CLOUD GOOGLE APPS SCRIPT (SELARAS DENGAN DATA.HTML)
+           ============================================================== */
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'FATIGUE_TEST';
+        const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
+
+        function resolveSessionUser() {
+            const defaultUser = {
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Adil Mursidi Goran',
+                username: 'ODJ39'
+            };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        const currentUser = resolveSessionUser();
+
+        const REGISTERED_PIC_USERS = [
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Eka Arum Saputro', username: '7OJ32' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Adityasrizki Pratama', username: 'DV9PH' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Ageng Buwana', username: 'ECQ6I' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Diyo Darma Pratama', username: 'MMR5K' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mohrial', username: 'VJ3YM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Risky Triwiditya Kusuma', username: '3Q6ZP' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Arief Widiyanto', username: '4811J' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mochamad Dimas Firdaus', username: 'NSLLM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Samsul Khairi', username: 'QXV1L' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Abdul Wahid', username: 'J5Q6N' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Aprilyanda Ary Widyanto', username: '2E3BL' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Syahru Ramadana', username: 'A2UEU' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Joshua Geraldi Simanungkalit', username: '09UOI' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Supriadi', username: 'R45TO' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Cornelius', username: '664YX' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Vega Grace Leo Mangngi', username: '84529' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Pipin Purjiono', username: 'M04JS' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Michael Novrica Stevie Pajow', username: '3S4K3' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Hilarius Grahadi Brianto', username: 'RJPXA' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Ricky Ahmad Jalary', username: 'SS0J8' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Beni Eko Susanto', username: 'W9PSW' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Erni Julianti', username: 'DLSCZ' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Muhammad Supriansyah', username: 'FCPB6' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Diaz Alvinof', username: '3FMG1' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Resky Juli Saputra', username: 'CC639' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Handoko Susilo', username: 'OTRRI' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Khurnianto', username: 'THJ86' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Syaharuddin', username: 'KVVLO' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Suyadi', username: 'JB24I' }
+        ];
+
+        function getMergedPicListByCompany() {
+            const sourceUsers = (() => {
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.getUserDatabase === 'function') {
+                        const parentUsers = window.parent.getUserDatabase().filter(u => u && u.role === 'PIC');
+                        if (parentUsers.length > 0) return parentUsers;
+                    }
+                } catch (e) {}
+                return REGISTERED_PIC_USERS;
+            })();
+
+            const grouped = new Map();
+            sourceUsers.forEach(u => {
+                const comp = (u.company || '').toUpperCase().trim();
+                if (!comp) return;
+                if (!grouped.has(comp)) grouped.set(comp, []);
+                const label = `${u.name} (${u.username})`;
+                if (!grouped.get(comp).includes(label)) grouped.get(comp).push(label);
+            });
+            return grouped;
+        }
+
+        const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).map(([company, pics]) => ({
+            company,
+            pic: pics.join(', '),
+            picCount: pics.length
+        }));
+
+        const PEKERJA_QUESTIONS = [
+            { key: 'riwayatTekananDarah', label: 'Riwayat Tekanan Darah Tinggi (Hipertensi) / Tekanan Darah Rendah (Hipotensi) (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'riwayatDiabetes', label: 'Riwayat Diabetes Mellitus (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'riwayatJantung', label: 'Riwayat Jantung (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'riwayatEpilepsi', label: 'Riwayat Epilepsi/Ayan (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'rekomendasiKacamata', label: 'Direkomendasikan Menggunakan Kacamata Hasil MCU (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'rekomendasiAlatBantuDengar', label: 'Direkomendasikan Menggunakan Alat Bantu Dengar Hasil MCU (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'pengaruhObatAlkohol', label: 'Dalam Pengaruh Alkohol/Narkotika/Obat Yang Dapat Menyebabkan Kantuk (Obat batuk/Flu dsb) (Ya/Tidak)', defaultVal: 'Tidak' },
+            { key: 'fikiranTenang', label: 'Fikiran Tenang/Tidak Ada beban Fikiran & Fikiran Siap Fokus Bekerja/Siap Secara Mental (Ya/Tidak)', defaultVal: 'Ya' },
+            { key: 'tinggalDiMess', label: 'Tinggal Di Mess Perusahaan (Ya/Tidak)', defaultVal: 'Ya' },
+            { key: 'tinggalNonMess', label: 'Tinggal Non Mess (Di Rumah) (Ya/Tidak)', defaultVal: 'Tidak' }
+        ];
+
+        let fatigueLogs = [];
+        let masterLogsCache = [];
+        let cloudShiftState = {};
+        let isCloudSyncing = false;
+
+        let registeredPengawasRecords = [];
+        let registeredPengawasNames = [];
+        let registeredDriverRecords = [];
+        let registeredDriverNames = [];
+        let currentEvidenPhotos = [];
+        let currentSlideIndex = 0;
+        let autoSlideTimer = null;
+        let currentWizardStep = 1;
+        let wizardDriverEntriesMap = {};
+
+        /* ==============================================================
+           FUNGSI CLOUD STORAGE (SAMA PERSIS DENGAN DATA.HTML)
+           ============================================================== */
+        function normalizeLogsPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload, sheetName = CLOUD_SHEET_NAME) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchFatigueLogsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                fatigueLogs = normalizeLogsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error (FATIGUE_TEST):', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function fetchMasterLogsFromCloud() {
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(MASTER_CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                masterLogsCache = normalizeLogsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error (MASTER_DATA):', err);
+            }
+        }
+
+        async function upsertCloudLog(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function deleteCloudLog(id) {
+            await cloudRequest({
+                action: 'delete',
+                id: id
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function saveAndRefresh(entryToSync, isDelete = false) {
+            if (entryToSync) {
+                try {
+                    if (isDelete) {
+                        await deleteCloudLog(entryToSync.id);
+                    } else {
+                        await upsertCloudLog(entryToSync);
+                    }
+                    await fetchFatigueLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud sync failed:', err);
+                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                    throw err;
+                }
+            }
+            ensureInitialNotSendStateForToday();
+            renderAllViews();
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (currentUser.role === 'PIC') {
+                document.getElementById('btnOpenFatigueWizard').style.display = 'inline-flex';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard PIC';
+                document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${currentUser.company})`;
+
+                const filterComp = document.getElementById('filterCompany');
+                filterComp.value = currentUser.company;
+                filterComp.disabled = true;
+            } else {
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard Admin';
+                document.getElementById('headerSubInfo').innerText = `Mode Administrator (${currentUser.name}) — Pelaporan Fatigue Test Semua PIC`;
+                document.getElementById('btnAdminVisualDownload').style.display = 'inline-flex';
+                document.getElementById('tabStatusBtn').style.display = 'inline-flex';
+            }
+
+            ensureInitialNotSendStateForToday();
+            renderAllViews();
+
+            await Promise.all([
+                fetchFatigueLogsFromCloud(),
+                fetchMasterLogsFromCloud()
+            ]);
+
+            loadMasterDataConnections();
+            ensureInitialNotSendStateForToday();
+            renderAllViews();
+        });
+
+        function getMasterLogsFromDataHtml() {
+            if (Array.isArray(masterLogsCache) && masterLogsCache.length > 0) {
+                return masterLogsCache;
+            }
+            try {
+                if (window.parent && window.parent !== window && Array.isArray(window.parent.appMasterLogs)) {
+                    return window.parent.appMasterLogs;
+                }
+            } catch (e) {}
+            try {
+                const storedMaster = JSON.parse(sessionStorage.getItem('appMasterLogs') || localStorage.getItem('appMasterLogs') || '[]');
+                if (Array.isArray(storedMaster)) return storedMaster;
+            } catch (e) {}
+            return [];
+        }
+
+        function resolvePicCompanyFromMasterData() {
+            const masterLogs = getMasterLogsFromDataHtml();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+            const userCompany = (currentUser.company || '').toUpperCase().trim();
+
+            if (userUsername) {
+                const matchByUser = masterLogs.find(m =>
+                    (m.usernamePic || '').toUpperCase().trim() === userUsername && m.company
+                );
+                if (matchByUser && matchByUser.company) {
+                    return matchByUser.company.toUpperCase().trim();
+                }
+            }
+            return userCompany || 'PT MAJAU INTI JAYA';
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
+        }
+
+        function getCurrentTimeHHMM() {
+            const now = new Date();
+            return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function extractTimeFromItem(item) {
+            if (!item || typeof item !== 'object') return '';
+            const candidates = [item.time, item.jam, item.waktu, item.submittedAt, item.createdAt];
+            for (const val of candidates) {
+                if (!val) continue;
+                const match = String(val).match(/(\d{1,2}):(\d{2})/);
+                if (match) {
+                    return `${String(match[1]).padStart(2, '0')}:${match[2]}`;
+                }
+            }
+            return '';
+        }
+
+        function computeShiftStatus(timeStr, hasSubmitted = true) {
+            if (!hasSubmitted || !timeStr || !timeStr.includes(':')) return 'NOT SEND';
+            const [hh, mm] = timeStr.split(':').map(Number);
+            if (isNaN(hh) || isNaN(mm)) return 'NOT SEND';
+            const totalMinutes = (hh * 60) + mm;
+            if (totalMinutes < 540) return 'OK';
+            if (totalMinutes <= 720) return 'OK (LATE)';
+            return 'NOT OKE';
+        }
+
+        function getItemShiftStatus(item) {
+            if (!item || !item.tanggal) return 'NOT SEND';
+            const timeStr = extractTimeFromItem(item);
+            if (!timeStr) return 'NOT SEND';
+            return computeShiftStatus(timeStr, true);
+        }
+
+        function ensureInitialNotSendStateForToday() {
+            const todayStr = getTodayDateString();
+            if (!cloudShiftState[todayStr]) {
+                cloudShiftState[todayStr] = {};
+            }
+            REGISTERED_COMPANIES.forEach(c => {
+                const compKey = c.company.toUpperCase();
+                const hasReportToday = fatigueLogs.some(log =>
+                    log.tanggal === todayStr && (log.company || '').toUpperCase() === compKey
+                );
+                if (!hasReportToday && !cloudShiftState[todayStr][compKey]) {
+                    cloudShiftState[todayStr][compKey] = {
+                        company: compKey,
+                        date: todayStr,
+                        time: '',
+                        status: 'NOT SEND'
+                    };
+                }
+            });
+        }
+
+        function getCompanyShiftStatusForDate(companyName, targetDate) {
+            const compKey = (companyName || '').toUpperCase();
+            const dateKey = targetDate || getTodayDateString();
+
+            const matchingLogs = fatigueLogs.filter(log =>
+                (log.company || '').toUpperCase() === compKey &&
+                log.tanggal === dateKey
+            );
+
+            if (matchingLogs.length > 0) {
+                const latest = matchingLogs[0];
+                const t = extractTimeFromItem(latest);
+                return {
+                    status: computeShiftStatus(t, Boolean(t)),
+                    time: t,
+                    hasReport: true
+                };
+            }
+
+            return {
+                status: 'NOT SEND',
+                time: '',
+                hasReport: false
+            };
+        }
+
+        function buildShiftStatusBadge(status) {
+            const st = (status || 'NOT SEND').toUpperCase();
+            if (st === 'OK') return `<span class="shift-badge shift-ok"><i class="fa-solid fa-circle-check"></i> OK</span>`;
+            if (st === 'OK (LATE)') return `<span class="shift-badge shift-late"><i class="fa-solid fa-clock"></i> OK (LATE)</span>`;
+            if (st === 'NOT OKE') return `<span class="shift-badge shift-not-oke"><i class="fa-solid fa-circle-xmark"></i> NOT OKE</span>`;
+            return `<span class="shift-badge shift-not-send"><i class="fa-solid fa-paper-plane"></i> NOT SEND</span>`;
+        }
+
+        function loadMasterDataConnections() {
+            registeredPengawasRecords = [];
+            registeredPengawasNames = [];
+            registeredDriverRecords = [];
+            registeredDriverNames = [];
+
+            const masterLogs = getMasterLogsFromDataHtml();
+            const userCompany = resolvePicCompanyFromMasterData();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+
+            masterLogs.forEach(item => {
+                if (!item) return;
+                const itemCompany = (item.company || '').toUpperCase().trim();
+                const itemPicUser = (item.usernamePic || '').toUpperCase().trim();
+                const isSameCompany = !userCompany || itemCompany === userCompany || (userUsername && itemPicUser === userUsername);
+                const isAllowedStatus = item.status === 'APPROVED';
+
+                if (!isAllowedStatus || !isSameCompany) return;
+
+                if (item.type === 'DRIVER') {
+                    const raw = item.raw || {};
+                    const name = (raw.drvName || item.details || '').trim();
+                    const sid = (raw.drvSid || raw.drvNik || '').trim();
+                    const jabatan = (raw.drvJabatan || raw.drvUnit || 'Driver').trim();
+                    const site = (raw.drvSite || '').trim();
+                    if (name && !registeredDriverNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredDriverNames.push(name);
+                        registeredDriverRecords.push({ name, sid, jabatan, site, company: itemCompany });
+                    }
+                } else if (item.type === 'PENGAWAS' || item.type === 'LAYER_PENGAWAS') {
+                    const raw = item.raw || {};
+                    const name = (raw.pngName || raw.lpName || item.details || '').trim();
+                    const sid = (raw.pngSid || raw.lpSid || '').trim();
+                    const jabatan = (raw.pngJabatan || raw.lpJabatan || raw.pngLayer || '').trim();
+                    if (name && !registeredPengawasNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredPengawasNames.push(name);
+                        registeredPengawasRecords.push({ name, sid, jabatan, company: itemCompany });
+                    }
+                }
+            });
+        }
+
+        function populateMasterSelectionBoxes(preselected = { pengawas: [], drivers: [] }) {
+            loadMasterDataConnections();
+            const resolvedComp = resolvePicCompanyFromMasterData();
+
+            const boxPengawas = document.getElementById('boxPengawas');
+            const boxDrivers = document.getElementById('boxDrivers');
+            const pengawasHint = document.getElementById('pengawasMasterHint');
+            const driverHint = document.getElementById('driverMasterHint');
+
+            if (registeredPengawasRecords.length === 0) {
+                boxPengawas.innerHTML = `<div style="font-size:0.78rem; color:#dc2626; padding:4px;">Belum ada data Pengawas berstatus APPROVED pada Master Data untuk ${escapeHtml(resolvedComp)}.</div>`;
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#dc2626';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Daftar Pengawas kosong di <strong>Master Data</strong> untuk ${escapeHtml(resolvedComp)}.`;
+                }
+            } else {
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#065f46';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-database"></i> Menampilkan ${registeredPengawasRecords.length} Pengawas terdaftar dari <strong>Master Data</strong> (${escapeHtml(resolvedComp)})`;
+                }
+                boxPengawas.innerHTML = registeredPengawasRecords.map((rec, idx) => {
+                    const metaInfo = [rec.sid, rec.jabatan].filter(Boolean).join(' • ');
+                    const checked = preselected.pengawas.includes(rec.name) ? 'checked' : '';
+                    return `
+                        <label class="master-chk-item" for="chkPengawas_${idx}">
+                            <input type="checkbox" id="chkPengawas_${idx}" name="chkPengawas" value="${escapeHtml(rec.name)}" ${checked}>
+                            <span><strong>${escapeHtml(rec.name)}</strong>${metaInfo ? ` <small style="color:var(--text-muted);">(${escapeHtml(metaInfo)})</small>` : ''}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+
+            if (registeredDriverRecords.length === 0) {
+                boxDrivers.innerHTML = `<div style="font-size:0.78rem; color:#dc2626; padding:4px;">Belum ada data Driver berstatus APPROVED pada Master Data untuk ${escapeHtml(resolvedComp)}.</div>`;
+                if (driverHint) {
+                    driverHint.style.color = '#dc2626';
+                    driverHint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Daftar Driver kosong di <strong>Master Data</strong> untuk ${escapeHtml(resolvedComp)}.`;
+                }
+            } else {
+                if (driverHint) {
+                    driverHint.style.color = '#065f46';
+                    driverHint.innerHTML = `<i class="fa-solid fa-database"></i> Menampilkan ${registeredDriverRecords.length} Driver terdaftar dari <strong>Master Data</strong> (${escapeHtml(resolvedComp)})`;
+                }
+                boxDrivers.innerHTML = registeredDriverRecords.map((rec, idx) => {
+                    const metaInfo = [rec.sid ? `NIK/SID: ${rec.sid}` : '', rec.jabatan, rec.site].filter(Boolean).join(' • ');
+                    const checked = preselected.drivers.includes(rec.name) ? 'checked' : '';
+                    return `
+                        <label class="master-chk-item" for="chkDrivers_${idx}">
+                            <input type="checkbox" id="chkDrivers_${idx}" name="chkDrivers" value="${escapeHtml(rec.name)}" ${checked} onchange="updateSelectedDriverCounter()">
+                            <span><strong>${escapeHtml(rec.name)}</strong>${metaInfo ? ` <small style="color:var(--text-muted);">(${escapeHtml(metaInfo)})</small>` : ''}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+
+            updateSelectedDriverCounter();
+        }
+
+        function updateSelectedDriverCounter() {
+            const count = getSelectedDriverNames().length;
+            const badge = document.getElementById('selectedDriverBadge');
+            if (badge) badge.innerText = `${count} Driver Dipilih`;
+        }
+
+        function getSelectedPengawasNames() {
+            return Array.from(document.querySelectorAll('input[name="chkPengawas"]:checked')).map(el => el.value);
+        }
+
+        function getSelectedDriverNames() {
+            return Array.from(document.querySelectorAll('input[name="chkDrivers"]:checked')).map(el => el.value);
+        }
+
+        function formatHariTanggalIndo(dtStr) {
+            if (!dtStr) return '-';
+            const datePart = dtStr.split('T')[0];
+            const parts = datePart.split('-');
+            if (parts.length !== 3) return dtStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${hariList[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulanList[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function initSignatureCanvas(canvasId, initialDataUrl = '') {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const rectW = canvas.parentElement ? Math.max(canvas.parentElement.clientWidth - 18, 260) : 320;
+            const rectH = 88;
+            canvas.width = rectW * ratio;
+            canvas.height = rectH * ratio;
+            canvas.style.width = `${rectW}px`;
+            canvas.style.height = `${rectH}px`;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(ratio, ratio);
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+            canvas.dataset.hasDrawn = 'false';
+
+            if (initialDataUrl && (initialDataUrl.startsWith('data:image') || initialDataUrl.startsWith('http'))) {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, rectW, rectH);
+                    canvas.dataset.hasDrawn = 'true';
+                };
+                img.src = initialDataUrl;
+            }
+
+            let drawing = false;
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            };
+
+            const startDraw = (e) => {
+                drawing = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const moveDraw = (e) => {
+                if (!drawing) return;
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                canvas.dataset.hasDrawn = 'true';
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const endDraw = () => { drawing = false; };
+
+            canvas.onmousedown = startDraw;
+            canvas.onmousemove = moveDraw;
+            window.addEventListener('mouseup', endDraw);
+            canvas.ontouchstart = startDraw;
+            canvas.ontouchmove = moveDraw;
+            canvas.ontouchend = endDraw;
+        }
+
+        function clearSignatureCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
+            canvas.dataset.hasDrawn = 'false';
+        }
+
+        function getSignatureDataUrl(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || canvas.dataset.hasDrawn !== 'true') return '';
+            return canvas.toDataURL('image/png');
+        }
+
+        function setWizardStepUI(step) {
+            currentWizardStep = step;
+            [1, 2, 3].forEach(s => {
+                const sec = document.getElementById(`wizardStep${s}`);
+                const ind = document.getElementById(`stepIndicator${s}`);
+                if (sec) sec.style.display = (s === step) ? 'block' : 'none';
+                if (ind) {
+                    ind.classList.remove('active', 'completed');
+                    if (s === step) ind.classList.add('active');
+                    else if (s < step) ind.classList.add('completed');
+                }
+            });
+        }
+
+        function goToWizardStep(targetStep) {
+            if (targetStep === 2) {
+                const lokasi = document.getElementById('inpLokasiTest').value.trim();
+                const selectedPengawas = getSelectedPengawasNames();
+                const selectedDrivers = getSelectedDriverNames();
+
+                if (!lokasi) {
+                    showSubmitNotificationModal({ success: false, title: 'Lokasi Test Kosong', message: 'Harap isi Lokasi Test terlebih dahulu sebelum melanjutkan!' });
+                    document.getElementById('inpLokasiTest').focus();
+                    return;
+                }
+                if (selectedPengawas.length === 0) {
+                    showSubmitNotificationModal({ success: false, title: 'Validasi Gagal', message: 'Pilih minimal 1 Nama Pengawas yang terdaftar di Master Data!' });
+                    return;
+                }
+                if (selectedDrivers.length === 0) {
+                    showSubmitNotificationModal({ success: false, title: 'Validasi Gagal', message: 'Pilih minimal 1 Nama Driver yang terdaftar di Master Data!' });
+                    return;
+                }
+                if (currentWizardStep === 2) syncCurrentDriverCardsToMap();
+                buildDriverFatigueCards(selectedDrivers, selectedPengawas);
+                setWizardStepUI(2);
+            } else if (targetStep === 3) {
+                const collected = collectAndValidateDriverFatigueEntries();
+                if (!collected) return;
+                renderStep3SummaryPreview(collected);
+                setWizardStepUI(3);
+            } else if (targetStep === 1) {
+                if (currentWizardStep === 2) syncCurrentDriverCardsToMap();
+                setWizardStepUI(1);
+            }
+        }
+
+        function createDefaultDriverEntry(driverName, pengawasList) {
+            const masterRec = registeredDriverRecords.find(r => r.name.toLowerCase() === driverName.toLowerCase()) || {};
+            return {
+                namaPekerja: driverName,
+                nik: masterRec.sid || '',
+                jabatan: masterRec.jabatan || 'Driver',
+                hariKerja: 'Siang ke 1',
+                jamTidur: '7',
+                lokasiTidur: 'Di mess',
+                riwayatTekananDarah: 'Tidak',
+                riwayatDiabetes: 'Tidak',
+                riwayatJantung: 'Tidak',
+                riwayatEpilepsi: 'Tidak',
+                rekomendasiKacamata: 'Tidak',
+                rekomendasiAlatBantuDengar: 'Tidak',
+                pengaruhObatAlkohol: 'Tidak',
+                fikiranTenang: 'Ya',
+                tinggalDiMess: 'Ya',
+                tinggalNonMess: 'Tidak',
+                hasilSobrietyTest: 'Fit',
+                hasilKacamataAlatBantu: 'Dipakai',
+                kesimpulanFit: 'FIT',
+                jamPeriksa: getCurrentTimeHHMM(),
+                tindakanUnfit: '',
+                namaPengawas: pengawasList[0] || '',
+                ttdPengawas: '',
+                hasilSobrietyUlang: 'FIT',
+                jamPemeriksaanUlang: '',
+                namaPengawasUlang: pengawasList[0] || '',
+                ttdPengawasUlang: ''
+            };
+        }
+
+        function buildDriverFatigueCards(selectedDrivers, selectedPengawas) {
+            const container = document.getElementById('driverFatigueCardsContainer');
+            document.getElementById('step2DriverSummaryPill').innerText = `${selectedDrivers.length} Driver Diperiksa`;
+
+            const pengawasOptionsHtml = selectedPengawas.map(p =>
+                `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`
+            ).join('');
+
+            container.innerHTML = selectedDrivers.map((drvName, idx) => {
+                const entry = wizardDriverEntriesMap[drvName] || createDefaultDriverEntry(drvName, selectedPengawas);
+                wizardDriverEntriesMap[drvName] = entry;
+                const isUnfit = (entry.kesimpulanFit || 'FIT').toUpperCase() === 'UNFIT';
+
+                const pekerjaQuestionsHtml = PEKERJA_QUESTIONS.map(q => {
+                    const val = entry[q.key] || q.defaultVal;
+                    return `
+                        <div class="pq-item">
+                            <span>${escapeHtml(q.label)}</span>
+                            <select data-field="${q.key}">
+                                <option value="Tidak" ${val === 'Tidak' ? 'selected' : ''}>Tidak</option>
+                                <option value="Ya" ${val === 'Ya' ? 'selected' : ''}>Ya</option>
+                            </select>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="driver-fatigue-card" data-driver-name="${escapeHtml(drvName)}" id="drvCard_${idx}">
+                        <div class="driver-fatigue-header">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span style="background:var(--gradient-btn); color:#fff; font-weight:800; font-size:0.78rem; padding:4px 12px; border-radius:20px;">
+                                    DRIVER #${idx + 1}
+                                </span>
+                                <strong style="font-size:1.02rem; color:var(--primary-dark);">${escapeHtml(drvName)}</strong>
+                            </div>
+                            <span id="drvStatusBadge_${idx}" class="${isUnfit ? 'unfit-pill' : 'fit-pill'}" style="font-size:0.76rem; padding:4px 12px;">
+                                ${isUnfit ? '<i class="fa-solid fa-triangle-exclamation"></i> KESIMPULAN: UNFIT' : '<i class="fa-solid fa-circle-check"></i> KESIMPULAN: FIT'}
+                            </span>
+                        </div>
+
+                        <div class="form-grid-3" style="margin-bottom:12px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Nama Pekerja (Driver)</label>
+                                <input type="text" class="form-control" data-field="namaPekerja" value="${escapeHtml(drvName)}" readonly>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>NIK / SID <span style="color:#ef4444;">*</span></label>
+                                <input type="text" class="form-control" data-field="nik" placeholder="Masukkan NIK / SID..." value="${escapeHtml(entry.nik)}" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Jabatan / Pekerjaan (Operator HD / DT / Lainnya) <span style="color:#ef4444;">*</span></label>
+                                <input type="text" class="form-control" data-field="jabatan" placeholder="Contoh: Driver Bus / Operator DT..." value="${escapeHtml(entry.jabatan)}" required>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-3" style="margin-bottom:14px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Hari Kerja (Siang ke ... / Malam ke ...) <span style="color:#ef4444;">*</span></label>
+                                <input type="text" class="form-control" data-field="hariKerja" placeholder="Contoh: Siang ke 3 / Malam ke 1" value="${escapeHtml(entry.hariKerja)}" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Jumlah Jam Tidur (1x24 Jam Terakhir) <span style="color:#ef4444;">*</span></label>
+                                <input type="number" step="0.5" min="0" max="24" class="form-control" data-field="jamTidur" placeholder="Contoh: 7" value="${escapeHtml(entry.jamTidur)}" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Lokasi Istirahat Sebelum Bekerja <span style="color:#ef4444;">*</span></label>
+                                <select class="form-control" data-field="lokasiTidur">
+                                    <option value="Di mess" ${entry.lokasiTidur === 'Di mess' ? 'selected' : ''}>Di mess</option>
+                                    <option value="Di rumah" ${entry.lokasiTidur === 'Di rumah' ? 'selected' : ''}>Di rumah</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="section-block-pekerja">
+                            <div class="section-block-title" style="color:#065f46;">
+                                <i class="fa-solid fa-user-check"></i> WAJIB DIISI OLEH PEKERJA
+                            </div>
+                            <div class="pekerja-question-grid">${pekerjaQuestionsHtml}</div>
+                        </div>
+
+                        <div class="section-block-pengawas">
+                            <div class="section-block-title" style="color:#92400e;">
+                                <i class="fa-solid fa-user-shield"></i> WAJIB DIISI OLEH PENGAWAS LANGSUNG
+                            </div>
+
+                            <div class="form-grid-3" style="margin-bottom:12px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Hasil Sobriety Test (Fit / UNFIT) <span style="color:#ef4444;">*</span></label>
+                                    <select class="form-control" data-field="hasilSobrietyTest">
+                                        <option value="Fit" ${entry.hasilSobrietyTest === 'Fit' ? 'selected' : ''}>Fit</option>
+                                        <option value="UNFIT" ${entry.hasilSobrietyTest === 'UNFIT' ? 'selected' : ''}>UNFIT</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Hasil Pemeriksaan Kacamata &amp; Alat Bantu Dengar <span style="color:#ef4444;">*</span></label>
+                                    <select class="form-control" data-field="hasilKacamataAlatBantu">
+                                        <option value="Dipakai" ${entry.hasilKacamataAlatBantu === 'Dipakai' ? 'selected' : ''}>Dipakai</option>
+                                        <option value="Tidak" ${entry.hasilKacamataAlatBantu === 'Tidak' ? 'selected' : ''}>Tidak</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Kesimpulan Karyawan Siap &amp; Fit Untuk Bekerja <span style="color:#ef4444;">*</span></label>
+                                    <select class="form-control" data-field="kesimpulanFit" onchange="onDriverKesimpulanChange(${idx}, this.value)">
+                                        <option value="FIT" ${!isUnfit ? 'selected' : ''}>FIT</option>
+                                        <option value="UNFIT" ${isUnfit ? 'selected' : ''}>UNFIT</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2" style="margin-bottom:12px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Jam Periksa Awal Shift &amp; Jam Kritis <span style="color:#ef4444;">*</span></label>
+                                    <input type="time" class="form-control" data-field="jamPeriksa" value="${escapeHtml(entry.jamPeriksa)}" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Nama Pengawas <span style="color:#ef4444;">*</span></label>
+                                    <select class="form-control" data-field="namaPengawas">${pengawasOptionsHtml}</select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2" style="margin-bottom:0;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Jika UNFIT, Tindakan yang Diambil Pengawas &amp; Pekerja Adalah</label>
+                                    <textarea class="form-control" rows="4" data-field="tindakanUnfit" placeholder="Diisi sesuai keterangan apabila hasil UNFIT (istirahat, treatment, konseling, dll)...">${escapeHtml(entry.tindakanUnfit)}</textarea>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>TTD Pengawas (Goreskan Tanda Tangan) <span style="color:#ef4444;">*</span></label>
+                                    <div class="sig-pad-wrapper">
+                                        <canvas id="sigCanvasMain_${idx}" class="sig-canvas"></canvas>
+                                        <div class="sig-pad-actions">
+                                            <span><i class="fa-solid fa-pen-nib"></i> Tanda tangan di kotak atas</span>
+                                            <button type="button" class="btn-clear-sig" onclick="clearSignatureCanvas('sigCanvasMain_${idx}')">
+                                                <i class="fa-solid fa-eraser"></i> Hapus TTD
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-block-unfit" id="unfitFollowupBox_${idx}" style="display:${isUnfit ? 'block' : 'none'};">
+                                <div class="section-block-title" style="color:#b91c1c;">
+                                    <i class="fa-solid fa-rotate-right"></i> KOLOM WAJIB DIISI OLEH PENGAWAS LANGSUNG JIKA HASIL TEST FATIGUE KATEGORI UNFIT
+                                </div>
+                                <div class="form-grid-3" style="margin-bottom:10px;">
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label>Hasil Sobriety Test Setelah Diistirahatkan &amp; Di-Treatment (FIT / UNFIT)</label>
+                                        <select class="form-control" data-field="hasilSobrietyUlang">
+                                            <option value="FIT" ${entry.hasilSobrietyUlang === 'FIT' ? 'selected' : ''}>FIT</option>
+                                            <option value="UNFIT" ${entry.hasilSobrietyUlang === 'UNFIT' ? 'selected' : ''}>UNFIT</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label>Jam Dilakukan Pemeriksaan Ulang (Verifikasi Ulang Pasca UNFIT)</label>
+                                        <input type="time" class="form-control" data-field="jamPemeriksaanUlang" value="${escapeHtml(entry.jamPemeriksaanUlang)}">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label>Nama Pengawas (Verifikasi Ulang)</label>
+                                        <select class="form-control" data-field="namaPengawasUlang">${pengawasOptionsHtml}</select>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>TTD Pengawas (Verifikasi Ulang Pasca UNFIT) <span style="color:#ef4444;">*</span></label>
+                                    <div class="sig-pad-wrapper">
+                                        <canvas id="sigCanvasUlang_${idx}" class="sig-canvas"></canvas>
+                                        <div class="sig-pad-actions">
+                                            <span><i class="fa-solid fa-pen-nib"></i> Tanda tangan verifikasi ulang pengawas</span>
+                                            <button type="button" class="btn-clear-sig" onclick="clearSignatureCanvas('sigCanvasUlang_${idx}')">
+                                                <i class="fa-solid fa-eraser"></i> Hapus TTD
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            selectedDrivers.forEach((drvName, idx) => {
+                const card = document.getElementById(`drvCard_${idx}`);
+                const entry = wizardDriverEntriesMap[drvName];
+                if (card && entry) {
+                    const selP1 = card.querySelector('[data-field="namaPengawas"]');
+                    if (selP1 && entry.namaPengawas) selP1.value = entry.namaPengawas;
+                    const selP2 = card.querySelector('[data-field="namaPengawasUlang"]');
+                    if (selP2 && entry.namaPengawasUlang) selP2.value = entry.namaPengawasUlang;
+                    setTimeout(() => {
+                        initSignatureCanvas(`sigCanvasMain_${idx}`, entry.ttdPengawas || '');
+                        initSignatureCanvas(`sigCanvasUlang_${idx}`, entry.ttdPengawasUlang || '');
+                    }, 30);
+                }
+            });
+        }
+
+        function onDriverKesimpulanChange(idx, val) {
+            const isUnfit = val === 'UNFIT';
+            const badge = document.getElementById(`drvStatusBadge_${idx}`);
+            const box = document.getElementById(`unfitFollowupBox_${idx}`);
+            if (badge) {
+                badge.className = isUnfit ? 'unfit-pill' : 'fit-pill';
+                badge.innerHTML = isUnfit
+                    ? '<i class="fa-solid fa-triangle-exclamation"></i> KESIMPULAN: UNFIT'
+                    : '<i class="fa-solid fa-circle-check"></i> KESIMPULAN: FIT';
+            }
+            if (box) {
+                box.style.display = isUnfit ? 'block' : 'none';
+                if (isUnfit) {
+                    const drvName = document.getElementById(`drvCard_${idx}`)?.getAttribute('data-driver-name');
+                    const entry = drvName ? wizardDriverEntriesMap[drvName] : null;
+                    setTimeout(() => initSignatureCanvas(`sigCanvasUlang_${idx}`, entry?.ttdPengawasUlang || ''), 30);
+                }
+            }
+        }
+
+        function syncCurrentDriverCardsToMap() {
+            const cards = document.querySelectorAll('#driverFatigueCardsContainer .driver-fatigue-card');
+            cards.forEach((card, idx) => {
+                const drvName = card.getAttribute('data-driver-name');
+                if (!drvName) return;
+                const obj = wizardDriverEntriesMap[drvName] || {};
+                card.querySelectorAll('[data-field]').forEach(el => {
+                    obj[el.getAttribute('data-field')] = el.value;
+                });
+                const sigMain = getSignatureDataUrl(`sigCanvasMain_${idx}`);
+                if (sigMain) obj.ttdPengawas = sigMain;
+                const sigUlang = getSignatureDataUrl(`sigCanvasUlang_${idx}`);
+                if (sigUlang) obj.ttdPengawasUlang = sigUlang;
+                wizardDriverEntriesMap[drvName] = obj;
+            });
+        }
+
+        function collectAndValidateDriverFatigueEntries() {
+            syncCurrentDriverCardsToMap();
+            const cards = document.querySelectorAll('#driverFatigueCardsContainer .driver-fatigue-card');
+            const results = [];
+
+            for (let i = 0; i < cards.length; i++) {
+                const drvName = cards[i].getAttribute('data-driver-name');
+                const data = wizardDriverEntriesMap[drvName];
+                if (!data) continue;
+
+                if (!data.nik || !data.nik.trim()) {
+                    showSubmitNotificationModal({ success: false, title: 'Data Driver Belum Lengkap', message: `Harap isi NIK / SID untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (!data.jabatan || !data.jabatan.trim()) {
+                    showSubmitNotificationModal({ success: false, title: 'Data Driver Belum Lengkap', message: `Harap isi Jabatan / Pekerjaan untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (!data.hariKerja || !data.hariKerja.trim()) {
+                    showSubmitNotificationModal({ success: false, title: 'Data Driver Belum Lengkap', message: `Harap isi Hari Kerja untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (data.jamTidur === '' || isNaN(Number(data.jamTidur))) {
+                    showSubmitNotificationModal({ success: false, title: 'Data Driver Belum Lengkap', message: `Harap isi Jumlah Jam Tidur (1x24 jam terakhir) untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (!data.jamPeriksa) {
+                    showSubmitNotificationModal({ success: false, title: 'Data Driver Belum Lengkap', message: `Harap isi Jam Periksa Awal Shift / Jam Kritis untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (!data.ttdPengawas) {
+                    showSubmitNotificationModal({ success: false, title: 'TTD Pengawas Kosong', message: `Harap isi TTD Pengawas pada kotak tanda tangan untuk Driver "${drvName}"!` });
+                    return null;
+                }
+                if (data.kesimpulanFit === 'UNFIT') {
+                    if (!data.tindakanUnfit || !data.tindakanUnfit.trim()) {
+                        showSubmitNotificationModal({ success: false, title: 'Tindak Lanjut UNFIT Kosong', message: `Driver "${drvName}" berstatus UNFIT. Harap isi Tindakan yang Diambil Pengawas & Pekerja!` });
+                        return null;
+                    }
+                    if (!data.jamPemeriksaanUlang) {
+                        showSubmitNotificationModal({ success: false, title: 'Verifikasi Ulang UNFIT Kosong', message: `Driver "${drvName}" berstatus UNFIT. Harap isi Jam Dilakukan Pemeriksaan Ulang!` });
+                        return null;
+                    }
+                    if (!data.ttdPengawasUlang) {
+                        showSubmitNotificationModal({ success: false, title: 'TTD Verifikasi Ulang Kosong', message: `Driver "${drvName}" berstatus UNFIT. Harap isi TTD Pengawas Verifikasi Ulang!` });
+                        return null;
+                    }
+                }
+                results.push({ ...data });
+            }
+            return results;
+        }
+
+        function renderStep3SummaryPreview(entries) {
+            const lokasi = document.getElementById('inpLokasiTest').value.trim();
+            const pengawas = getSelectedPengawasNames();
+            const fitCount = entries.filter(e => e.kesimpulanFit === 'FIT').length;
+            const unfitCount = entries.filter(e => e.kesimpulanFit === 'UNFIT').length;
+
+            document.getElementById('step3SummaryPreview').innerHTML = `
+                <strong style="display:block; font-size:0.8rem; color:var(--primary-dark); text-transform:uppercase; margin-bottom:8px;">
+                    <i class="fa-solid fa-list-check"></i> Ringkasan Pelaporan Fatigue Test Siap Kirim:
+                </strong>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-bottom:10px;">
+                    <div><strong>Tanggal:</strong> ${escapeHtml(formatHariTanggalIndo(getTodayDateString()))}</div>
+                    <div><strong>Lokasi Test:</strong> ${escapeHtml(lokasi)}</div>
+                    <div><strong>Pengawas:</strong> ${escapeHtml(pengawas.join(', '))}</div>
+                    <div><strong>Hasil:</strong> <span class="fit-pill">${fitCount} FIT</span> <span class="unfit-pill">${unfitCount} UNFIT</span></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                    ${entries.map((e, i) => `
+                        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; font-size:0.78rem;">
+                            <strong>${i + 1}. ${escapeHtml(e.namaPekerja)}</strong> (NIK: ${escapeHtml(e.nik)} • ${escapeHtml(e.jabatan)}) —
+                            Tidur: <strong>${escapeHtml(e.jamTidur)} jam</strong> (${escapeHtml(e.lokasiTidur)}) •
+                            Sobriety: <strong>${escapeHtml(e.hasilSobrietyTest)}</strong> •
+                            Kesimpulan: ${e.kesimpulanFit === 'UNFIT' ? `<span class="unfit-pill">UNFIT → Ulang: ${escapeHtml(e.hasilSobrietyUlang)} (${escapeHtml(e.jamPemeriksaanUlang)})</span>` : `<span class="fit-pill">FIT</span>`}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
+            document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
+            document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+            if (tabStatusBtn) tabStatusBtn.classList.toggle('active', tabName === 'status');
+
+            document.getElementById('sectionDashboard').style.display = tabName === 'dashboard' ? 'block' : 'none';
+            document.getElementById('sectionSlide').style.display = tabName === 'slide' ? 'block' : 'none';
+            document.getElementById('sectionLog').style.display = tabName === 'log' ? 'block' : 'none';
+            const secStatus = document.getElementById('sectionStatus');
+            if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
+
+            if (tabName !== 'slide' && autoSlideTimer) stopAutoPlaySlide();
+            renderAllViews();
+        }
+
+        function resetFilters() {
+            if (currentUser.role !== 'PIC') document.getElementById('filterCompany').value = 'ALL';
+            document.getElementById('filterDateStart').value = '';
+            document.getElementById('filterDateEnd').value = '';
+            document.getElementById('filterShiftStatus').value = 'ALL';
+            document.getElementById('filterFitResult').value = 'ALL';
+            document.getElementById('filterReviewStatus').value = 'ALL';
+            document.getElementById('filterKeyword').value = '';
+            const statusFilterEl = document.getElementById('filterCompanyReportStatus');
+            if (statusFilterEl) statusFilterEl.value = 'ALL';
+            currentSlideIndex = 0;
+            renderAllViews();
+        }
+
+        function openFatigueWizardModal(editItem = null) {
+            if (editItem && editItem.status === 'APPROVED') {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Pengiriman / Perubahan Ditolak',
+                    message: 'Data pelaporan Fatigue Test ini sudah berstatus APPROVED dan tidak dapat diubah lagi.',
+                    details: { id: editItem.id, company: editItem.company, time: editItem.time || '-', shiftStatus: editItem.shiftStatus || getItemShiftStatus(editItem) }
+                });
+                return;
+            }
+
+            document.getElementById('fatigueWizardForm').reset();
+            currentEvidenPhotos = [];
+            wizardDriverEntriesMap = {};
+            renderEvidencePreviews();
+            setWizardStepUI(1);
+
+            const todayStr = getTodayDateString();
+            const tglInp = document.getElementById('inpTanggalPelaporan');
+            tglInp.value = todayStr;
+            tglInp.min = todayStr;
+            tglInp.max = todayStr;
+            document.getElementById('dateLockInfoText').innerHTML = `<i class="fa-solid fa-lock"></i> Terkunci di Hari Berjalan: ${formatHariTanggalIndo(todayStr)}`;
+            document.getElementById('inpPerusahaan').value = resolvePicCompanyFromMasterData();
+
+            if (editItem) {
+                document.getElementById('wizardModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Ubah Pelaporan Fatigue Test (${escapeHtml(editItem.id)})`;
+                document.getElementById('editFatigueId').value = editItem.id;
+                document.getElementById('inpLokasiTest').value = editItem.lokasiTest || '';
+                if (Array.isArray(editItem.driverEntries)) {
+                    editItem.driverEntries.forEach(entry => {
+                        if (entry && entry.namaPekerja) wizardDriverEntriesMap[entry.namaPekerja] = { ...entry };
+                    });
+                }
+                populateMasterSelectionBoxes({
+                    pengawas: Array.isArray(editItem.pengawas) ? editItem.pengawas : [],
+                    drivers: Array.isArray(editItem.drivers) ? editItem.drivers : []
+                });
+                currentEvidenPhotos = Array.isArray(editItem.evidenPhotos) ? [...editItem.evidenPhotos] : [];
+                renderEvidencePreviews();
+            } else {
+                document.getElementById('wizardModalTitle').innerHTML = `<i class="fa-solid fa-bed-pulse"></i> Form Input Pelaporan Fatigue Test`;
+                document.getElementById('editFatigueId').value = '';
+                populateMasterSelectionBoxes({ pengawas: [], drivers: [] });
+            }
+
+            openModal('fatigueWizardModal');
+        }
+
+        function handleEvidenceUpload(input) {
+            if (!input.files || input.files.length === 0) return;
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 760;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        currentEvidenPhotos.push(canvas.toDataURL('image/jpeg', 0.65));
+                        renderEvidencePreviews();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        }
+
+        function removeEvidencePhoto(index) {
+            currentEvidenPhotos.splice(index, 1);
+            renderEvidencePreviews();
+        }
+
+        function renderEvidencePreviews() {
+            const grid = document.getElementById('evidenPreviewGrid');
+            grid.innerHTML = currentEvidenPhotos.map((src, idx) => `
+                <div class="preview-item">
+                    <img src="${src}" alt="Eviden ${idx + 1}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;">
+                    <button type="button" class="preview-remove-btn" onclick="removeEvidencePhoto(${idx})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function showSubmitNotificationModal({ success, title, message, details = {} }) {
+            const titleEl = document.getElementById('submitResultTitle');
+            const bodyEl = document.getElementById('submitResultBody');
+
+            if (success) {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#059669;"></i> ${escapeHtml(title || 'Data Berhasil Terkirim')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-success">
+                        <div class="notif-icon-circle" style="background:#059669;"><i class="fa-solid fa-paper-plane"></i></div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">BERHASIL DIKIRIM</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--text-muted); font-weight:700;">ID Laporan</span><strong>${escapeHtml(details.id || '-')}</strong></div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--text-muted); font-weight:700;">Perusahaan &amp; PIC</span><strong>${escapeHtml(details.company || '-')} (${escapeHtml(details.pic || '-')})</strong></div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--text-muted); font-weight:700;">Lokasi Test</span><strong>${escapeHtml(details.lokasiTest || '-')}</strong></div>
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--text-muted); font-weight:700;">Tanggal &amp; Jam Kirim</span><strong>${escapeHtml(details.date || '-')} • ${escapeHtml(details.time || '-')}</strong></div>
+                        <div style="display:flex; justify-content:space-between; padding:6px 0 2px; align-items:center;"><span style="color:var(--text-muted); font-weight:700;">Status Waktu Shift</span>${buildShiftStatusBadge(details.shiftStatus || 'NOT SEND')}</div>
+                    </div>
+                `;
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> ${escapeHtml(title || 'Data Gagal Terkirim')}`;
+                bodyEl.innerHTML = `
+                    <div class="notif-banner-box notif-banner-error">
+                        <div class="notif-icon-circle" style="background:#dc2626;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">DATA TIDAK BERHASIL TERKIRIM</div>
+                            <p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem; color:var(--text-muted);">
+                        Status pengiriman ke akun PIC dan Admin belum diperbarui. Silakan periksa isian form lalu klik <strong>SUBMIT</strong> kembali.
+                    </div>
+                `;
+            }
+            openModal('submitResultModal');
+        }
+
+        async function handleFatigueFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('editFatigueId').value;
+            const tanggalPelaporan = getTodayDateString();
+            const waktuInput = getCurrentTimeHHMM();
+            const perusahaan = resolvePicCompanyFromMasterData();
+            const lokasiTest = document.getElementById('inpLokasiTest').value.trim();
+            const selectedPengawas = getSelectedPengawasNames();
+            const selectedDrivers = getSelectedDriverNames();
+            const shiftStatus = computeShiftStatus(waktuInput, true);
+
+            if (!lokasiTest) {
+                showSubmitNotificationModal({ success: false, title: 'Lokasi Test Kosong', message: 'Harap isi Lokasi Test sebelum melakukan SUBMIT!' });
+                return;
+            }
+            if (selectedPengawas.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Validasi Gagal', message: 'Pilih minimal 1 Nama Pengawas yang terdaftar di Master Data!' });
+                return;
+            }
+            if (selectedDrivers.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Validasi Gagal', message: 'Pilih minimal 1 Nama Driver yang terdaftar di Master Data!' });
+                return;
+            }
+            const driverEntries = collectAndValidateDriverFatigueEntries();
+            if (!driverEntries || driverEntries.length === 0) return;
+            if (currentEvidenPhotos.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Eviden Belum Diupload', message: 'Harap upload minimal 1 foto Eviden Pelaksanaan Fatigue Test sebelum melakukan SUBMIT!' });
+                return;
+            }
+
+            const isUpdate = Boolean(editId);
+            let targetEntry = null;
+
+            if (isUpdate) {
+                const existing = fatigueLogs.find(x => x.id === editId);
+                if (existing && existing.status === 'APPROVED') {
+                    closeModal('fatigueWizardModal');
+                    showSubmitNotificationModal({ success: false, title: 'Data Terkunci', message: 'Data sudah berstatus APPROVED dan tidak dapat diubah.' });
+                    return;
+                }
+                targetEntry = Object.assign({}, existing || {}, {
+                    id: editId,
+                    tanggal: tanggalPelaporan,
+                    hariTanggalLabel: formatHariTanggalIndo(tanggalPelaporan),
+                    time: waktuInput,
+                    shiftStatus,
+                    submittedAt: new Date().toISOString(),
+                    company: perusahaan,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    lokasiTest,
+                    pengawas: [...selectedPengawas],
+                    drivers: [...selectedDrivers],
+                    driverEntries,
+                    evidenPhotos: [...currentEvidenPhotos],
+                    status: 'PENDING',
+                    catatanAdmin: 'Data diperbarui & dikirim oleh PIC. Menunggu review Admin.'
+                });
+                const idx = fatigueLogs.findIndex(x => x.id === editId);
+                if (idx >= 0) fatigueLogs[idx] = targetEntry;
+                else fatigueLogs.unshift(targetEntry);
+            } else {
+                targetEntry = {
+                    id: `FTG-${Date.now().toString().slice(-5)}`,
+                    company: perusahaan,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    tanggal: tanggalPelaporan,
+                    hariTanggalLabel: formatHariTanggalIndo(tanggalPelaporan),
+                    time: waktuInput,
+                    shiftStatus,
+                    submittedAt: new Date().toISOString(),
+                    lokasiTest,
+                    pengawas: [...selectedPengawas],
+                    drivers: [...selectedDrivers],
+                    driverEntries,
+                    evidenPhotos: [...currentEvidenPhotos],
+                    status: 'PENDING',
+                    catatanAdmin: '-'
+                };
+                fatigueLogs.unshift(targetEntry);
+            }
+
+            const btn = document.getElementById('btnSubmitFatigueForm');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim ke Cloud...`;
+
+            try {
+                await saveAndRefresh(targetEntry, false);
+                closeModal('fatigueWizardModal');
+                switchTab('dashboard');
+
+                showSubmitNotificationModal({
+                    success: true,
+                    title: isUpdate ? 'Perubahan Berhasil Terkirim' : 'Pengiriman Berhasil',
+                    message: `Laporan Fatigue Test pada ${formatHariTanggalIndo(tanggalPelaporan)} pukul ${waktuInput} telah ${isUpdate ? 'diperbarui dan ' : ''}terkirim ke cloud (akun PIC & Admin).`,
+                    details: { id: targetEntry.id, company: perusahaan, pic: currentUser.name, lokasiTest, date: tanggalPelaporan, time: waktuInput, shiftStatus }
+                });
+            } catch (err) {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Kirim ke Cloud',
+                    message: err.message || 'Tidak dapat terhubung ke Google Apps Script.'
+                });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function triggerEditFatigue(id) {
+            const target = fatigueLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            openFatigueWizardModal(target);
+        }
+
+        async function deleteFatigueRecord(id) {
+            const target = fatigueLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            if (!confirm(`Hapus laporan Pelaporan Fatigue Test (${target.id})?`)) return;
+
+            const removedObj = { ...target };
+            fatigueLogs = fatigueLogs.filter(x => x.id !== id);
+
+            try {
+                await saveAndRefresh(removedObj, true);
+                const currentShift = getCompanyShiftStatusForDate(removedObj.company, removedObj.tanggal);
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Laporan Dihapus & Tersinkron',
+                    message: `Laporan ${id} berhasil dihapus dari cloud.`,
+                    details: { id: removedObj.id, company: removedObj.company, pic: removedObj.namaPic || removedObj.usernamePic, lokasiTest: removedObj.lokasiTest || '-', date: removedObj.tanggal, time: currentShift.time || '-', shiftStatus: currentShift.status }
+                });
+            } catch (err) {
+                await fetchFatigueLogsFromCloud();
+                renderAllViews();
+                showSubmitNotificationModal({ success: false, title: 'Gagal Hapus Cloud', message: err.message || 'Gagal menghapus data di cloud.' });
+            }
+        }
+
+        async function approveFatigueRecord(id) {
+            const target = fatigueLogs.find(x => x.id === id);
+            if (!target) return;
+            target.status = 'APPROVED';
+            target.catatanAdmin = 'Pelaporan Fatigue Test telah diverifikasi & di-APPROVE Admin.';
+
+            try {
+                await saveAndRefresh(target, false);
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Status APPROVED',
+                    message: `Pelaporan Fatigue Test ${id} telah berstatus APPROVED.`,
+                    details: { id: target.id, company: target.company, pic: target.namaPic || target.usernamePic, lokasiTest: target.lokasiTest || '-', date: target.tanggal, time: extractTimeFromItem(target) || '-', shiftStatus: getItemShiftStatus(target) }
+                });
+            } catch (err) {
+                showSubmitNotificationModal({ success: false, title: 'Gagal Approve Cloud', message: err.message || 'Gagal memperbarui status.' });
+            }
+        }
+
+        function openAdminRevisiModal(id) {
+            const target = fatigueLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            document.getElementById('noteTargetId').value = id;
+            document.getElementById('inpAdminNote').value = '';
+            openModal('adminNoteModal');
+        }
+
+        async function submitAdminRevisiAction(e) {
+            e.preventDefault();
+            const id = document.getElementById('noteTargetId').value;
+            const note = document.getElementById('inpAdminNote').value.trim();
+            const target = fatigueLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            target.status = 'REVISI';
+            target.catatanAdmin = note;
+
+            try {
+                await saveAndRefresh(target, false);
+                closeModal('adminNoteModal');
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Status REVISI Dikirim',
+                    message: `Status pelaporan Fatigue Test ${id} telah diperbarui menjadi REVISI.`,
+                    details: { id: target.id, company: target.company, pic: target.namaPic || target.usernamePic, lokasiTest: target.lokasiTest || '-', date: target.tanggal, time: extractTimeFromItem(target) || '-', shiftStatus: getItemShiftStatus(target) }
+                });
+            } catch (err) {
+                showSubmitNotificationModal({ success: false, title: 'Gagal Kirim Revisi', message: err.message || 'Gagal mengirim revisi ke cloud.' });
+            }
+        }
+
+        function buildRowActions(item) {
+            if (item.status === 'APPROVED') {
+                return `<div class="action-group"><span class="approved-action-pill"><i class="fa-solid fa-circle-check"></i> APPROVED</span><button type="button" class="btn-table btn-detail" onclick="openFatigueDetailModal('${item.id}')"><i class="fa-solid fa-eye"></i> Detail</button></div>`;
+            }
+            let buttons = `<button type="button" class="btn-table btn-detail" onclick="openFatigueDetailModal('${item.id}')"><i class="fa-solid fa-eye"></i> Detail</button>`;
+            if (currentUser.role === 'PIC') {
+                buttons += `<button type="button" class="btn-table btn-edit" onclick="triggerEditFatigue('${item.id}')"><i class="fa-solid fa-pen"></i> Ubah</button><button type="button" class="btn-table btn-delete" onclick="deleteFatigueRecord('${item.id}')"><i class="fa-solid fa-trash"></i> Delete</button>`;
+            } else if (currentUser.role === 'ADMIN') {
+                buttons += `<button type="button" class="btn-table btn-approve" onclick="approveFatigueRecord('${item.id}')"><i class="fa-solid fa-check"></i> Approve</button><button type="button" class="btn-table btn-revisi" onclick="openAdminRevisiModal('${item.id}')"><i class="fa-solid fa-rotate"></i> Revisi</button>`;
+            }
+            return `<div class="action-group">${buttons}</div>`;
+        }
+
+        function getRoleScopedLogs() {
+            if (currentUser.role === 'PIC') {
+                return fatigueLogs.filter(item =>
+                    item && (
+                        item.usernamePic === currentUser.username ||
+                        (item.company || '').toUpperCase() === (currentUser.company || '').toUpperCase()
+                    )
+                );
+            }
+            return fatigueLogs.filter(Boolean);
+        }
+
+        function getFilteredLogs() {
+            const scoped = getRoleScopedLogs();
+            const fComp = document.getElementById('filterCompany').value;
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fShift = document.getElementById('filterShiftStatus').value;
+            const fFit = document.getElementById('filterFitResult').value;
+            const fRev = document.getElementById('filterReviewStatus').value;
+            const fKey = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+            return scoped.filter(item => {
+                if (fComp !== 'ALL' && (item.company || '').toUpperCase() !== fComp.toUpperCase()) return false;
+                if (fDateStart && item.tanggal < fDateStart) return false;
+                if (fDateEnd && item.tanggal > fDateEnd) return false;
+                const itemShift = getItemShiftStatus(item);
+                if (fShift !== 'ALL' && itemShift !== fShift) return false;
+                if (fRev !== 'ALL' && item.status !== fRev) return false;
+
+                const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+                if (fFit === 'FIT' && !entries.some(e => e.kesimpulanFit === 'FIT')) return false;
+                if (fFit === 'UNFIT' && !entries.some(e => e.kesimpulanFit === 'UNFIT')) return false;
+
+                if (fKey) {
+                    const entriesText = entries.map(e => `${e.namaPekerja} ${e.nik} ${e.jabatan} ${e.kesimpulanFit}`).join(' ');
+                    const haystack = [item.id, item.company, item.lokasiTest, item.namaPic, itemShift, ...(item.pengawas || []), ...(item.drivers || []), entriesText].join(' ').toLowerCase();
+                    if (!haystack.includes(fKey)) return false;
+                }
+                return true;
+            });
+        }
+
+        function buildPersonelCell(item) {
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+            return `<div class="unit-pill-list"><div class="unit-pill-item"><div style="font-size:0.75rem; color:#0284c7;"><strong>Pengawas (${pngList.length}):</strong> ${escapeHtml(pngList.join(', ') || '-')}</div><div style="font-size:0.75rem; color:#065f46; margin-top:3px;"><strong>Driver (${drvList.length}):</strong> ${escapeHtml(drvList.join(', ') || '-')}</div></div></div>`;
+        }
+
+        function buildFatigueResultCell(item) {
+            const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+            if (entries.length === 0) return '-';
+            return `<div class="unit-pill-list">${entries.map(e => `<div class="unit-pill-item"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><strong>${escapeHtml(e.namaPekerja)}</strong>${e.kesimpulanFit === 'UNFIT' ? `<span class="unfit-pill">UNFIT</span>` : `<span class="fit-pill">FIT</span>`}</div><div style="font-size:0.73rem; color:var(--text-muted); margin-top:2px;">Tidur: <strong>${escapeHtml(e.jamTidur)}j</strong> (${escapeHtml(e.lokasiTidur)}) • Sobriety: <strong>${escapeHtml(e.hasilSobrietyTest)}</strong> • Periksa: <strong>${escapeHtml(e.jamPeriksa || '-')}</strong></div></div>`).join('')}</div>`;
+        }
+
+        function buildPhotoCell(photos, label) {
+            const list = Array.isArray(photos) ? photos : [];
+            if (list.length === 0) return `<span style="color:#94a3b8; font-size:0.75rem;">-</span>`;
+            return `<div style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">${list.length} Foto ${label}</div><div class="eviden-thumb-row">${list.slice(0, 3).map(src => `<img src="${src}" class="eviden-thumb" onclick="event.stopPropagation(); openPhotoLightbox('${src}')" alt="${label}">`).join('')}</div>`;
+        }
+
+        function buildReviewStatusBadge(status) {
+            let cls = 'badge-pending';
+            if (status === 'APPROVED') cls = 'badge-approved';
+            if (status === 'REVISI') cls = 'badge-revisi';
+            return `<span class="status-badge ${cls}">${escapeHtml(status)}</span>`;
+        }
+
+        function buildCombinedStatusCell(item) {
+            return `<div style="display:flex; flex-direction:column; gap:5px; align-items:flex-start;">${buildShiftStatusBadge(getItemShiftStatus(item))}${buildReviewStatusBadge(item.status)}</div>`;
+        }
+
+        function buildOfficialFatigueFormTableHtml(entries, fallbackPengawas = '') {
+            if (!Array.isArray(entries) || entries.length === 0) {
+                return `<div style="padding:14px; color:var(--text-muted); font-size:0.8rem;">Tidak ada data driver pada laporan ini.</div>`;
+            }
+            const renderSigCell = (sigVal) => {
+                if (sigVal && (sigVal.startsWith('data:image') || sigVal.startsWith('http'))) {
+                    return `<img src="${sigVal}" class="ttd-preview-img" alt="TTD Pengawas">`;
+                }
+                return `<span style="font-size:0.66rem; color:#475569; font-weight:700;">${escapeHtml(sigVal || '-')}</span>`;
+            };
+
+            const rowsHtml = entries.map(e => {
+                const isUnfit = (e.kesimpulanFit || 'FIT').toUpperCase() === 'UNFIT';
+                return `
+                    <tr>
+                        <td style="text-align:left; font-weight:700;">${escapeHtml(e.namaPekerja || '-')}</td>
+                        <td>${escapeHtml(e.nik || '-')}</td>
+                        <td>${escapeHtml(e.jabatan || '-')}</td>
+                        <td>${escapeHtml(e.hariKerja || '-')}</td>
+                        <td><strong>${escapeHtml(e.jamTidur || '-')} Jam</strong><br><small>(${escapeHtml(e.lokasiTidur || '-')})</small></td>
+                        <td>${escapeHtml(e.riwayatTekananDarah || '-')}</td>
+                        <td>${escapeHtml(e.riwayatDiabetes || '-')}</td>
+                        <td>${escapeHtml(e.riwayatJantung || '-')}</td>
+                        <td>${escapeHtml(e.riwayatEpilepsi || '-')}</td>
+                        <td>${escapeHtml(e.rekomendasiKacamata || '-')}</td>
+                        <td>${escapeHtml(e.rekomendasiAlatBantuDengar || '-')}</td>
+                        <td>${escapeHtml(e.pengaruhObatAlkohol || '-')}</td>
+                        <td>${escapeHtml(e.fikiranTenang || '-')}</td>
+                        <td>${escapeHtml(e.tinggalDiMess || '-')}</td>
+                        <td>${escapeHtml(e.tinggalNonMess || '-')}</td>
+                        <td style="font-weight:800; color:${(e.hasilSobrietyTest || '').toUpperCase() === 'UNFIT' ? '#dc2626' : '#059669'};">${escapeHtml(e.hasilSobrietyTest || '-')}</td>
+                        <td>${escapeHtml(e.hasilKacamataAlatBantu || '-')}</td>
+                        <td>${isUnfit ? `<span class="unfit-pill">UNFIT</span>` : `<span class="fit-pill">FIT</span>`}</td>
+                        <td><strong>${escapeHtml(e.jamPeriksa || '-')}</strong></td>
+                        <td style="text-align:left; min-width:120px;">${isUnfit ? escapeHtml(e.tindakanUnfit || '-') : '-'}</td>
+                        <td style="font-weight:700;">${escapeHtml(e.namaPengawas || fallbackPengawas || '-')}</td>
+                        <td>${renderSigCell(e.ttdPengawas)}</td>
+                        <td style="font-weight:800; color:${isUnfit ? ((e.hasilSobrietyUlang || '').toUpperCase() === 'UNFIT' ? '#dc2626' : '#059669') : '#64748b'};">${isUnfit ? escapeHtml(e.hasilSobrietyUlang || '-') : '-'}</td>
+                        <td>${isUnfit ? escapeHtml(e.jamPemeriksaanUlang || '-') : '-'}</td>
+                        <td>${isUnfit ? escapeHtml(e.namaPengawasUlang || '-') : '-'}</td>
+                        <td>${isUnfit ? renderSigCell(e.ttdPengawasUlang) : '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="fatigue-official-scroll">
+                    <table class="fatigue-official-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="th-grey" style="min-width:125px;">Nama Pekerja</th>
+                                <th rowspan="2" class="th-grey" style="min-width:75px;">NIK</th>
+                                <th rowspan="2" class="th-grey" style="min-width:105px;">Jabatan / Pekerjaan<br>(Operator HD / DT / Lainnya)</th>
+                                <th rowspan="2" class="th-grey" style="min-width:85px;">Hari Kerja<br>(Siang ke ... / Malam ke ...)</th>
+                                <th rowspan="2" class="th-grey" style="min-width:95px;">(Jumlah Jam Tidur) 1x24 jam terakhir<br>(Di rumah / di mess)<br>Sebelum Bekerja (jam)</th>
+                                <th colspan="10" class="th-pekerja">WAJIB DIISI OLEH PEKERJA</th>
+                                <th colspan="3" class="th-pengawas">WAJIB DIISI OLEH PENGAWAS LANGSUNG</th>
+                                <th rowspan="2" class="th-grey" style="min-width:70px;">JAM PERIKSA<br>AWAL SHIFT &amp; JAM KRITIS</th>
+                                <th rowspan="2" class="th-grey" style="min-width:125px;">JIKA UNFIT, Tindakan Yang Diambil Pengawas &amp; Pekerja adalah ..</th>
+                                <th rowspan="2" class="th-grey" style="min-width:95px;">NAMA PENGAWAS</th>
+                                <th rowspan="2" class="th-grey" style="min-width:95px;">TTD PENGAWAS</th>
+                                <th colspan="4" class="th-unfit-group">KOLOM YANG WAJIB DIISI OLEH PENGAWAS LANGSUNG JIKA HASIL TEST FATIGUE DI AWAL SHIFT &amp; JAM KRITIS KATEGORI UNFIT</th>
+                            </tr>
+                            <tr>
+                                <th class="th-pekerja">Riwayat Tekanan Darah Tinggi (Hipertensi) / Rendah (Hipotensi)<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Riwayat Diabetes Mellitus<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Riwayat Jantung<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Riwayat Epilepsi/Ayan<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Direkomendasikan Menggunakan Kacamata Hasil MCU<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Direkomendasikan Menggunakan Alat Bantu Dengar Hasil MCU<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Dalam Pengaruh Alkohol/Narkotika/Obat Menyebabkan Kantuk<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Fikiran Tenang/Tidak Ada Beban Fikiran &amp; Siap Fokus Bekerja<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Tinggal Di Mess Perusahaan<br>(Ya/Tidak)</th>
+                                <th class="th-pekerja">Tinggal Non Mess (Di Rumah)<br>(Ya/Tidak)</th>
+                                <th class="th-pengawas">Hasil Sobriety Test<br>(Fit/UNFIT)</th>
+                                <th class="th-pengawas">Hasil Pemeriksaan Kacamata &amp; Alat Bantu Dengar<br>(Dipakai / Tidak)</th>
+                                <th class="th-pengawas">Kesimpulan Karyawan Siap &amp; Fit Untuk Bekerja<br>(FIT/UNFIT)</th>
+                                <th class="th-unfit-group">Hasil Sobriety Test Setelah Karyawan Diistirahatkan &amp; DiTreatment<br>(FIT / UNFIT)</th>
+                                <th class="th-unfit-group">JAM DILAKUKAN PEMERIKSAAN ULANG<br>(VERIFIKASI ULANG PASCA UNFIT)</th>
+                                <th class="th-unfit-group">NAMA PENGAWAS</th>
+                                <th class="th-unfit-group">TTD PENGAWAS</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderAllViews() {
+            const scoped = getRoleScopedLogs();
+            const filtered = getFilteredLogs();
+            const todayStr = getTodayDateString();
+            const todayShift = getCompanyShiftStatusForDate(resolvePicCompanyFromMasterData(), todayStr);
+
+            let totalDriver = 0, totalFit = 0, totalUnfit = 0;
+            filtered.forEach(item => {
+                const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+                totalDriver += entries.length || (Array.isArray(item.drivers) ? item.drivers.length : 0);
+                totalFit += entries.filter(e => e.kesimpulanFit === 'FIT').length;
+                totalUnfit += entries.filter(e => e.kesimpulanFit === 'UNFIT').length;
+            });
+
+            document.getElementById('kpiTotalLaporan').innerText = filtered.length;
+            document.getElementById('kpiTotalDriver').innerText = totalDriver;
+            document.getElementById('kpiTotalFit').innerText = totalFit;
+            document.getElementById('kpiTotalUnfit').innerText = totalUnfit;
+
+            const activeQueue = filtered.filter(i => i.status !== 'APPROVED');
+            document.getElementById('badgeQueueCount').innerText = scoped.filter(i => i.status !== 'APPROVED').length;
+            document.getElementById('badgeSlideCount').innerText = filtered.length;
+            document.getElementById('badgeLogCount').innerText = scoped.length;
+
+            const qBody = document.getElementById('dashboardQueueBody');
+            if (activeQueue.length === 0) {
+                qBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:var(--text-muted);"><div style="margin-bottom:8px;">${buildShiftStatusBadge(todayShift.status)}</div>Belum ada laporan Fatigue Test aktif pada antrean review saat ini.<br><small>Status awal shift pada tanggal berjalan (${escapeHtml(todayStr)}) adalah <strong>NOT SEND</strong> hingga laporan dikirim.</small></td></tr>`;
+            } else {
+                qBody.innerHTML = activeQueue.map(item => {
+                    const jamStr = extractTimeFromItem(item) || '-';
+                    return `<tr style="cursor:pointer;" onclick="openFatigueDetailModal('${item.id}')"><td><strong>${escapeHtml(item.tanggal)}</strong> • <span style="color:#0284c7; font-weight:800;">${escapeHtml(jamStr)}</span><div style="font-size:0.71rem; color:#059669; font-weight:800; margin-top:2px;">${escapeHtml(item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal))}</div></td><td><strong>${escapeHtml(item.company)}</strong><br><span style="font-size:0.74rem; color:#0284c7; font-weight:700;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.lokasiTest || '-')}</span></td><td>${buildPersonelCell(item)}</td><td style="max-width:290px;">${buildFatigueResultCell(item)}</td><td>${buildPhotoCell(item.evidenPhotos, 'Fatigue')}</td><td>${buildCombinedStatusCell(item)}</td><td onclick="event.stopPropagation()">${buildRowActions(item)}</td></tr>`;
+                }).join('');
+            }
+
+            renderVisualSlideView(filtered);
+
+            const logBody = document.getElementById('logHistoryBody');
+            if (filtered.length === 0) {
+                logBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px 16px; color:var(--text-muted);">Tidak ada data Log History Pelaporan Fatigue Test yang sesuai dengan filter.</td></tr>`;
+            } else {
+                logBody.innerHTML = filtered.map(item => {
+                    const jamStr = extractTimeFromItem(item) || '-';
+                    return `<tr style="cursor:pointer;" onclick="openFatigueDetailModal('${item.id}')"><td><strong>${escapeHtml(item.id)}</strong><br><small>${escapeHtml(item.tanggal)} • <strong>${escapeHtml(jamStr)}</strong></small><div style="font-size:0.71rem; color:#059669; font-weight:800;">${escapeHtml(item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal))}</div></td><td><strong>${escapeHtml(item.company)}</strong><br><span style="font-size:0.74rem; color:#0284c7; font-weight:700;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.lokasiTest || '-')}</span></td><td>${buildPersonelCell(item)}</td><td style="max-width:290px;">${buildFatigueResultCell(item)}</td><td>${buildPhotoCell(item.evidenPhotos, 'Fatigue')}</td><td>${buildCombinedStatusCell(item)}</td><td onclick="event.stopPropagation()">${buildRowActions(item)}</td></tr>`;
+                }).join('');
+            }
+
+            if (currentUser.role === 'ADMIN') renderCompanyStatusTable();
+        }
+
+        function renderCompanyStatusTable() {
+            const tbody = document.getElementById('companyStatusTableBody');
+            if (!tbody) return;
+            const todayStr = getTodayDateString();
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fComp = document.getElementById('filterCompany').value;
+            const fShift = document.getElementById('filterShiftStatus').value;
+            const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
+
+            const groupedPics = getMergedPicListByCompany();
+            const companyMap = new Map();
+
+            groupedPics.forEach((picLabels, compKey) => {
+                companyMap.set(compKey, {
+                    company: compKey,
+                    pics: [...picLabels],
+                    pic: `${picLabels.length} PIC: ${picLabels.join(', ')}`
+                });
+            });
+
+            REGISTERED_COMPANIES.forEach(c => {
+                const key = (c.company || '').toUpperCase().trim();
+                if (key && !companyMap.has(key)) companyMap.set(key, { company: key, pics: [c.pic], pic: c.pic });
+            });
+
+            fatigueLogs.forEach(log => {
+                const key = (log.company || '').toUpperCase().trim();
+                if (!key) return;
+                const logPic = log.namaPic ? `${log.namaPic}${log.usernamePic ? ` (${log.usernamePic})` : ''}` : (log.usernamePic || '');
+                if (!companyMap.has(key)) {
+                    companyMap.set(key, { company: key, pics: logPic ? [logPic] : [], pic: logPic || '-' });
+                } else if (logPic) {
+                    const existing = companyMap.get(key);
+                    if (!existing.pics.includes(logPic)) {
+                        existing.pics.push(logPic);
+                        existing.pic = `${existing.pics.length} PIC: ${existing.pics.join(', ')}`;
+                    }
+                }
+            });
+
+            const getLogTimestampMs = (log) => {
+                const isoCandidates = [log.submittedAt, log.updatedAt, log.createdAt];
+                for (const raw of isoCandidates) {
+                    if (!raw) continue;
+                    const parsed = Date.parse(raw);
+                    if (!isNaN(parsed)) return parsed;
+                }
+                const datePart = (log.tanggal || '').slice(0, 10);
+                const timePart = extractTimeFromItem(log) || '00:00';
+                const fallback = Date.parse(`${datePart}T${timePart}:00`);
+                return isNaN(fallback) ? 0 : fallback;
+            };
+
+            let rows = Array.from(companyMap.values()).map(item => {
+                const matchingLogs = fatigueLogs
+                    .filter(l => {
+                        if ((l.company || '').toUpperCase() !== item.company) return false;
+                        if (fDateStart && l.tanggal < fDateStart) return false;
+                        if (fDateEnd && l.tanggal > fDateEnd) return false;
+                        return true;
+                    })
+                    .sort((a, b) => getLogTimestampMs(b) - getLogTimestampMs(a));
+
+                const latestLog = matchingLogs[0] || null;
+                const hasReported = matchingLogs.length > 0;
+                let totalDrivers = 0, fitCount = 0, unfitCount = 0;
+                matchingLogs.forEach(l => {
+                    const entries = Array.isArray(l.driverEntries) ? l.driverEntries : [];
+                    totalDrivers += entries.length || (Array.isArray(l.drivers) ? l.drivers.length : 0);
+                    fitCount += entries.filter(e => e.kesimpulanFit === 'FIT').length;
+                    unfitCount += entries.filter(e => e.kesimpulanFit === 'UNFIT').length;
+                });
+                const shiftInfo = getCompanyShiftStatusForDate(item.company, todayStr);
+                const lastUploader = latestLog
+                    ? `${latestLog.namaPic || latestLog.usernamePic || '-'}${latestLog.usernamePic && latestLog.namaPic ? ` (${latestLog.usernamePic})` : ''}`
+                    : '-';
+
+                return {
+                    ...item,
+                    lastUploader,
+                    count: matchingLogs.length,
+                    totalDrivers,
+                    fitCount,
+                    unfitCount,
+                    latestReport: latestLog ? `${latestLog.tanggal} (${extractTimeFromItem(latestLog) || '-'})` : '-',
+                    hasReported,
+                    shiftStatus: shiftInfo.status,
+                    shiftTime: shiftInfo.time
+                };
+            });
+
+            if (fComp !== 'ALL') rows = rows.filter(r => r.company === fComp.toUpperCase());
+            if (fShift !== 'ALL') rows = rows.filter(r => r.shiftStatus === fShift);
+            const reportedCount = rows.filter(r => r.hasReported).length;
+            const badgeStatus = document.getElementById('badgeStatusCount');
+            if (badgeStatus) badgeStatus.innerText = `${reportedCount}/${rows.length}`;
+            if (fReportStatus === 'SUDAH') rows = rows.filter(r => r.hasReported);
+            else if (fReportStatus === 'BELUM') rows = rows.filter(r => !r.hasReported);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px 16px; color:var(--text-muted);">Tidak ada data perusahaan yang sesuai dengan filter status pelaporan.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((r, idx) => `<tr><td><strong>${idx + 1}</strong></td><td><strong>${escapeHtml(r.company)}</strong></td><td>${r.hasReported ? `<strong>${escapeHtml(r.lastUploader)}</strong>` : `<span style="color:var(--text-muted);">-</span>`}</td><td><strong>${r.count}</strong> Laporan</td><td><strong>${r.totalDrivers}</strong> Driver (<span style="color:#059669; font-weight:800;">${r.fitCount} FIT</span> / <span style="color:#dc2626; font-weight:800;">${r.unfitCount} UNFIT</span>)</td><td>${escapeHtml(r.latestReport)}</td><td>${buildShiftStatusBadge(r.shiftStatus)}${r.shiftTime ? `<div style="font-size:0.69rem; color:var(--text-muted); margin-top:2px;">Jam: ${escapeHtml(r.shiftTime)}</div>` : ''}</td><td>${r.hasReported ? `<span class="status-badge badge-approved"><i class="fa-solid fa-circle-check"></i> SUDAH MELAPORKAN</span>` : `<span class="status-badge badge-belum"><i class="fa-solid fa-circle-xmark"></i> BELUM MELAPORKAN (NOT SEND)</span>`}</td></tr>`).join('');
+        }
+
+        function renderVisualSlideView(filteredList) {
+            const canvas = document.getElementById('slideCanvasContainer');
+            const dotsEl = document.getElementById('slideDotsContainer');
+            const posLabel = document.getElementById('slidePositionLabel');
+
+            if (!filteredList || filteredList.length === 0) {
+                posLabel.innerText = 'Slide 0 dari 0';
+                dotsEl.innerHTML = '';
+                canvas.innerHTML = `<div style="text-align:center; padding:65px 20px; color:var(--text-muted);"><i class="fa-solid fa-tv" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:12px; display:block;"></i><strong style="font-size:1rem; color:var(--text-dark);">Belum Ada Data Slide Pelaporan Fatigue Test</strong></div>`;
+                return;
+            }
+            if (currentSlideIndex >= filteredList.length) currentSlideIndex = 0;
+            if (currentSlideIndex < 0) currentSlideIndex = filteredList.length - 1;
+
+            const item = filteredList[currentSlideIndex];
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+            const evidenList = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+            const shiftSt = getItemShiftStatus(item);
+            const jamStr = extractTimeFromItem(item) || '-';
+            const fitCount = entries.filter(e => e.kesimpulanFit === 'FIT').length;
+            const unfitCount = entries.filter(e => e.kesimpulanFit === 'UNFIT').length;
+
+            posLabel.innerText = `Slide ${currentSlideIndex + 1} dari ${filteredList.length}`;
+            canvas.innerHTML = `
+                <div class="slide-header-bar">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+                            <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">${escapeHtml(item.id)}</span>
+                            <span style="background:#e0f2fe; color:#0369a1; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">${escapeHtml(item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal))} • Jam ${escapeHtml(jamStr)}</span>
+                            ${buildShiftStatusBadge(shiftSt)}
+                            ${buildReviewStatusBadge(item.status)}
+                        </div>
+                        <h2 style="font-size:1.18rem; font-weight:800; color:var(--primary-dark);">${escapeHtml(item.company)} — Formulir Pemeriksaan Fatigue Test</h2>
+                        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;"><i class="fa-solid fa-location-dot" style="color:#0284c7;"></i> Lokasi Test: <strong>${escapeHtml(item.lokasiTest || '-')}</strong> &nbsp;|&nbsp; <i class="fa-solid fa-user-shield" style="color:#059669;"></i> Pengawas: <strong>${escapeHtml(pngList.join(', ') || '-')}</strong> &nbsp;|&nbsp; <i class="fa-solid fa-user-check"></i> PIC: <strong>${escapeHtml(item.namaPic || item.usernamePic)}</strong></div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <div style="background:#d1fae5; border:1px solid #6ee7b7; padding:8px 14px; border-radius:12px; text-align:center;"><span style="display:block; font-size:0.68rem; font-weight:800; color:#065f46;">FIT</span><strong style="font-size:1.25rem; color:#059669;">${fitCount}</strong></div>
+                        <div style="background:#fee2e2; border:1px solid #fca5a5; padding:8px 14px; border-radius:12px; text-align:center;"><span style="display:block; font-size:0.68rem; font-weight:800; color:#991b1b;">UNFIT</span><strong style="font-size:1.25rem; color:#dc2626;">${unfitCount}</strong></div>
+                    </div>
+                </div>
+                ${buildOfficialFatigueFormTableHtml(entries, pngList[0] || '')}
+                <div class="slide-evidence-box">
+                    <h4><i class="fa-solid fa-camera" style="color:var(--primary-mid);"></i> Dokumentasi Eviden Pelaksanaan Fatigue Test (${evidenList.length} Foto)</h4>
+                    <div class="slide-photo-grid">${evidenList.map(src => `<img src="${src}" onclick="openPhotoLightbox('${src}')" alt="Eviden Fatigue">`).join('')}</div>
+                </div>
+            `;
+            dotsEl.innerHTML = filteredList.map((_, idx) => `<div class="slide-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})"></div>`).join('');
+        }
+
+        function prevSlide() { const f = getFilteredLogs(); if (!f.length) return; currentSlideIndex = (currentSlideIndex - 1 + f.length) % f.length; renderVisualSlideView(f); }
+        function nextSlide() { const f = getFilteredLogs(); if (!f.length) return; currentSlideIndex = (currentSlideIndex + 1) % f.length; renderVisualSlideView(f); }
+        function goToSlide(idx) { currentSlideIndex = idx; renderVisualSlideView(getFilteredLogs()); }
+        function toggleAutoPlaySlide() {
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (autoSlideTimer) stopAutoPlaySlide();
+            else { autoSlideTimer = setInterval(nextSlide, 5000); btn.innerHTML = `<i class="fa-solid fa-pause"></i> Stop Auto`; }
+        }
+        function stopAutoPlaySlide() {
+            clearInterval(autoSlideTimer); autoSlideTimer = null;
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-play"></i> Auto Slide`;
+        }
+
+        function openDownloadVisualModal() {
+            if (currentUser.role !== 'ADMIN') return;
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Data Kosong', message: 'Tidak ada data laporan Fatigue Test yang tersedia untuk didownload pada filter saat ini.' });
+                return;
+            }
+            selectDownloadFormat('PDF');
+            document.getElementById('chkSelectAllCompanies').checked = true;
+            const companyCounts = {};
+            getMergedPicListByCompany().forEach((_, comp) => { companyCounts[comp] = 0; });
+            filtered.forEach(item => { const c = (item.company || 'LAINNYA').toUpperCase().trim(); companyCounts[c] = (companyCounts[c] || 0) + 1; });
+            document.getElementById('downloadCompanyChecklist').innerHTML = Object.keys(companyCounts).map(comp => `<label class="company-check-row"><span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);"><input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllCompaniesCheckbox()" style="accent-color:#059669; width:16px; height:16px;">${escapeHtml(comp)}</span><span class="tab-count-pill" style="background:#e2e8f0; color:#0f172a;">${companyCounts[comp]} Laporan</span></label>`).join('');
+            openModal('downloadVisualModal');
+        }
+
+        function selectDownloadFormat(fmt) {
+            Array.from(document.getElementsByName('dlFormatType')).forEach(r => { r.checked = (r.value === fmt); });
+            document.getElementById('cardFormatPdf').classList.toggle('selected', fmt === 'PDF');
+            document.getElementById('cardFormatExcel').classList.toggle('selected', fmt === 'EXCEL');
+        }
+
+        function toggleAllDownloadCompanies(masterChk) { document.querySelectorAll('.dl-company-chk').forEach(chk => { chk.checked = masterChk.checked; }); }
+        function syncSelectAllCompaniesCheckbox() {
+            const all = Array.from(document.querySelectorAll('.dl-company-chk'));
+            const master = document.getElementById('chkSelectAllCompanies');
+            if (master && all.length > 0) master.checked = all.every(c => c.checked);
+        }
+        function getSelectedDownloadFormat() { const s = Array.from(document.getElementsByName('dlFormatType')).find(r => r.checked); return s ? s.value : 'PDF'; }
+        function getSelectedDownloadCompanies() { return Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value); }
+
+        async function executeVisualDownload() {
+            const formatType = getSelectedDownloadFormat();
+            const selectedCompanies = getSelectedDownloadCompanies();
+            if (selectedCompanies.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Pilihan Perusahaan Kosong', message: 'Pilih minimal 1 perusahaan terlebih dahulu sebelum melakukan download!' });
+                return;
+            }
+            const recordsToExport = getFilteredLogs().filter(item => selectedCompanies.includes((item.company || '').toUpperCase()));
+            if (recordsToExport.length === 0) {
+                showSubmitNotificationModal({ success: false, title: 'Data Tidak Ditemukan', message: 'Tidak ada data laporan untuk perusahaan yang dipilih.' });
+                return;
+            }
+            const btn = document.getElementById('btnExecuteDownload');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+            try {
+                if (formatType === 'PDF') await generateVisualPdfReport(recordsToExport, selectedCompanies);
+                else await generateVisualExcelReport(recordsToExport, selectedCompanies);
+                closeModal('downloadVisualModal');
+            } catch (err) {
+                alert('Terjadi kesalahan saat membuat file download: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function getImageDimensions(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve({ width: img.naturalWidth || 4, height: img.naturalHeight || 3, ok: true });
+                img.onerror = () => resolve({ width: 4, height: 3, ok: false });
+                img.src = dataUrl;
+            });
+        }
+
+        async function generateVisualPdfReport(records, selectedCompanies) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 8;
+            const contentWidth = pageWidth - margin * 2;
+            let y = 10;
+
+            doc.setFillColor(6, 78, 59);
+            doc.rect(0, 0, pageWidth, 21, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text('FORMULIR PEMERIKSAAN FATIGUE TEST', margin, 9);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(`Perusahaan: ${selectedCompanies.join(', ')}  |  Dicetak: ${new Date().toLocaleString('id-ID')}  |  Total Laporan: ${records.length}`, margin, 15.5);
+
+            for (let idx = 0; idx < records.length; idx++) {
+                const item = records[idx];
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const shiftSt = getItemShiftStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+
+                doc.addPage();
+                y = 12;
+
+                doc.setFillColor(240, 253, 244);
+                doc.setDrawColor(16, 185, 129);
+                doc.roundedRect(margin, y, contentWidth, 11, 1.5, 1.5, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.setTextColor(6, 78, 59);
+                doc.text(`${idx + 1}. ${item.id} — ${item.company} | Lokasi Test: ${item.lokasiTest || '-'}`, margin + 3, y + 4.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(30, 41, 59);
+                doc.text(`Tanggal: ${item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal)} (${jamStr}) | Status Shift: ${shiftSt} | Status Review: ${item.status} | Pengawas: ${pngList.join(', ') || '-'}`, margin + 3, y + 8.8);
+                y += 14;
+
+                const tableHead = [
+                    [
+                        { content: 'Nama Pekerja', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'NIK', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'Jabatan /\nPekerjaan', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'Hari\nKerja', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'Jam Tidur\n1x24j\n(Lokasi)', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'WAJIB DIISI OLEH PEKERJA', colSpan: 10, styles: { fillColor: [216, 228, 188] } },
+                        { content: 'WAJIB DIISI PENGAWAS', colSpan: 3, styles: { fillColor: [255, 192, 0] } },
+                        { content: 'Jam\nPeriksa', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'JIKA UNFIT,\nTindakan Diambil', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'Nama\nPengawas', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'TTD\nPengawas', rowSpan: 2, styles: { fillColor: [217, 217, 217] } },
+                        { content: 'VERIFIKASI ULANG JIKA KATEGORI UNFIT', colSpan: 4, styles: { fillColor: [146, 208, 80] } }
+                    ],
+                    [
+                        { content: 'Tek.\nDarah', styles: { fillColor: [216, 228, 188] } }, { content: 'Diab-\netes', styles: { fillColor: [216, 228, 188] } },
+                        { content: 'Jan-\ntung', styles: { fillColor: [216, 228, 188] } }, { content: 'Epi-\nlepsi', styles: { fillColor: [216, 228, 188] } },
+                        { content: 'Kaca-\nmata', styles: { fillColor: [216, 228, 188] } }, { content: 'Alat\nDengar', styles: { fillColor: [216, 228, 188] } },
+                        { content: 'Obat/\nAlkoh', styles: { fillColor: [216, 228, 188] } }, { content: 'Fikiran\nTenang', styles: { fillColor: [216, 228, 188] } },
+                        { content: 'Di\nMess', styles: { fillColor: [216, 228, 188] } }, { content: 'Non\nMess', styles: { fillColor: [216, 228, 188] } },
+                        { content: 'Sobriety\nTest', styles: { fillColor: [255, 192, 0] } }, { content: 'Kcmta/\nDengar', styles: { fillColor: [255, 192, 0] } },
+                        { content: 'Kesim-\npulan', styles: { fillColor: [255, 192, 0] } },
+                        { content: 'Sobriety\nUlang', styles: { fillColor: [146, 208, 80] } }, { content: 'Jam\nUlang', styles: { fillColor: [146, 208, 80] } },
+                        { content: 'Pengawas\nUlang', styles: { fillColor: [146, 208, 80] } }, { content: 'TTD\nUlang', styles: { fillColor: [146, 208, 80] } }
+                    ]
+                ];
+
+                const tableBody = entries.map(e => {
+                    const isUnfit = (e.kesimpulanFit || 'FIT').toUpperCase() === 'UNFIT';
+                    return [
+                        e.namaPekerja || '-', e.nik || '-', e.jabatan || '-', e.hariKerja || '-', `${e.jamTidur || '-'}j\n(${e.lokasiTidur || '-'})`,
+                        e.riwayatTekananDarah || '-', e.riwayatDiabetes || '-', e.riwayatJantung || '-', e.riwayatEpilepsi || '-', e.rekomendasiKacamata || '-',
+                        e.rekomendasiAlatBantuDengar || '-', e.pengaruhObatAlkohol || '-', e.fikiranTenang || '-', e.tinggalDiMess || '-', e.tinggalNonMess || '-',
+                        e.hasilSobrietyTest || '-', e.hasilKacamataAlatBantu || '-', e.kesimpulanFit || '-', e.jamPeriksa || '-',
+                        isUnfit ? (e.tindakanUnfit || '-') : '-', e.namaPengawas || pngList[0] || '-', '',
+                        isUnfit ? (e.hasilSobrietyUlang || '-') : '-', isUnfit ? (e.jamPemeriksaanUlang || '-') : '-', isUnfit ? (e.namaPengawasUlang || '-') : '-', ''
+                    ];
+                });
+
+                doc.autoTable({
+                    startY: y,
+                    margin: { left: margin, right: margin },
+                    head: tableHead,
+                    body: tableBody,
+                    theme: 'grid',
+                    styles: { font: 'helvetica', fontSize: 5.5, cellPadding: 1.1, lineColor: [51, 65, 85], lineWidth: 0.15, textColor: [15, 23, 42], halign: 'center', valign: 'middle', overflow: 'linebreak' },
+                    headStyles: { fontStyle: 'bold', fontSize: 5.2, textColor: [15, 23, 42], halign: 'center', valign: 'middle' },
+                    bodyStyles: { minCellHeight: 11 }
+                });
+                y = doc.lastAutoTable.finalY + 6;
+
+                if (photos.length > 0) {
+                    if (y + 46 > pageHeight - 10) { doc.addPage(); y = 12; }
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(6, 78, 59);
+                    doc.text(`DOKUMENTASI EVIDEN PELAKSANAAN FATIGUE TEST (${photos.length} Foto):`, margin, y);
+                    y += 4;
+                    const colCount = 4, gap = 4, cellW = (contentWidth - gap * (colCount - 1)) / colCount, maxImgH = 38;
+                    let col = 0, rowMaxH = 0;
+                    for (let pIdx = 0; pIdx < photos.length; pIdx++) {
+                        const dataUrl = photos[pIdx];
+                        const dim = await getImageDimensions(dataUrl);
+                        if (!dim.ok) continue;
+                        const ratio = dim.width / dim.height;
+                        let drawW = cellW, drawH = drawW / ratio;
+                        if (drawH > maxImgH) { drawH = maxImgH; drawW = drawH * ratio; }
+                        if (col === 0 && y + maxImgH + 6 > pageHeight - 8) { doc.addPage(); y = 12; }
+                        const xPos = margin + col * (cellW + gap);
+                        const fmt = dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+                        try { doc.setDrawColor(203, 213, 225); doc.rect(xPos, y, drawW, drawH); doc.addImage(dataUrl, fmt, xPos, y, drawW, drawH); rowMaxH = Math.max(rowMaxH, drawH); } catch (e) {}
+                        col++;
+                        if (col >= colCount) { col = 0; y += rowMaxH + 4; rowMaxH = 0; }
+                    }
+                }
+            }
+            doc.deletePage(1);
+            const fileCompanySlug = selectedCompanies.length === 1 ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_') : 'Multi_Perusahaan';
+            doc.save(`Pelaporan_Fatigue_${fileCompanySlug}_${getTodayDateString()}.pdf`);
+        }
+
+        async function generateVisualExcelReport(records, selectedCompanies) {
+            const rows = [];
+            let rowNo = 1;
+            records.forEach(item => {
+                const entries = Array.isArray(item.driverEntries) && item.driverEntries.length > 0 ? item.driverEntries : [{}];
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const shiftSt = getItemShiftStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+                entries.forEach(e => {
+                    rows.push({
+                        'No': rowNo++,
+                        'ID Laporan': item.id || '-',
+                        'Tanggal Pelaporan': item.tanggal || '-',
+                        'Jam Kirim': jamStr,
+                        'Perusahaan': item.company || '-',
+                        'Lokasi Test': item.lokasiTest || '-',
+                        'Status Waktu Shift': shiftSt,
+                        'Nama Pekerja (Driver)': e.namaPekerja || '-',
+                        'NIK': e.nik || '-',
+                        'Jabatan / Pekerjaan': e.jabatan || '-',
+                        'Hari Kerja': e.hariKerja || '-',
+                        'Jumlah Jam Tidur (1x24 Jam)': e.jamTidur || '-',
+                        'Lokasi Tidur Sebelum Bekerja': e.lokasiTidur || '-',
+                        'Riwayat Tekanan Darah Tinggi/Rendah': e.riwayatTekananDarah || '-',
+                        'Riwayat Diabetes Mellitus': e.riwayatDiabetes || '-',
+                        'Riwayat Jantung': e.riwayatJantung || '-',
+                        'Riwayat Epilepsi/Ayan': e.riwayatEpilepsi || '-',
+                        'Direkomendasikan Kacamata MCU': e.rekomendasiKacamata || '-',
+                        'Direkomendasikan Alat Bantu Dengar MCU': e.rekomendasiAlatBantuDengar || '-',
+                        'Dalam Pengaruh Alkohol/Narkotika/Obat Kantuk': e.pengaruhObatAlkohol || '-',
+                        'Fikiran Tenang & Siap Mental': e.fikiranTenang || '-',
+                        'Tinggal Di Mess Perusahaan': e.tinggalDiMess || '-',
+                        'Tinggal Non Mess (Di Rumah)': e.tinggalNonMess || '-',
+                        'Hasil Sobriety Test': e.hasilSobrietyTest || '-',
+                        'Hasil Pemeriksaan Kacamata & Alat Bantu Dengar': e.hasilKacamataAlatBantu || '-',
+                        'Kesimpulan Siap & Fit Bekerja': e.kesimpulanFit || '-',
+                        'Jam Periksa Awal Shift & Jam Kritis': e.jamPeriksa || '-',
+                        'Tindakan Jika UNFIT': e.tindakanUnfit || '-',
+                        'Nama Pengawas': e.namaPengawas || (item.pengawas || []).join(', ') || '-',
+                        'TTD Pengawas': e.ttdPengawas ? (String(e.ttdPengawas).startsWith('http') ? e.ttdPengawas : 'Terlampir (TTD Digital)') : '-',
+                        'Hasil Sobriety Test Ulang (Pasca UNFIT)': e.kesimpulanFit === 'UNFIT' ? (e.hasilSobrietyUlang || '-') : '-',
+                        'Jam Pemeriksaan Ulang (Pasca UNFIT)': e.kesimpulanFit === 'UNFIT' ? (e.jamPemeriksaanUlang || '-') : '-',
+                        'Nama Pengawas Ulang': e.kesimpulanFit === 'UNFIT' ? (e.namaPengawasUlang || '-') : '-',
+                        'TTD Pengawas Ulang': e.kesimpulanFit === 'UNFIT' && e.ttdPengawasUlang ? (String(e.ttdPengawasUlang).startsWith('http') ? e.ttdPengawasUlang : 'Terlampir (TTD Digital)') : '-',
+                        'Status Review Admin': item.status || '-',
+                        'Link Foto Eviden': photos.join(' ; ') || '-'
+                    });
+                });
+            });
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Pelaporan Fatigue');
+            const fileCompanySlug = selectedCompanies.length === 1 ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_') : 'Multi_Perusahaan';
+            XLSX.writeFile(workbook, `Pelaporan_Fatigue_${fileCompanySlug}_${getTodayDateString()}.xlsx`);
+        }
+
+        function openFatigueDetailModal(id) {
+            const item = fatigueLogs.find(x => x.id === id);
+            if (!item) return;
+            const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+            const entries = Array.isArray(item.driverEntries) ? item.driverEntries : [];
+            const evidenList = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+            const shiftSt = getItemShiftStatus(item);
+            const jamStr = extractTimeFromItem(item) || '-';
+
+            document.getElementById('fatigueDetailContent').innerHTML = `
+                <div class="detail-row"><div class="detail-label">ID Laporan</div><div class="detail-val"><strong>${escapeHtml(item.id)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Tanggal &amp; Jam Kirim</div><div class="detail-val"><strong>${escapeHtml(item.tanggal)} • ${escapeHtml(jamStr)}</strong> (${escapeHtml(item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal))})</div></div>
+                <div class="detail-row"><div class="detail-label">Status Waktu Shift</div><div class="detail-val">${buildShiftStatusBadge(shiftSt)}</div></div>
+                <div class="detail-row"><div class="detail-label">Perusahaan</div><div class="detail-val"><strong>${escapeHtml(item.company)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Lokasi Test</div><div class="detail-val"><strong>${escapeHtml(item.lokasiTest || '-')}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">PIC Pelapor</div><div class="detail-val">${escapeHtml(item.namaPic || item.usernamePic)}</div></div>
+                <div class="detail-row"><div class="detail-label">Nama Pengawas (${pngList.length})</div><div class="detail-val"><strong>${escapeHtml(pngList.join(', ') || '-')}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Status Review</div><div class="detail-val">${buildReviewStatusBadge(item.status)}</div></div>
+                <div class="detail-row"><div class="detail-label">Catatan Admin</div><div class="detail-val">${escapeHtml(item.catatanAdmin || '-')}</div></div>
+                <div style="margin-top:16px;"><strong style="font-size:0.8rem; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:10px;"><i class="fa-solid fa-table"></i> Tabel Formulir Pemeriksaan Fatigue Test (${entries.length} Driver)</strong>${buildOfficialFatigueFormTableHtml(entries, pngList[0] || '')}</div>
+                <div style="margin-top:16px;"><strong style="font-size:0.8rem; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:8px;"><i class="fa-solid fa-camera"></i> Eviden Pelaksanaan Fatigue Test (${evidenList.length} Foto)</strong><div class="preview-grid">${evidenList.map(src => `<div class="preview-item"><img src="${src}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;" alt="Eviden Fatigue"></div>`).join('')}</div></div>
+            `;
+            openModal('fatigueDetailModal');
+        }
+
+        function openPhotoLightbox(src) { document.getElementById('lightboxImgEl').src = src; document.getElementById('photoLightboxModal').style.display = 'flex'; }
+        function closePhotoLightbox() { document.getElementById('photoLightboxModal').style.display = 'none'; document.getElementById('lightboxImgEl').src = ''; }
+        function openModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'flex'; }
+        function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,4172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspeksi dan Observasi Dermaga - #SIAGASALINGMENJAGA</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF & SheetJS (XLSX) untuk Download Langsung ke Perangkat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #064e3b;
+            --primary-mid: #059669;
+            --primary-light: #10b981;
+            --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
+            --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --info: #0284c7;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 24px 38px -8px rgba(15, 23, 42, 0.14);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            padding: 24px 28px;
+            min-height: 100vh;
+        }
+
+        /* HEADER PAGE */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-title-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--primary-mid);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .page-title h1 {
+            font-size: 1.38rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+        }
+
+        .page-title p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--gradient-btn);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.22);
+        }
+
+        .btn-action:hover {
+            background: var(--gradient-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 11px 18px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* WEEKLY BANNER INFO */
+        .weekly-rule-bar {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+            border: 1px solid #a7f3d0;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #065f46;
+        }
+
+        .weekly-pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .wk-pill {
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 0.71rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .wk-ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .wk-late-y { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .wk-late-r { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .wk-na { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        /* SUB MENU TABS */
+        .sub-menu-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid transparent;
+            background: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: #f0fdf4;
+            color: var(--primary-dark);
+        }
+
+        .tab-btn.active {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: var(--primary-dark);
+        }
+
+        .tab-count-pill {
+            background: var(--primary-mid);
+            color: var(--white);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        /* FILTER BAR */
+        .filter-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            outline: none;
+            background: var(--white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .filter-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        /* KPI CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .kpi-info strong {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        /* TABLE STYLES */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--white);
+            margin-bottom: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.83rem;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary-dark);
+            padding: 13px 14px;
+            font-weight: 800;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* TABEL OBSERVASI DI DALAM FORM SECTION 2 */
+        .obs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            background: var(--white);
+        }
+
+        .obs-table th {
+            background: #eff6ff;
+            color: #1e3a8a;
+            padding: 10px 10px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            border: 1px solid #bfdbfe;
+            text-transform: uppercase;
+        }
+
+        .obs-table td {
+            padding: 9px 10px;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+            background: var(--white);
+        }
+
+        .obs-checklist-popover {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 10px;
+            max-height: 175px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .obs-chk-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            font-size: 0.75rem;
+            line-height: 1.35;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 3px 4px;
+            border-radius: 6px;
+        }
+
+        .obs-chk-label:hover {
+            background: #ecfdf5;
+        }
+
+        .obs-chk-label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: var(--primary-mid);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .btn-add-row {
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1.5px dashed #0284c7;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-add-row:hover {
+            background: #dbeafe;
+        }
+
+        .btn-remove-row {
+            padding: 6px 9px;
+            border: none;
+            border-radius: 7px;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-remove-row:hover {
+            background: #fecaca;
+        }
+
+        /* BADGES & PILLS */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-revisi { background: #e0f2fe; color: #0284c7; }
+        .badge-belum { background: #fee2e2; color: #dc2626; }
+        .badge-late-kuning { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .badge-late-merah { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .badge-na { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .type-badge-gabungan {
+            background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .cond-baik {
+            background: #d1fae5;
+            color: #065f46;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .cond-ringan {
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .cond-unsafe {
+            background: #fee2e2;
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .approved-action-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #d1fae5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-table {
+            padding: 6px 11px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-detail { background: #475569; color: white; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-revisi { background: #0284c7; color: white; }
+        .btn-edit { background: #f59e0b; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-table:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        /* EVIDENCE THUMBNAILS IN TABLE */
+        .eviden-thumb-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .eviden-thumb {
+            width: 56px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .eviden-thumb:hover {
+            transform: scale(1.08);
+            border-color: var(--primary-mid);
+        }
+
+        /* DISPLAY VISUAL SLIDE */
+        .slide-stage-wrapper {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 24px;
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 22px;
+        }
+
+        .slide-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .slide-counter-badge {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .slide-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-slide {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-slide:hover {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: #34d399;
+        }
+
+        .btn-slide-download {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-slide-download:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        }
+
+        .slide-card-canvas {
+            background: var(--white);
+            color: var(--text-dark);
+            border-radius: 18px;
+            padding: 26px;
+            min-height: 410px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .slide-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .slide-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .slide-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slide-dot.active {
+            width: 26px;
+            border-radius: 10px;
+            background: #10b981;
+        }
+
+        .slide-metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .slide-metric-box {
+            border-radius: 12px;
+            padding: 11px 12px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+        }
+
+        .slide-metric-box span {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .slide-metric-box strong {
+            font-size: 1.02rem;
+            font-weight: 800;
+        }
+
+        .slide-photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .slide-photo-grid img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            cursor: zoom-in;
+        }
+
+        /* DOWNLOAD POPUP OPTIONS */
+        .format-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .format-choice-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+
+        .format-choice-card:hover {
+            border-color: var(--primary-mid);
+        }
+
+        .format-choice-card.selected {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+        }
+
+        .company-checklist-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .company-check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .company-check-row:last-child {
+            border-bottom: none;
+        }
+
+        .company-check-row:hover {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        /* POP-UP MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 980px;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--shadow-lg);
+            max-height: 94vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        /* STEPPER INDICATOR 2 SECTION OTOMATIS */
+        .wizard-step-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .wizard-step-pill {
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .wizard-step-pill.active {
+            border-color: var(--primary-mid);
+            background: #ecfdf5;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+        }
+
+        .wizard-step-pill.completed {
+            border-color: #6ee7b7;
+            background: #f0fdf4;
+        }
+
+        .wsp-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--primary-mid);
+            font-weight: 800;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d1fae5;
+            flex-shrink: 0;
+        }
+
+        .wizard-step-pill.active .wsp-num,
+        .wizard-step-pill.completed .wsp-num {
+            background: var(--primary-mid);
+            color: var(--white);
+        }
+
+        .wsp-info strong {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .wsp-info span {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .section-divider-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+            color: #ffffff;
+            padding: 11px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.83rem;
+            outline: none;
+            background: var(--white);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .week-lock-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* CHECKLIST MASTER DATA (PENGAWAS) & KOMPONEN DERMAGA */
+        .master-checklist-grid,
+        .dock-checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 9px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            max-height: 185px;
+            overflow-y: auto;
+        }
+
+        .master-chk-item,
+        .dock-chk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 10px;
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.81rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .master-chk-item:hover,
+        .dock-chk-item:hover {
+            border-color: var(--primary-light);
+            background: #f0fdf4;
+        }
+
+        .master-chk-item input[type="checkbox"],
+        .dock-chk-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-mid);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            height: 76px;
+            background: #0f172a;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove-btn {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(239, 68, 68, 0.92);
+            color: white;
+            font-size: 0.68rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-row {
+            display: flex;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 9px 0;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+
+        .detail-label {
+            width: 235px;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .detail-val {
+            flex: 1;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        /* ================================================================
+           POP UP PERINGATAN (BERHASIL / GAGAL / VALIDASI) SELALU DI DEPAN (z-index: 99999)
+        ================================================================= */
+        .alert-front-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.76);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+
+        .alert-front-card {
+            background: var(--white);
+            width: 100%;
+            max-width: 460px;
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            box-shadow: 0 28px 50px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            animation: popScaleIn 0.22s ease-out;
+        }
+
+        @keyframes popScaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .alert-front-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            margin: 0 auto 14px auto;
+        }
+
+        .alert-front-icon.success {
+            background: #d1fae5;
+            color: #059669;
+            border: 1.5px solid #6ee7b7;
+        }
+
+        .alert-front-icon.error {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1.5px solid #fca5a5;
+        }
+
+        .alert-front-icon.warning {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1.5px solid #fcd34d;
+        }
+
+        /* LIGHTBOX PREVIEW FOTO */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            padding: 20px;
+        }
+
+        .lightbox-box {
+            max-width: 92vw;
+            max-height: 90vh;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lightbox-box img {
+            max-width: 88vw;
+            max-height: 78vh;
+            object-fit: contain;
+            border-radius: 10px;
+            background: #0f172a;
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 16px 14px; }
+            .wizard-step-bar { grid-template-columns: 1fr; }
+            .slide-grid-2 { grid-template-columns: 1fr; }
+            .format-choice-grid { grid-template-columns: 1fr; }
+            .slide-metrics-row { grid-template-columns: 1fr; }
+            .btn-action { width: 100%; }
+            .detail-row { flex-direction: column; gap: 4px; }
+            .detail-label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================
+         POP UP PERINGATAN TERDEPAN (BERHASIL / GAGAL / VALIDASI - Z-INDEX 99999)
+    =========================================================== -->
+    <div class="alert-front-overlay" id="frontNotificationModal" onclick="if(event.target === this) closeFrontNotification()">
+        <div class="alert-front-card" id="frontNotificationCard">
+            <div class="alert-front-icon success" id="frontNotifIcon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <span id="frontNotifBadge" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:4px 12px; border-radius:20px; font-size:0.73rem; font-weight:800; text-transform:uppercase;">
+                NOTIFIKASI PELAPORAN
+            </span>
+            <h3 id="frontNotifTitle" style="font-size:1.15rem; font-weight:800; color:var(--text-dark); margin-top:12px;">
+                Laporan Berhasil Dikirim
+            </h3>
+            <p id="frontNotifMessage" style="font-size:0.84rem; color:var(--text-muted); margin-top:8px; line-height:1.55;">
+                Data pelaporan telah tersimpan.
+            </p>
+            <div id="frontNotifMeta" style="margin-top:12px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.78rem; color:var(--text-dark); text-align:left; display:none;"></div>
+            <button type="button" class="btn-action" id="frontNotifBtn" style="width:100%; margin-top:18px; justify-content:center;" onclick="closeFrontNotification()">
+                <i class="fa-solid fa-check"></i> Mengerti / Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- KONTEN UTAMA HALAMAN DERMAGA -->
+    <div id="mainDermagaApp">
+        <!-- HEADER PAGE -->
+        <div class="page-header">
+            <div class="page-title">
+                <div class="page-title-icon">
+                    <i class="fa-solid fa-anchor"></i>
+                </div>
+                <div>
+                    <h1>INSPEKSI DAN OBSERVASI DERMAGA</h1>
+                    <p id="headerSubInfo">Pengawasan Fasilitas Dermaga & Transportasi Air (Weekly Report) — #SIAGASALINGMENJAGA</p>
+                </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-action" id="btnOpenDermagaModal" style="display:none;" onclick="openDermagaReportModal()">
+                    <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+                </button>
+            </div>
+        </div>
+
+        <!-- INFO SKEMA JAM & STATUS WEEKLY -->
+        <div class="weekly-rule-bar">
+            <div style="display:flex; align-items:center; gap:8px; font-weight:700;">
+                <i class="fa-solid fa-clock" style="font-size:1rem;"></i>
+                <span>Skema Pelaporan Weekly (Batas Akhir: Rabu Pukul 17:00 WITA):</span>
+            </div>
+            <div class="weekly-pill-group">
+                <span class="wk-pill wk-ok"><i class="fa-solid fa-check"></i> OK (&le; Rabu 17:00)</span>
+                <span class="wk-pill wk-late-y"><i class="fa-solid fa-clock"></i> LATE (KUNING) (Rabu &gt; 17:00 - 23:59)</span>
+                <span class="wk-pill wk-late-r"><i class="fa-solid fa-triangle-exclamation"></i> LATE MERAH (Kamis - Minggu)</span>
+                <span class="wk-pill wk-na"><i class="fa-solid fa-ban"></i> N/A (Lewat Minggu 23:59)</span>
+            </div>
+        </div>
+
+        <!-- SUB MENU TABS -->
+        <div class="sub-menu-tabs">
+            <button type="button" class="tab-btn active" id="tabDashboardBtn" onclick="switchTab('dashboard')">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span id="lblDashboardTab">Dashboard PIC</span>
+                <span class="tab-count-pill" id="badgeQueueCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" id="tabSlideBtn" onclick="switchTab('slide')">
+                <i class="fa-solid fa-tv"></i> Display Visual Slide
+                <span class="tab-count-pill" style="background:#0284c7;" id="badgeSlideCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" id="tabLogBtn" onclick="switchTab('log')">
+                <i class="fa-solid fa-clock-rotate-left"></i> Log History Data
+                <span class="tab-count-pill" style="background:#475569;" id="badgeLogCount">0</span>
+            </button>
+            <button type="button" class="tab-btn" id="tabStatusBtn" style="display:none;" onclick="switchTab('status')">
+                <i class="fa-solid fa-building-circle-check"></i> Status Pelaporan Perusahaan
+                <span class="tab-count-pill" style="background:#d97706;" id="badgeStatusCount">0</span>
+            </button>
+        </div>
+
+        <!-- FILTER GLOBAL -->
+        <div class="filter-container">
+            <div class="filter-group">
+                <label><i class="fa-solid fa-ship"></i> Jenis Transportasi</label>
+                <select id="filterTransportType" class="filter-control" onchange="renderAllViews()">
+                    <option value="ALL">-- Semua Transportasi --</option>
+                    <option value="Speed Boat">Speed Boat</option>
+                    <option value="Ketinting">Ketinting</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-solid fa-location-dot"></i> Site Dermaga</label>
+                <select id="filterSite" class="filter-control" onchange="renderAllViews()">
+                    <option value="ALL">-- Semua Site (SMO, LMO, BMO 1) --</option>
+                    <option value="SMO">SMO</option>
+                    <option value="LMO">LMO</option>
+                    <option value="BMO 1">BMO 1</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-solid fa-building"></i> Perusahaan</label>
+                <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
+                    <option value="ALL">-- Semua Perusahaan --</option>
+                    <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                    <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
+                    <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-regular fa-calendar"></i> Dari Tanggal</label>
+                <input type="date" id="filterDateStart" class="filter-control" onchange="renderAllViews()">
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-regular fa-calendar-check"></i> Sampai Tanggal</label>
+                <input type="date" id="filterDateEnd" class="filter-control" onchange="renderAllViews()">
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-solid fa-filter"></i> Status Review</label>
+                <select id="filterReviewStatus" class="filter-control" onchange="renderAllViews()">
+                    <option value="ALL">-- Semua Status --</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="APPROVED">APPROVED</option>
+                    <option value="REVISI">REVISI</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fa-solid fa-magnifying-glass"></i> Kata Kunci</label>
+                <input type="text" id="filterKeyword" class="filter-control" placeholder="No Lambung, Pengawas, Motoris..." onkeyup="renderAllViews()">
+            </div>
+
+            <div class="filter-group">
+                <button type="button" class="btn-secondary" style="height:38px;" onclick="resetFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             SUB MENU 1: DASHBOARD PIC ATAU ADMIN (ANTREAN AKTIF)
+        =========================================================== -->
+        <div id="sectionDashboard">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-ship"></i></div>
+                    <div class="kpi-info"><span>Total Laporan Weekly</span><strong id="kpiTotalAll">0</strong></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#d1fae5; color:#065f46;"><i class="fa-solid fa-gauge"></i></div>
+                    <div class="kpi-info"><span>Unit Speed Boat</span><strong id="kpiTotalSpeedBoat">0</strong></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#eff6ff; color:#1d4ed8;"><i class="fa-solid fa-ferry"></i></div>
+                    <div class="kpi-info"><span>Unit Ketinting</span><strong id="kpiTotalKetinting">0</strong></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#fef3c7; color:#d97706;"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="kpi-info"><span>Menunggu Review</span><strong id="kpiPending">0</strong></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="kpi-info"><span>Laporan Approved</span><strong id="kpiApproved">0</strong></div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                    <i class="fa-solid fa-list-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                    Log Inspeksi & Observasi Dermaga (Weekly Report)
+                </h3>
+                <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">
+                    *Laporan yang di-Approve otomatis berpindah ke Log History Data & tampil di Display Visual Slide
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TANGGAL & JAM PELAPORAN</th>
+                            <th>STATUS WEEKLY</th>
+                            <th>SITE & PERUSAHAAN</th>
+                            <th>PENGAWAS & MOTORIS</th>
+                            <th>HASIL INSPEKSI & OBSERVASI</th>
+                            <th>EVIDEN FOTO</th>
+                            <th>STATUS REVIEW</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboardQueueBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             SUB MENU 2: DISPLAY VISUAL SLIDE
+        =========================================================== -->
+        <div id="sectionSlide" style="display:none;">
+            <div class="slide-stage-wrapper">
+                <div class="slide-toolbar">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span class="slide-counter-badge" id="slideCounterLabel">Slide 0 dari 0</span>
+                        <span style="font-size:0.82rem; color:#cbd5e1; font-weight:600;">
+                            Evaluasi Inspeksi & Observasi Transportasi Air (Weekly)
+                        </span>
+                    </div>
+
+                    <div class="slide-controls">
+                        <button type="button" class="btn-slide btn-slide-download" id="btnAdminVisualDownload" style="display:none;" onclick="openDownloadVisualModal()">
+                            <i class="fa-solid fa-download"></i> Download
+                        </button>
+                        <button type="button" class="btn-slide" onclick="prevSlide()">
+                            <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                        </button>
+                        <button type="button" class="btn-slide" id="btnAutoPlaySlide" onclick="toggleAutoPlaySlide()">
+                            <i class="fa-solid fa-play"></i> Auto Slide
+                        </button>
+                        <button type="button" class="btn-slide" onclick="nextSlide()">
+                            Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="slide-card-canvas" id="visualSlideContainer"></div>
+                <div class="slide-dots" id="slideDotsContainer"></div>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             SUB MENU 3: LOG HISTORY DATA
+        =========================================================== -->
+        <div id="sectionLog" style="display:none;">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID, TANGGAL & JAM PELAPORAN</th>
+                            <th>STATUS WEEKLY</th>
+                            <th>SITE & PERUSAHAAN</th>
+                            <th>PENGAWAS & MOTORIS</th>
+                            <th>DETAIL INSPEKSI & OBSERVASI</th>
+                            <th>EVIDEN FOTO</th>
+                            <th>STATUS REVIEW</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             SUB MENU 4 (KHUSUS ADMIN): STATUS PELAPORAN PERUSAHAAN
+        =========================================================== -->
+        <div id="sectionStatus" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; background:var(--bg-light); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                <div>
+                    <h3 style="font-size:1rem; font-weight:800; color:var(--primary-dark);">
+                        <i class="fa-solid fa-building-circle-check" style="color:var(--primary-mid); margin-right:6px;"></i>
+                        Monitoring Kelengkapan Laporan Weekly Dermaga Perusahaan
+                    </h3>
+                    <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
+                        Skema Weekly: OK (&le; Rabu 17:00), LATE (KUNING) (Rabu &gt; 17:00 - 23:59), LATE MERAH (Kamis - Minggu), N/A (Lewat Minggu 23:59)
+                    </p>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <label style="font-size:0.74rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filter Status Weekly:</label>
+                    <select id="filterCompanyReportStatus" class="filter-control" style="width:240px;" onchange="renderCompanyStatusTable()">
+                        <option value="ALL">-- Semua Status --</option>
+                        <option value="OK">OK</option>
+                        <option value="LATE (KUNING)">LATE (KUNING)</option>
+                        <option value="LATE MERAH">LATE MERAH</option>
+                        <option value="N/A">N/A / BELUM MELAPORKAN</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">NO</th>
+                            <th>NAMA PERUSAHAAN</th>
+                            <th>PIC TERDAFTAR</th>
+                            <th>JUMLAH LAPORAN</th>
+                            <th>WAKTU PELAPORAN TERAKHIR</th>
+                            <th>STATUS WEEKLY</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companyStatusTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         POP UP DOWNLOAD VISUAL DISPLAY (KHUSUS ADMIN)
+    =========================================================== -->
+    <div class="modal-overlay" id="downloadVisualModal" onclick="if(event.target === this) closeModal('downloadVisualModal')">
+        <div class="modal-card" style="max-width:600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-arrow-down"></i> Download Laporan Transportasi Air</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('downloadVisualModal')"></i>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label>1. Pilih Format File Download <span style="color:#ef4444;">*</span></label>
+                    <div class="format-choice-grid">
+                        <label class="format-choice-card selected" id="cardFormatPdf" onclick="selectDownloadFormat('PDF')">
+                            <input type="radio" name="dlFormatType" value="PDF" checked style="accent-color:#059669; width:17px; height:17px;">
+                            <div>
+                                <strong style="display:block; font-size:0.88rem; color:#dc2626;"><i class="fa-solid fa-file-pdf"></i> File PDF (.pdf)</strong>
+                            </div>
+                        </label>
+                        <label class="format-choice-card" id="cardFormatExcel" onclick="selectDownloadFormat('EXCEL')">
+                            <input type="radio" name="dlFormatType" value="EXCEL" style="accent-color:#059669; width:17px; height:17px;">
+                            <div>
+                                <strong style="display:block; font-size:0.88rem; color:#059669;"><i class="fa-solid fa-file-excel"></i> File Excel (.xlsx)</strong>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <label style="margin-bottom:0;">2. Pilih Perusahaan yang Digabung ke File <span style="color:#ef4444;">*</span></label>
+                        <label style="font-size:0.76rem; font-weight:800; color:var(--primary-mid); cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-transform:none;">
+                            <input type="checkbox" id="chkSelectAllCompanies" checked onchange="toggleAllDownloadCompanies(this)" style="accent-color:#059669; width:15px; height:15px;">
+                            Pilih Semuanya
+                        </label>
+                    </div>
+
+                    <div class="company-checklist-box" id="downloadCompanyChecklist"></div>
+                </div>
+
+                <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:10px; padding:11px 13px; font-size:0.76rem; color:#065f46; margin-bottom:8px;">
+                    <i class="fa-solid fa-circle-info" style="margin-right:5px;"></i>
+                    <strong>Catatan Download:</strong>
+                    <ul style="margin-left:18px; margin-top:4px; line-height:1.45;">
+                        <li>Data yang terunduh sesuai filter, periode, dan status verifikasi saat ini.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('downloadVisualModal')">Batal</button>
+                <button type="button" class="btn-action" id="btnExecuteDownload" onclick="executeVisualDownload()">
+                    <i class="fa-solid fa-download"></i> Download Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         POP UP PELAPORAN DERMAGA (SECTION 1 INSPEKSI -> SECTION 2 TABEL OBSERVASI)
+    =========================================================== -->
+    <div class="modal-overlay" id="dermagaReportModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="dermagaModalTitle"><i class="fa-solid fa-anchor"></i> Input Pelaporan Inspeksi & Observasi Dermaga</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('dermagaReportModal')"></i>
+            </div>
+
+            <!-- STEP INDICATOR OTOMATIS 2 TAHAP -->
+            <div class="wizard-step-bar">
+                <div class="wizard-step-pill active" id="stepPill1">
+                    <div class="wsp-num">1</div>
+                    <div class="wsp-info">
+                        <strong>Section 1: Inspeksi Dermaga</strong>
+                        <span>Struktur dermaga, pengawas & kondisi</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step-pill" id="stepPill2">
+                    <div class="wsp-num">2</div>
+                    <div class="wsp-info">
+                        <strong>Section 2: Observasi Dermaga</strong>
+                        <span>Tabel jenis, no lambung, motoris, observasi, catatan & eviden</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="dermagaReportForm" onsubmit="handleDermagaFormSubmit(event)" novalidate>
+                <input type="hidden" id="editDermagaId">
+                <datalist id="vesselHullList"></datalist>
+                <datalist id="motorisMasterList"></datalist>
+              
+                <!-- ====================================================
+                     SECTION 1: PELAPORAN INSPEKSI DERMAGA
+                ===================================================== -->
+                <div id="sectionStep1Inspeksi">
+                    <div class="section-divider-banner">
+                        <span><i class="fa-solid fa-helmet-safety" style="margin-right:6px;"></i> SECTION 1 — PELAPORAN INSPEKSI DERMAGA</span>
+                        <span style="font-size:0.74rem; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:20px;">Tahap 1 dari 2</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="inpTanggalPelaporan">Tanggal Pelaporan <span style="color:#ef4444;">*</span></label>
+                            <input type="date" id="inpTanggalPelaporan" class="form-control" onchange="syncWeekFromReportingDate()">
+                            <div class="week-lock-hint" id="weekLockInfoText">
+                                <i class="fa-solid fa-calendar-check"></i> Tanggal Pelaporan Hari Berjalan
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inpWeekBerjalan">Week & Jam Pelaporan <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="inpWeekBerjalan" class="form-control" readonly style="background:#f1f5f9; font-weight:800; color:var(--primary-dark);">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inpSiteDermaga">Site Dermaga <span style="color:#ef4444;">*</span></label>
+                            <select id="inpSiteDermaga" class="form-control">
+                                <option value="SMO">SMO</option>
+                                <option value="LMO">LMO</option>
+                                <option value="BMO 1">BMO 1</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nama Pengawas (Master Data DATA.HTML) <span style="color:#ef4444;">*</span></label>
+                        <div class="master-checklist-grid" id="boxPengawas"></div>
+                        <div id="pengawasMasterHint" style="font-size:0.72rem; color:#065f46; font-weight:700; margin-top:5px;">
+                            <i class="fa-solid fa-database"></i> Terhubung langsung dengan Master Data Pengawas (DATA.HTML)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Komponen / Area Struktur Dermaga (Checklist Box) <span style="color:#ef4444;">*</span></label>
+                        <div class="dock-checklist-grid" id="dockChecklistContainer"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inpKomponenManual">Komponen / Area Struktur Dermaga (Input Manual)</label>
+                        <input type="text" id="inpKomponenManual" class="form-control" placeholder="Ketik manual komponen spesifik atau catatan tambahan area struktur dermaga...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inpKondisiPemeriksaan">Kondisi Hasil Pemeriksaan <span style="color:#ef4444;">*</span></label>
+                        <select id="inpKondisiPemeriksaan" class="form-control">
+                            <option value="Baik">Baik</option>
+                            <option value="Rusak Ringan">Rusak Ringan</option>
+                            <option value="Unsafe Condition">Unsafe Condition</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" onclick="closeModal('dermagaReportModal')">Batal</button>
+                        <button type="button" class="btn-action" onclick="proceedToSection2Observasi()">
+                            Lanjut ke Observasi Dermaga <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ====================================================
+                     SECTION 2: PELAPORAN OBSERVASI DERMAGA (BENTUK TABEL)
+                     URUTAN KOLOM: JENIS | NO LAMBUNG UNIT | MOTORIS | HASIL OBSERVASI | CATATAN | EVIDEN
+                ===================================================== -->
+                <div id="sectionStep2Observasi" style="display:none;">
+                    <div class="section-divider-banner" style="background:linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);">
+                        <span><i class="fa-solid fa-ferry" style="margin-right:6px;"></i> SECTION 2 — PELAPORAN OBSERVASI DERMAGA</span>
+                        <span style="font-size:0.74rem; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:20px;">Tahap 2 dari 2</span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#1e3a8a;">
+                            <i class="fa-solid fa-table"></i> Tabel Observasi Transportasi Air & Dermaga
+                        </span>
+                        <button type="button" class="btn-add-row" onclick="addObservasiTableRow()">
+                            <i class="fa-solid fa-plus"></i> Tambah Baris Unit
+                        </button>
+                    </div>
+
+                    <div class="table-responsive" style="margin-bottom:16px;">
+                        <table class="obs-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:125px;">JENIS <span style="color:#ef4444;">*</span></th>
+                                    <th style="width:135px;">NO LAMBUNG UNIT <span style="color:#ef4444;">*</span></th>
+                                    <th style="width:150px;">MOTORIS <span style="color:#ef4444;">*</span></th>
+                                    <th style="min-width:255px;">HASIL OBSERVASI (10 ITEM) <span style="color:#ef4444;">*</span></th>
+                                    <th style="width:155px;">CATATAN</th>
+                                    <th style="width:170px;">EVIDEN <span style="color:#ef4444;">*</span></th>
+                                    <th style="width:46px; text-align:center;">HPS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="observasiTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="modal-footer" style="justify-content:space-between;">
+                        <button type="button" class="btn-secondary" onclick="backToSection1Inspeksi()">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali ke Inspeksi Dermaga
+                        </button>
+                        <button type="submit" class="btn-action" style="padding:12px 26px;">
+                            <i class="fa-solid fa-paper-plane"></i> SUBMIT
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         POP UP DETAIL LENGKAP LAPORAN DERMAGA
+    =========================================================== -->
+    <div class="modal-overlay" id="dermagaDetailModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-lines"></i> Detail Pelaporan Inspeksi & Observasi Dermaga</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('dermagaDetailModal')"></i>
+            </div>
+            <div id="dermagaDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CATATAN REVISI ADMIN -->
+    <div class="modal-overlay" id="adminNoteModal">
+        <div class="modal-card" style="max-width:480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-rotate"></i> Instruksi Revisi Admin</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; color:var(--text-muted);" onclick="closeModal('adminNoteModal')"></i>
+            </div>
+            <form onsubmit="submitAdminRevisiAction(event)">
+                <input type="hidden" id="noteTargetId">
+                <div class="form-group">
+                    <label>CATATAN REVISI UNTUK PIC <span style="color:#ef4444;">*</span></label>
+                    <textarea id="inpAdminNote" class="form-control" rows="4" placeholder="Tuliskan bagian pelaporan dermaga yang perlu diperbaiki..." required></textarea>
+                </div>
+                <button type="submit" class="btn-action" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim Status Revisi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX MODAL UNTUK PERBESAR FOTO -->
+    <div class="lightbox-overlay" id="photoLightboxModal" onclick="closePhotoLightbox()">
+        <div class="lightbox-box" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.85rem; color:var(--primary-dark);">Pratinjau Gambar Bukti Dokumentasi Lapangan</strong>
+                <button type="button" class="btn-table btn-delete" onclick="closePhotoLightbox()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <img id="lightboxImgEl" src="" alt="Bukti Dokumentasi Dermaga">
+        </div>
+    </div>
+
+    <script>
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'DERMAGA';
+        const CLOUD_MASTER_SHEET_NAME = 'MASTER_DATA';
+
+        // DAFTAR CHECKLIST KOMPONEN / AREA STRUKTUR DERMAGA (SECTION 1)
+        const DOCK_STRUCTURE_COMPONENTS = [
+            'Ponton / Dermaga Apung & Pelampung',
+            'Ramp Door / Gangway / Jembatan Akses',
+            'Railing / Pagar Pengaman Tepi Dermaga',
+            'Bollard / Tambatan Tali Kapal & Ketinting',
+            'Fender / Bantalan Sandar Dermaga',
+            'Lantai Pijakan & Anti-Slip Deck',
+            'Lampu Penerangan Dermaga & Reflektor',
+            'Lifebuoy / Ring Pelampung & Alat Keselamatan',
+            'Rambu Keselamatan & Papan Kapasitas Dermaga',
+            'Tangga Naik / Turun Penumpang'
+        ];
+
+        // 10 ITEM HASIL OBSERVASI DERMAGA & TRANSPORTASI AIR (SECTION 2)
+        const DOCK_OBSERVATION_CHECKLIST = [
+            '1. Life Jacket / Jaket Pelampung tersedia & layak pakai',
+            '2. Ring Buoy / Alat Apung darurat siap & mudah dijangkau',
+            '3. Mesin / Motor Tempel & Propeler beroperasi normal',
+            '4. Bahan Bakar (BBM) cukup & aman tanpa kebocoran',
+            '5. Lampu Navigasi & Klakson / Sinyal suara berfungsi',
+            '6. Kapasitas Penumpang & Barang sesuai batas aman',
+            '7. APAR / P3K / Dayung cadangan & Tali tambat lengkap',
+            '8. Proses Naik / Turun (Embarkasi & Debarkasi) tertib & aman',
+            '9. Kondisi Cuaca, Arus & Gelombang aman dioperasikan',
+            '10. Motoris memiliki lisensi/kewenangan & memakai APD lengkap'
+        ];
+
+        // DAFTAR PERUSAHAAN & PIC TERDAFTAR UNTUK MONITORING KELENGKAPAN PELAPORAN WEEKLY
+        const REGISTERED_COMPANIES = [
+            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
+            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
+            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
+        ];
+
+        // RESOLVE SESI USER AKTIF (SELARAS DENGAN DATA.HTML)
+        function resolveSessionUser() {
+            const defaultUser = {
+                role: 'PIC',
+                company: 'PT MAJAU INTI JAYA',
+                name: 'Adil Mursidi Goran',
+                username: 'ODJ39'
+            };
+            try {
+                if (window.parent && window.parent !== window && window.parent.currentUser) {
+                    return Object.assign({}, defaultUser, window.parent.currentUser);
+                }
+            } catch (e) {}
+            try {
+                const rawSession = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+                if (rawSession) {
+                    return Object.assign({}, defaultUser, JSON.parse(rawSession));
+                }
+            } catch (e) {}
+            return defaultUser;
+        }
+
+        const currentUser = resolveSessionUser();
+
+        // STORAGE UTAMA INSPEKSI & OBSERVASI DERMAGA (ONLINE CLOUD)
+        let dermagaLogs = [];
+        let masterLogsCache = [];
+        let isCloudSyncing = false;
+
+        let registeredPengawasRecords = [];
+        let registeredPengawasNames = [];
+        let registeredDriverNames = [];
+        let obsRowCounter = 0;
+        let obsRowPhotosMap = {};
+        let currentSlideIndex = 0;
+        let autoSlideTimer = null;
+
+        function normalizeLogsPayload(data) {
+            if (Array.isArray(data)) return data.filter(Boolean);
+            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
+            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            return [];
+        }
+
+        async function cloudRequest(payload, sheetName = CLOUD_SHEET_NAME) {
+            const response = await fetch(CLOUD_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
+            return text ? JSON.parse(text) : {};
+        }
+
+        async function fetchDermagaLogsFromCloud() {
+            if (isCloudSyncing) return;
+            isCloudSyncing = true;
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                dermagaLogs = normalizeLogsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error (DERMAGA):', err);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        async function fetchMasterLogsFromCloud() {
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_MASTER_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                masterLogsCache = normalizeLogsPayload(json);
+            } catch (err) {
+                console.error('Cloud fetch error (MASTER_DATA):', err);
+            }
+        }
+
+        async function upsertCloudLog(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function deleteCloudLog(id) {
+            await cloudRequest({
+                action: 'delete',
+                id: id
+            }, CLOUD_SHEET_NAME);
+        }
+
+        function notifyParentMonitoringRefresh() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // POP UP PERINGATAN TERDEPAN (BERHASIL / GAGAL / VALIDASI - Z-INDEX 99999)
+        // =========================================================================
+        function showFrontNotification({ type = 'success', badge = 'NOTIFIKASI', title = '', message = '', metaHtml = '' }) {
+            const overlay = document.getElementById('frontNotificationModal');
+            const iconBox = document.getElementById('frontNotifIcon');
+            const badgeEl = document.getElementById('frontNotifBadge');
+            const titleEl = document.getElementById('frontNotifTitle');
+            const msgEl = document.getElementById('frontNotifMessage');
+            const metaEl = document.getElementById('frontNotifMeta');
+            const btnEl = document.getElementById('frontNotifBtn');
+
+            iconBox.className = `alert-front-icon ${type}`;
+            if (type === 'error') {
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+                badgeEl.style.background = '#fee2e2';
+                badgeEl.style.color = '#b91c1c';
+                badgeEl.style.borderColor = '#fca5a5';
+                btnEl.style.background = 'linear-gradient(135deg, #b91c1c 0%, #ef4444 100%)';
+            } else if (type === 'warning') {
+                iconBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                badgeEl.style.background = '#fef3c7';
+                badgeEl.style.color = '#b45309';
+                badgeEl.style.borderColor = '#fcd34d';
+                btnEl.style.background = 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)';
+            } else {
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                badgeEl.style.background = '#ecfdf5';
+                badgeEl.style.color = '#065f46';
+                badgeEl.style.borderColor = '#a7f3d0';
+                btnEl.style.background = 'var(--gradient-btn)';
+            }
+
+            badgeEl.innerText = badge;
+            titleEl.innerText = title;
+            msgEl.innerHTML = message;
+
+            if (metaHtml) {
+                metaEl.innerHTML = metaHtml;
+                metaEl.style.display = 'block';
+            } else {
+                metaEl.style.display = 'none';
+                metaEl.innerHTML = '';
+            }
+
+            overlay.style.display = 'flex';
+        }
+
+        function closeFrontNotification() {
+            document.getElementById('frontNotificationModal').style.display = 'none';
+        }
+
+        // =========================================================================
+        // SKEMA JAM PELAPORAN & STATUS PELAPORAN WEEKLY
+        // =========================================================================
+        function getCurrentTimeHHMM() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function computeWeeklyReportStatus(dateStr, timeStr) {
+            if (!dateStr) {
+                return { status: 'N/A', badgeClass: 'badge-na', label: 'N/A' };
+            }
+
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) {
+                return { status: 'OK', badgeClass: 'badge-approved', label: 'OK' };
+            }
+
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayOfWeek = d.getDay(); // 0=Minggu, 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat, 6=Sabtu
+            const [hh, mm] = (timeStr || '08:00').split(':').map(Number);
+            const totalMinutes = (hh || 0) * 60 + (mm || 0);
+            const cutoffWednesday1700 = 17 * 60;
+            const endOfDay2359 = 23 * 60 + 59;
+
+            if (dayOfWeek === 1 || dayOfWeek === 2) {
+                return { status: 'OK', badgeClass: 'badge-approved', label: 'OK' };
+            }
+
+            if (dayOfWeek === 3) {
+                if (totalMinutes <= cutoffWednesday1700) {
+                    return { status: 'OK', badgeClass: 'badge-approved', label: 'OK' };
+                }
+                return { status: 'LATE (KUNING)', badgeClass: 'badge-late-kuning', label: 'LATE (KUNING)' };
+            }
+
+            if (dayOfWeek >= 4 && dayOfWeek <= 6) {
+                return { status: 'LATE MERAH', badgeClass: 'badge-late-merah', label: 'LATE MERAH' };
+            }
+
+            if (dayOfWeek === 0) {
+                if (totalMinutes <= endOfDay2359) {
+                    return { status: 'LATE MERAH', badgeClass: 'badge-late-merah', label: 'LATE MERAH' };
+                }
+                return { status: 'N/A', badgeClass: 'badge-na', label: 'N/A' };
+            }
+
+            return { status: 'OK', badgeClass: 'badge-approved', label: 'OK' };
+        }
+
+        function buildWeeklyStatusBadge(statusText) {
+            const st = (statusText || 'OK').toUpperCase();
+            if (st === 'OK') {
+                return `<span class="status-badge badge-approved"><i class="fa-solid fa-circle-check"></i> OK</span>`;
+            }
+            if (st === 'LATE (KUNING)') {
+                return `<span class="status-badge badge-late-kuning"><i class="fa-solid fa-clock"></i> LATE (KUNING)</span>`;
+            }
+            if (st === 'LATE MERAH') {
+                return `<span class="status-badge badge-late-merah"><i class="fa-solid fa-triangle-exclamation"></i> LATE MERAH</span>`;
+            }
+            return `<span class="status-badge badge-na"><i class="fa-solid fa-ban"></i> N/A</span>`;
+        }
+
+        // INISIALISASI HALAMAN
+        window.addEventListener('DOMContentLoaded', async () => {
+            const btnInput = document.getElementById('btnOpenDermagaModal');
+            const btnAdminDownload = document.getElementById('btnAdminVisualDownload');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+
+            if (currentUser.role === 'PIC') {
+                if (btnInput) btnInput.style.display = 'inline-flex';
+                if (btnAdminDownload) btnAdminDownload.style.display = 'none';
+                if (tabStatusBtn) tabStatusBtn.style.display = 'none';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard PIC';
+                document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${currentUser.company}) — Weekly Inspeksi & Observasi Dermaga`;
+
+                const filterComp = document.getElementById('filterCompany');
+                filterComp.value = currentUser.company;
+                filterComp.disabled = true;
+            } else {
+                if (btnInput) btnInput.style.display = 'none';
+                if (btnAdminDownload) btnAdminDownload.style.display = 'inline-flex';
+                if (tabStatusBtn) tabStatusBtn.style.display = 'inline-flex';
+                document.getElementById('lblDashboardTab').innerText = 'Dashboard Admin';
+                document.getElementById('headerSubInfo').innerText = `Mode Administrator (${currentUser.name}) — Monitoring Weekly Dermaga Semua Perusahaan`;
+            }
+
+            renderDockChecklistBoxes([]);
+            renderAllViews();
+
+            await Promise.all([
+                fetchMasterLogsFromCloud(),
+                fetchDermagaLogsFromCloud()
+            ]);
+
+            loadMasterDataConnections();
+            loadVesselSuggestions();
+            renderAllViews();
+        });
+
+        // =========================================================================
+        // KONEKSI MASTER DATA (DATA.HTML -> CLOUD MASTER_DATA)
+        // =========================================================================
+        function getMasterLogsFromDataHtml() {
+            return Array.isArray(masterLogsCache) ? masterLogsCache : [];
+        }
+
+        function loadMasterDataConnections() {
+            registeredPengawasRecords = [];
+            registeredPengawasNames = [];
+            registeredDriverNames = [];
+
+            const masterLogs = getMasterLogsFromDataHtml();
+            const userCompany = (currentUser.company || '').toUpperCase().trim();
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+
+            masterLogs.forEach(item => {
+                const itemCompany = (item.company || '').toUpperCase().trim();
+                const itemPicUser = (item.usernamePic || '').toUpperCase().trim();
+                const isSameCompany = !userCompany || itemCompany === userCompany || (userUsername && itemPicUser === userUsername);
+                const isAllowedStatus = item.status === 'APPROVED';
+
+                if (!isAllowedStatus || !isSameCompany) return;
+
+                if (item.type === 'DRIVER') {
+                    const raw = item.raw || {};
+                    const name = (raw.drvName || item.details || '').trim();
+                    if (name && !registeredDriverNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredDriverNames.push(name);
+                    }
+                } else if (item.type === 'PENGAWAS' || item.type === 'LAYER_PENGAWAS') {
+                    const raw = item.raw || {};
+                    const name = (raw.pngName || raw.lpName || item.details || '').trim();
+                    const sid = (raw.pngSid || raw.lpSid || '').trim();
+                    const jabatan = (raw.pngJabatan || raw.lpJabatan || raw.pngLayer || '').trim();
+                    if (name && !registeredPengawasNames.some(n => n.toLowerCase() === name.toLowerCase())) {
+                        registeredPengawasNames.push(name);
+                        registeredPengawasRecords.push({ name, sid, jabatan, company: itemCompany });
+                    }
+                }
+            });
+
+            const motorisListEl = document.getElementById('motorisMasterList');
+            if (motorisListEl) {
+                motorisListEl.innerHTML = registeredDriverNames.map(n => `<option value="${escapeHtml(n)}">`).join('');
+            }
+        }
+
+        function populateMasterSelectionBoxes(preselectedPengawas = []) {
+            loadMasterDataConnections();
+
+            const boxPengawas = document.getElementById('boxPengawas');
+            const pengawasHint = document.getElementById('pengawasMasterHint');
+
+            if (registeredPengawasRecords.length === 0) {
+                boxPengawas.innerHTML = `<div style="font-size:0.78rem; color:#dc2626; padding:4px;">Belum ada data Pengawas berstatus APPROVED pada Master Data (DATA.HTML) untuk ${escapeHtml(currentUser.company)}.</div>`;
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#dc2626';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Daftar Pengawas kosong di <strong>Master Data</strong> untuk ${escapeHtml(currentUser.company)}.`;
+                }
+            } else {
+                if (pengawasHint) {
+                    pengawasHint.style.color = '#065f46';
+                    pengawasHint.innerHTML = `<i class="fa-solid fa-database"></i> Menampilkan ${registeredPengawasRecords.length} Pengawas terdaftar dari <strong>Master Data</strong> (${escapeHtml(currentUser.company)})`;
+                }
+
+                boxPengawas.innerHTML = registeredPengawasRecords.map((rec, idx) => {
+                    const metaInfo = [rec.sid, rec.jabatan].filter(Boolean).join(' • ');
+                    const checked = preselectedPengawas.includes(rec.name) ? 'checked' : '';
+                    return `
+                        <label class="master-chk-item" for="chkPengawas_${idx}">
+                            <input type="checkbox" id="chkPengawas_${idx}" name="chkPengawas" value="${escapeHtml(rec.name)}" ${checked}>
+                            <span><strong>${escapeHtml(rec.name)}</strong>${metaInfo ? ` <small style="color:var(--text-muted);">(${escapeHtml(metaInfo)})</small>` : ''}</span>
+                        </label>
+                    `;
+                }).join('');
+            }
+        }
+
+        function getPengawasArray(item) {
+            if (Array.isArray(item.pengawas) && item.pengawas.length > 0) return item.pengawas;
+            if (item.namaPengawas) return [item.namaPengawas];
+            return [];
+        }
+
+        function getObservasiRowsFromItem(item) {
+            if (Array.isArray(item.observasiRows) && item.observasiRows.length > 0) {
+                return item.observasiRows;
+            }
+            return [{
+                jenis: item.jenisTransportasi || 'Speed Boat',
+                noLambung: item.noLambung || item.noLambungKetinting || '',
+                motoris: item.motoris || item.namaDriver || '',
+                hasilObservasi: Array.isArray(item.hasilObservasi) ? item.hasilObservasi : [],
+                catatan: item.catatanObservasi || '',
+                evidenPhotos: Array.isArray(item.evidenPhotos) ? item.evidenPhotos : []
+            }];
+        }
+
+        function getAllEvidenPhotosFromItem(item) {
+            const obsRows = getObservasiRowsFromItem(item);
+            const collected = [];
+            obsRows.forEach(r => {
+                if (Array.isArray(r.evidenPhotos)) {
+                    r.evidenPhotos.forEach(p => {
+                        if (p && !collected.includes(p)) collected.push(p);
+                    });
+                }
+            });
+            if (collected.length > 0) return collected;
+            return Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+        }
+
+        // =========================================================================
+        // TANGGAL PELAPORAN, JAM PELAPORAN & WEEK BERJALAN
+        // =========================================================================
+        function toLocalDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatHariTanggalIndo(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${hariList[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulanList[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getWeekInfoFromDate(dateInput) {
+            let d;
+            if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+                const [y, m, day] = dateInput.split('-').map(Number);
+                d = new Date(y, m - 1, day);
+            } else {
+                d = dateInput ? new Date(dateInput) : new Date();
+            }
+            if (isNaN(d.getTime())) {
+                const nowYear = new Date().getFullYear();
+                return { week: 1, year: nowYear, label: `Week 1 - ${nowYear}` };
+            }
+
+            const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            const dayNum = target.getUTCDay() || 7;
+            target.setUTCDate(target.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
+            const weekYear = target.getUTCFullYear();
+
+            return {
+                week: weekNo,
+                year: weekYear,
+                label: `Week ${weekNo} - ${weekYear}`
+            };
+        }
+
+        function syncWeekFromReportingDate() {
+            const dateInput = document.getElementById('inpTanggalPelaporan');
+            const weekInput = document.getElementById('inpWeekBerjalan');
+            const hintEl = document.getElementById('weekLockInfoText');
+            const todayStr = toLocalDateStr(new Date());
+
+            if (!dateInput.value) {
+                dateInput.value = todayStr;
+            }
+
+            const jamSekarang = getCurrentTimeHHMM();
+            const weekInfo = getWeekInfoFromDate(dateInput.value);
+            const weeklyCalc = computeWeeklyReportStatus(dateInput.value, jamSekarang);
+
+            if (weekInput) {
+                weekInput.value = `${weekInfo.label} • Pukul ${jamSekarang} WITA (${weeklyCalc.status})`;
+            }
+            if (hintEl) {
+                hintEl.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${formatHariTanggalIndo(dateInput.value)} • Status Weekly: <strong>${weeklyCalc.status}</strong>`;
+            }
+        }
+
+        function loadVesselSuggestions() {
+            const datalist = document.getElementById('vesselHullList');
+            const defaultSuggestions = ['SB-01', 'SB-02', 'SB-03', 'KBH 001', 'KBH 002', 'KBH 003'];
+            let suggestions = [...defaultSuggestions];
+
+            try {
+                const master = getMasterLogsFromDataHtml();
+                master.filter(m => m.status === 'APPROVED' && m.type === 'UNIT').forEach(u => {
+                    const lambung = u.raw && u.raw.unitHull ? u.raw.unitHull : u.details;
+                    if (lambung && !suggestions.includes(lambung)) {
+                        suggestions.push(lambung);
+                    }
+                });
+            } catch (e) {}
+
+            datalist.innerHTML = suggestions.map(s => `<option value="${escapeHtml(s)}">`).join('');
+        }
+
+        // =========================================================================
+        // NAVIGASI SUB MENU
+        // =========================================================================
+        function switchTab(tabName) {
+            document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
+            document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
+            document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
+            const tabStatusBtn = document.getElementById('tabStatusBtn');
+            if (tabStatusBtn) tabStatusBtn.classList.toggle('active', tabName === 'status');
+
+            document.getElementById('sectionDashboard').style.display = tabName === 'dashboard' ? 'block' : 'none';
+            document.getElementById('sectionSlide').style.display = tabName === 'slide' ? 'block' : 'none';
+            document.getElementById('sectionLog').style.display = tabName === 'log' ? 'block' : 'none';
+            const secStatus = document.getElementById('sectionStatus');
+            if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
+
+            if (tabName !== 'slide' && autoSlideTimer) {
+                stopAutoPlaySlide();
+            }
+
+            renderAllViews();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterTransportType').value = 'ALL';
+            document.getElementById('filterSite').value = 'ALL';
+            if (currentUser.role !== 'PIC') {
+                document.getElementById('filterCompany').value = 'ALL';
+            }
+            document.getElementById('filterDateStart').value = '';
+            document.getElementById('filterDateEnd').value = '';
+            document.getElementById('filterReviewStatus').value = 'ALL';
+            document.getElementById('filterKeyword').value = '';
+            const statusFilterEl = document.getElementById('filterCompanyReportStatus');
+            if (statusFilterEl) statusFilterEl.value = 'ALL';
+            currentSlideIndex = 0;
+            renderAllViews();
+        }
+
+        // =========================================================================
+        // POP UP PELAPORAN DERMAGA: SECTION 1 -> SECTION 2 TABEL OBSERVASI
+        // =========================================================================
+        function renderDockChecklistBoxes(selectedItems = []) {
+            const container = document.getElementById('dockChecklistContainer');
+            container.innerHTML = DOCK_STRUCTURE_COMPONENTS.map((comp, idx) => {
+                const checked = selectedItems.includes(comp) ? 'checked' : '';
+                return `
+                    <label class="dock-chk-item" for="dockChk_${idx}">
+                        <input type="checkbox" id="dockChk_${idx}" name="dockStructureChk" value="${escapeHtml(comp)}" ${checked}>
+                        <span>${escapeHtml(comp)}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function setWizardStepView(stepNumber) {
+            const s1 = document.getElementById('sectionStep1Inspeksi');
+            const s2 = document.getElementById('sectionStep2Observasi');
+            const p1 = document.getElementById('stepPill1');
+            const p2 = document.getElementById('stepPill2');
+
+            if (stepNumber === 1) {
+                s1.style.display = 'block';
+                s2.style.display = 'none';
+                p1.classList.add('active');
+                p1.classList.remove('completed');
+                p2.classList.remove('active');
+            } else {
+                s1.style.display = 'none';
+                s2.style.display = 'block';
+                p1.classList.remove('active');
+                p1.classList.add('completed');
+                p2.classList.add('active');
+            }
+        }
+
+        function addObservasiTableRow(prefillData = null) {
+            obsRowCounter += 1;
+            const rowId = `obs_row_${obsRowCounter}`;
+            const tbody = document.getElementById('observasiTableBody');
+
+            const jenisVal = (prefillData && prefillData.jenis) || 'Speed Boat';
+            const hullVal = (prefillData && prefillData.noLambung) || '';
+            const motorisVal = (prefillData && prefillData.motoris) || '';
+            const catatanVal = (prefillData && prefillData.catatan) || '';
+            const selectedObs = (prefillData && Array.isArray(prefillData.hasilObservasi)) ? prefillData.hasilObservasi : [];
+            const photosVal = (prefillData && Array.isArray(prefillData.evidenPhotos)) ? [...prefillData.evidenPhotos] : [];
+
+            obsRowPhotosMap[rowId] = photosVal;
+
+            const checklistHtml = DOCK_OBSERVATION_CHECKLIST.map((obsLabel, cIdx) => {
+                const checkedAttr = selectedObs.includes(obsLabel) ? 'checked' : '';
+                return `
+                    <label class="obs-chk-label" for="${rowId}_chk_${cIdx}">
+                        <input type="checkbox" id="${rowId}_chk_${cIdx}" class="obs-row-chk" data-row="${rowId}" value="${escapeHtml(obsLabel)}" ${checkedAttr}>
+                        <span>${escapeHtml(obsLabel)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const tr = document.createElement('tr');
+            tr.id = rowId;
+            tr.innerHTML = `
+                <td>
+                    <select class="form-control obs-jenis" style="padding:7px 8px; font-size:0.78rem; font-weight:700;">
+                        <option value="Speed Boat" ${jenisVal === 'Speed Boat' ? 'selected' : ''}>Speed Boat</option>
+                        <option value="Ketinting" ${jenisVal === 'Ketinting' ? 'selected' : ''}>Ketinting</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" list="vesselHullList" class="form-control obs-lambung" value="${escapeHtml(hullVal)}" placeholder="No Lambung" style="padding:7px 8px; font-size:0.78rem; text-transform:uppercase;">
+                </td>
+                <td>
+                    <input type="text" list="motorisMasterList" class="form-control obs-motoris" value="${escapeHtml(motorisVal)}" placeholder="Nama Motoris" style="padding:7px 8px; font-size:0.78rem;">
+                </td>
+                <td>
+                    <div class="obs-checklist-popover">
+                        ${checklistHtml}
+                    </div>
+                </td>
+                <td>
+                    <textarea class="form-control obs-catatan" rows="4" placeholder="Catatan observasi..." style="padding:7px 8px; font-size:0.77rem;">${escapeHtml(catatanVal)}</textarea>
+                </td>
+                <td>
+                    <button type="button" class="btn-secondary" style="width:100%; padding:6px 8px; font-size:0.74rem;" onclick="document.getElementById('${rowId}_file').click()">
+                        <i class="fa-solid fa-camera"></i> Upload Foto
+                    </button>
+                    <input type="file" id="${rowId}_file" accept="image/*" multiple style="display:none;" onchange="handleObsRowPhotoUpload('${rowId}', this)">
+                    <div class="preview-grid" id="${rowId}_previews" style="grid-template-columns:repeat(2, 1fr); gap:5px; margin-top:6px;"></div>
+                </td>
+                <td style="text-align:center;">
+                    <button type="button" class="btn-remove-row" title="Hapus Baris" onclick="removeObservasiTableRow('${rowId}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            renderObsRowPhotoPreviews(rowId);
+        }
+
+        function removeObservasiTableRow(rowId) {
+            const tbody = document.getElementById('observasiTableBody');
+            if (tbody.children.length <= 1) {
+                showFrontNotification({
+                    type: 'warning',
+                    badge: 'MINIMAL 1 BARIS',
+                    title: 'Tidak Dapat Menghapus Baris Terakhir',
+                    message: 'Minimal harus terdapat 1 baris data pada tabel Observasi Dermaga.'
+                });
+                return;
+            }
+            const tr = document.getElementById(rowId);
+            if (tr) tr.remove();
+            delete obsRowPhotosMap[rowId];
+        }
+
+        function handleObsRowPhotoUpload(rowId, input) {
+            if (!input.files || input.files.length === 0) return;
+            if (!Array.isArray(obsRowPhotosMap[rowId])) obsRowPhotosMap[rowId] = [];
+
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 920;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                        obsRowPhotosMap[rowId].push(compressedDataUrl);
+                        renderObsRowPhotoPreviews(rowId);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            input.value = '';
+        }
+
+        function removeObsRowPhoto(rowId, index) {
+            if (!Array.isArray(obsRowPhotosMap[rowId])) return;
+            obsRowPhotosMap[rowId].splice(index, 1);
+            renderObsRowPhotoPreviews(rowId);
+        }
+
+        function renderObsRowPhotoPreviews(rowId) {
+            const grid = document.getElementById(`${rowId}_previews`);
+            if (!grid) return;
+            const list = obsRowPhotosMap[rowId] || [];
+            grid.innerHTML = list.map((src, idx) => `
+                <div class="preview-item" style="height:54px;">
+                    <img src="${src}" alt="Eviden ${idx + 1}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;">
+                    <button type="button" class="preview-remove-btn" style="width:17px; height:17px; font-size:0.6rem;" onclick="removeObsRowPhoto('${rowId}', ${idx})">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function proceedToSection2Observasi() {
+            const tanggal = document.getElementById('inpTanggalPelaporan').value;
+            const site = document.getElementById('inpSiteDermaga').value;
+            const selectedPengawas = Array.from(document.querySelectorAll('input[name="chkPengawas"]:checked')).map(el => el.value);
+            const checklistItems = Array.from(document.querySelectorAll('input[name="dockStructureChk"]:checked')).map(cb => cb.value);
+            const komponenManual = document.getElementById('inpKomponenManual').value.trim();
+
+            if (!tanggal || !site) {
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'GAGAL VALIDASI TAHAP 1',
+                    title: 'Data Tanggal atau Site Belum Lengkap',
+                    message: 'Harap isi Tanggal Pelaporan dan pilih Site Dermaga terlebih dahulu sebelum melanjutkan ke Section 2 Observasi Dermaga.'
+                });
+                return;
+            }
+
+            if (selectedPengawas.length === 0) {
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'GAGAL VALIDASI TAHAP 1',
+                    title: 'Nama Pengawas Belum Dipilih',
+                    message: 'Silakan pilih minimal 1 Nama Pengawas yang terdaftar pada Master Data (DATA.HTML).'
+                });
+                return;
+            }
+
+            if (checklistItems.length === 0 && !komponenManual) {
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'GAGAL VALIDASI TAHAP 1',
+                    title: 'Komponen Struktur Dermaga Kosong',
+                    message: 'Pilih minimal 1 Komponen / Area Struktur Dermaga pada checklist box atau isi kolom input manual.'
+                });
+                return;
+            }
+
+            setWizardStepView(2);
+            const modalCard = document.querySelector('#dermagaReportModal .modal-card');
+            if (modalCard) modalCard.scrollTop = 0;
+        }
+
+        function backToSection1Inspeksi() {
+            setWizardStepView(1);
+            const modalCard = document.querySelector('#dermagaReportModal .modal-card');
+            if (modalCard) modalCard.scrollTop = 0;
+        }
+
+        function openDermagaReportModal(editItem = null) {
+            if (currentUser.role !== 'PIC') return;
+
+            if (editItem && editItem.status === 'APPROVED') {
+                showFrontNotification({
+                    type: 'warning',
+                    badge: 'AKSES TERKUNCI',
+                    title: 'Laporan Sudah Berstatus APPROVED',
+                    message: 'Pelaporan Dermaga ini sudah diverifikasi Admin (APPROVED) dan tidak dapat diubah lagi.'
+                });
+                return;
+            }
+
+            document.getElementById('dermagaReportForm').reset();
+            document.getElementById('observasiTableBody').innerHTML = '';
+            obsRowCounter = 0;
+            obsRowPhotosMap = {};
+            setWizardStepView(1);
+
+            const todayStr = toLocalDateStr(new Date());
+
+            if (editItem) {
+                document.getElementById('dermagaModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Ubah Pelaporan Dermaga (${escapeHtml(editItem.id)})`;
+                document.getElementById('editDermagaId').value = editItem.id;
+                document.getElementById('inpTanggalPelaporan').value = editItem.tanggal || todayStr;
+                syncWeekFromReportingDate();
+                document.getElementById('inpSiteDermaga').value = editItem.site || 'SMO';
+
+                renderDockChecklistBoxes(editItem.checklistItems || []);
+                document.getElementById('inpKomponenManual').value = editItem.komponenManual || '';
+                document.getElementById('inpKondisiPemeriksaan').value = editItem.kondisiHasil || 'Baik';
+                populateMasterSelectionBoxes(getPengawasArray(editItem));
+
+                const rowsToLoad = getObservasiRowsFromItem(editItem);
+                rowsToLoad.forEach(r => addObservasiTableRow(r));
+            } else {
+                document.getElementById('dermagaModalTitle').innerHTML = `<i class="fa-solid fa-anchor"></i> Input Pelaporan Inspeksi & Observasi Dermaga`;
+                document.getElementById('editDermagaId').value = '';
+                document.getElementById('inpTanggalPelaporan').value = todayStr;
+                syncWeekFromReportingDate();
+                document.getElementById('inpSiteDermaga').value = 'SMO';
+
+                renderDockChecklistBoxes([]);
+                populateMasterSelectionBoxes([]);
+                addObservasiTableRow(null);
+            }
+
+            openModal('dermagaReportModal');
+        }
+
+        // SUBMIT / KIRIM -> VALIDASI LENGKAP + SYNC CLOUD + POP UP PERINGATAN TERDEPAN
+        async function handleDermagaFormSubmit(e) {
+            e.preventDefault();
+
+            if (currentUser.role !== 'PIC') return;
+
+            const editId = document.getElementById('editDermagaId').value;
+            const tanggal = document.getElementById('inpTanggalPelaporan').value;
+            const jamPelaporan = getCurrentTimeHHMM();
+            const weekInfo = getWeekInfoFromDate(tanggal);
+            const weeklyStatusObj = computeWeeklyReportStatus(tanggal, jamPelaporan);
+            const site = document.getElementById('inpSiteDermaga').value;
+
+            // Section 1: Inspeksi Dermaga
+            const selectedPengawas = Array.from(document.querySelectorAll('input[name="chkPengawas"]:checked')).map(el => el.value);
+            const checklistItems = Array.from(document.querySelectorAll('input[name="dockStructureChk"]:checked')).map(cb => cb.value);
+            const komponenManual = document.getElementById('inpKomponenManual').value.trim();
+            const kondisiHasil = document.getElementById('inpKondisiPemeriksaan').value;
+
+            if (!tanggal || !site || selectedPengawas.length === 0 || (checklistItems.length === 0 && !komponenManual)) {
+                setWizardStepView(1);
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'PELAPORAN GAGAL DIKIRIM',
+                    title: 'Data Section 1 (Inspeksi Dermaga) Belum Lengkap',
+                    message: 'Pastikan Tanggal, Site, Nama Pengawas, dan Checklist Komponen Dermaga telah diisi lengkap sebelum mengirim laporan.'
+                });
+                return;
+            }
+
+            // Section 2: Tabel Observasi Dermaga
+            const rowEls = Array.from(document.querySelectorAll('#observasiTableBody tr'));
+            if (rowEls.length === 0) {
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'PELAPORAN GAGAL DIKIRIM',
+                    title: 'Tabel Observasi Kosong',
+                    message: 'Minimal harus ada 1 baris data pada tabel Section 2 Observasi Dermaga.'
+                });
+                return;
+            }
+
+            const parsedObservasiRows = [];
+            for (let i = 0; i < rowEls.length; i++) {
+                const tr = rowEls[i];
+                const rowId = tr.id;
+                const jenis = tr.querySelector('.obs-jenis').value.trim();
+                const noLambung = tr.querySelector('.obs-lambung').value.trim().toUpperCase();
+                const motoris = tr.querySelector('.obs-motoris').value.trim();
+                const catatan = tr.querySelector('.obs-catatan').value.trim();
+                const hasilObservasi = Array.from(tr.querySelectorAll('.obs-row-chk:checked')).map(cb => cb.value);
+                const evidenPhotos = Array.isArray(obsRowPhotosMap[rowId]) ? [...obsRowPhotosMap[rowId]] : [];
+
+                if (!jenis || !noLambung || !motoris) {
+                    showFrontNotification({
+                        type: 'error',
+                        badge: 'PELAPORAN GAGAL DIKIRIM',
+                        title: `Baris Observasi #${i + 1} Belum Lengkap`,
+                        message: `Harap lengkapi <strong>JENIS</strong>, <strong>NO LAMBUNG UNIT</strong>, dan <strong>MOTORIS</strong> pada baris #${i + 1}.`
+                    });
+                    return;
+                }
+
+                if (hasilObservasi.length === 0) {
+                    showFrontNotification({
+                        type: 'error',
+                        badge: 'PELAPORAN GAGAL DIKIRIM',
+                        title: `Hasil Observasi Baris #${i + 1} Kosong`,
+                        message: `Pilih minimal 1 item <strong>HASIL OBSERVASI</strong> pada baris #${i + 1} (${escapeHtml(noLambung)}).`
+                    });
+                    return;
+                }
+
+                if (evidenPhotos.length === 0) {
+                    showFrontNotification({
+                        type: 'error',
+                        badge: 'PELAPORAN GAGAL DIKIRIM',
+                        title: `Eviden Baris #${i + 1} Belum Diupload`,
+                        message: `Upload minimal 1 foto <strong>EVIDEN</strong> pada baris #${i + 1} (${escapeHtml(noLambung)}) sebelum menekan Submit.`
+                    });
+                    return;
+                }
+
+                parsedObservasiRows.push({
+                    jenis,
+                    noLambung,
+                    motoris,
+                    hasilObservasi,
+                    catatan,
+                    evidenPhotos
+                });
+            }
+
+            const primaryRow = parsedObservasiRows[0];
+            const allEvidenPhotos = [];
+            parsedObservasiRows.forEach(r => {
+                r.evidenPhotos.forEach(p => {
+                    if (!allEvidenPhotos.includes(p)) allEvidenPhotos.push(p);
+                });
+            });
+
+            const hariTanggalLabel = formatHariTanggalIndo(tanggal);
+            let targetRecord = null;
+
+            if (editId) {
+                const idx = dermagaLogs.findIndex(x => x.id === editId);
+                if (idx !== -1) {
+                    if (dermagaLogs[idx].status === 'APPROVED') {
+                        closeModal('dermagaReportModal');
+                        showFrontNotification({
+                            type: 'warning',
+                            badge: 'PERUBAHAN DITOLAK',
+                            title: 'Data Sudah APPROVED',
+                            message: 'Data pelaporan ini sudah di-Approve Admin sehingga tidak dapat diubah.'
+                        });
+                        return;
+                    }
+                    dermagaLogs[idx].reportType = 'INSPEKSI_OBSERVASI_DERMAGA';
+                    dermagaLogs[idx].tanggal = tanggal;
+                    dermagaLogs[idx].jamPelaporan = jamPelaporan;
+                    dermagaLogs[idx].hariTanggalLabel = hariTanggalLabel;
+                    dermagaLogs[idx].weekLabel = weekInfo.label;
+                    dermagaLogs[idx].weekNumber = weekInfo.week;
+                    dermagaLogs[idx].weekYear = weekInfo.year;
+                    dermagaLogs[idx].weeklyStatus = weeklyStatusObj.status;
+                    dermagaLogs[idx].site = site;
+                    dermagaLogs[idx].pengawas = selectedPengawas;
+                    dermagaLogs[idx].namaPengawas = selectedPengawas.join(', ');
+                    dermagaLogs[idx].checklistItems = checklistItems;
+                    dermagaLogs[idx].komponenManual = komponenManual;
+                    dermagaLogs[idx].kondisiHasil = kondisiHasil;
+                    dermagaLogs[idx].observasiRows = parsedObservasiRows;
+                    dermagaLogs[idx].jenisTransportasi = primaryRow.jenis;
+                    dermagaLogs[idx].noLambung = primaryRow.noLambung;
+                    dermagaLogs[idx].noLambungKetinting = primaryRow.noLambung;
+                    dermagaLogs[idx].motoris = primaryRow.motoris;
+                    dermagaLogs[idx].namaDriver = primaryRow.motoris;
+                    dermagaLogs[idx].evidenPhotos = allEvidenPhotos;
+                    dermagaLogs[idx].status = 'PENDING';
+                    dermagaLogs[idx].catatanAdmin = 'Data diperbarui oleh PIC. Menunggu review Admin.';
+                    targetRecord = dermagaLogs[idx];
+                }
+            } else {
+                const newRecord = {
+                    id: `DRM-${Date.now().toString().slice(-5)}`,
+                    company: currentUser.company,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    reportType: 'INSPEKSI_OBSERVASI_DERMAGA',
+                    tanggal,
+                    jamPelaporan,
+                    hariTanggalLabel,
+                    weekLabel: weekInfo.label,
+                    weekNumber: weekInfo.week,
+                    weekYear: weekInfo.year,
+                    weeklyStatus: weeklyStatusObj.status,
+                    site,
+                    pengawas: selectedPengawas,
+                    namaPengawas: selectedPengawas.join(', '),
+                    checklistItems,
+                    komponenManual,
+                    kondisiHasil,
+                    observasiRows: parsedObservasiRows,
+                    jenisTransportasi: primaryRow.jenis,
+                    noLambung: primaryRow.noLambung,
+                    noLambungKetinting: primaryRow.noLambung,
+                    motoris: primaryRow.motoris,
+                    namaDriver: primaryRow.motoris,
+                    evidenPhotos: allEvidenPhotos,
+                    status: 'PENDING',
+                    catatanAdmin: '-'
+                };
+                dermagaLogs.unshift(newRecord);
+                targetRecord = newRecord;
+            }
+
+            await saveAndRefresh(targetRecord);
+            closeModal('dermagaReportModal');
+            switchTab('dashboard');
+
+            const isLate = weeklyStatusObj.status !== 'OK';
+            showFrontNotification({
+                type: isLate ? 'warning' : 'success',
+                badge: isLate ? `TERKIRIM (${weeklyStatusObj.status})` : 'BERHASIL TERKIRIM (OK)',
+                title: isLate ? 'Laporan Terkirim dengan Status Terlambat' : 'Pelaporan Inspeksi & Observasi Dermaga Berhasil!',
+                message: `Data Inspeksi Dermaga dan Observasi (${parsedObservasiRows.length} baris unit) berhasil dikirim ke dashboard PIC & Admin.`,
+                metaHtml: `
+                    <div><strong>Perusahaan:</strong> ${escapeHtml(currentUser.company)}</div>
+                    <div><strong>Site & Unit:</strong> Site ${escapeHtml(site)} • ${parsedObservasiRows.length} Unit Observasi (${escapeHtml(primaryRow.jenis)} - ${escapeHtml(primaryRow.noLambung)})</div>
+                    <div><strong>Motoris Utama:</strong> ${escapeHtml(primaryRow.motoris)}</div>
+                    <div><strong>Waktu Kirim:</strong> ${escapeHtml(hariTanggalLabel)} Pukul ${escapeHtml(jamPelaporan)} WITA</div>
+                    <div><strong>Status Weekly:</strong> <strong>${escapeHtml(weeklyStatusObj.status)}</strong></div>
+                `
+            });
+        }
+
+        async function saveAndRefresh(entryToSync = null) {
+            if (entryToSync) {
+                try {
+                    await upsertCloudLog(entryToSync);
+                    await fetchDermagaLogsFromCloud();
+                } catch (err) {
+                    console.error('Cloud sync failed:', err);
+                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                }
+            }
+            renderAllViews();
+            notifyParentMonitoringRefresh();
+        }
+
+        // =========================================================================
+        // ACTION RESPONSIF (PIC: UBAH & DELETE | ADMIN: APPROVE & REVISI)
+        // =========================================================================
+        function triggerEditDermaga(id) {
+            if (currentUser.role !== 'PIC') return;
+            const target = dermagaLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+            openDermagaReportModal(target);
+        }
+
+        async function deleteDermagaRecord(id) {
+            if (currentUser.role !== 'PIC') return;
+            const target = dermagaLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            if (!confirm(`Hapus Pelaporan Dermaga (${target.id} - Site ${target.site})?`)) return;
+
+            try {
+                await deleteCloudLog(id);
+                await fetchDermagaLogsFromCloud();
+            } catch (err) {
+                console.error('Cloud delete failed:', err);
+                alert('Gagal menghapus data di cloud. Periksa koneksi atau deployment Google Apps Script.');
+                return;
+            }
+
+            renderAllViews();
+            notifyParentMonitoringRefresh();
+            showFrontNotification({
+                type: 'success',
+                badge: 'DATA DIHAPUS',
+                title: 'Laporan Berhasil Dihapus',
+                message: `Data pelaporan dengan ID <strong>${escapeHtml(id)}</strong> telah dihapus dari sistem.`
+            });
+        }
+
+        async function approveDermagaRecord(id) {
+            const idx = dermagaLogs.findIndex(x => x.id === id);
+            if (idx === -1) return;
+
+            dermagaLogs[idx].status = 'APPROVED';
+            dermagaLogs[idx].catatanAdmin = 'Pelaporan Dermaga telah diverifikasi & di-APPROVE Admin.';
+            await saveAndRefresh(dermagaLogs[idx]);
+
+            showFrontNotification({
+                type: 'success',
+                badge: 'VERIFIKASI APPROVED',
+                title: `Laporan ${id} Berhasil Di-Approve`,
+                message: 'Status laporan telah dikunci menjadi APPROVED dan dipindahkan ke Log History Data.'
+            });
+        }
+
+        function openAdminRevisiModal(id) {
+            const target = dermagaLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            document.getElementById('noteTargetId').value = id;
+            document.getElementById('inpAdminNote').value = '';
+            openModal('adminNoteModal');
+        }
+
+        async function submitAdminRevisiAction(e) {
+            e.preventDefault();
+            const id = document.getElementById('noteTargetId').value;
+            const note = document.getElementById('inpAdminNote').value.trim();
+
+            const idx = dermagaLogs.findIndex(x => x.id === id);
+            if (idx !== -1 && dermagaLogs[idx].status !== 'APPROVED') {
+                dermagaLogs[idx].status = 'REVISI';
+                dermagaLogs[idx].catatanAdmin = note;
+                await saveAndRefresh(dermagaLogs[idx]);
+            }
+
+            closeModal('adminNoteModal');
+            showFrontNotification({
+                type: 'warning',
+                badge: 'STATUS REVISI',
+                title: `Instruksi Revisi Dikirim (${id})`,
+                message: `Status laporan diubah menjadi <strong>REVISI</strong> dengan catatan: "${escapeHtml(note)}"`
+            });
+        }
+
+        function buildRowActions(item) {
+            if (item.status === 'APPROVED') {
+                return `
+                    <div class="action-group">
+                        <span class="approved-action-pill">
+                            <i class="fa-solid fa-circle-check"></i> APPROVED
+                        </span>
+                        <button type="button" class="btn-table btn-detail" onclick="openDermagaDetailModal('${item.id}')">
+                            <i class="fa-solid fa-eye"></i> Detail
+                        </button>
+                    </div>
+                `;
+            }
+
+            let buttons = `
+                <button type="button" class="btn-table btn-detail" onclick="openDermagaDetailModal('${item.id}')">
+                    <i class="fa-solid fa-eye"></i> Detail
+                </button>
+            `;
+
+            if (currentUser.role === 'PIC') {
+                buttons += `
+                    <button type="button" class="btn-table btn-edit" onclick="triggerEditDermaga('${item.id}')">
+                        <i class="fa-solid fa-pen"></i> Ubah
+                    </button>
+                    <button type="button" class="btn-table btn-delete" onclick="deleteDermagaRecord('${item.id}')">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                buttons += `
+                    <button type="button" class="btn-table btn-approve" onclick="approveDermagaRecord('${item.id}')">
+                        <i class="fa-solid fa-check"></i> Approve
+                    </button>
+                    <button type="button" class="btn-table btn-revisi" onclick="openAdminRevisiModal('${item.id}')">
+                        <i class="fa-solid fa-rotate"></i> Revisi
+                    </button>
+                `;
+            }
+
+            return `<div class="action-group">${buttons}</div>`;
+        }
+
+        // =========================================================================
+        // FILTER & RENDER ALL SUB MENUS
+        // =========================================================================
+        function getRoleScopedLogs() {
+            if (currentUser.role === 'PIC') {
+                return dermagaLogs.filter(item =>
+                    item.usernamePic === currentUser.username ||
+                    (item.company || '').toUpperCase() === (currentUser.company || '').toUpperCase()
+                );
+            }
+            return dermagaLogs;
+        }
+
+        function getFilteredLogs() {
+            const scoped = getRoleScopedLogs();
+            const fTrans = document.getElementById('filterTransportType').value;
+            const fSite = document.getElementById('filterSite').value;
+            const fComp = document.getElementById('filterCompany').value;
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fRev = document.getElementById('filterReviewStatus').value;
+            const fKey = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+            return scoped.filter(item => {
+                const obsRows = getObservasiRowsFromItem(item);
+                const matchesTrans = fTrans === 'ALL' || obsRows.some(r => (r.jenis || 'Ketinting').toLowerCase() === fTrans.toLowerCase());
+                if (!matchesTrans) return false;
+                if (fSite !== 'ALL' && (item.site || '').toUpperCase() !== fSite.toUpperCase()) return false;
+                if (fComp !== 'ALL' && (item.company || '').toUpperCase() !== fComp.toUpperCase()) return false;
+                if (fDateStart && item.tanggal < fDateStart) return false;
+                if (fDateEnd && item.tanggal > fDateEnd) return false;
+                if (fRev !== 'ALL' && item.status !== fRev) return false;
+
+                if (fKey) {
+                    const obsHaystack = obsRows.map(r => `${r.jenis} ${r.noLambung} ${r.motoris} ${r.catatan} ${(r.hasilObservasi || []).join(' ')}`).join(' ');
+                    const haystack = [
+                        item.id,
+                        item.company,
+                        item.site,
+                        item.weekLabel,
+                        item.weeklyStatus,
+                        obsHaystack,
+                        ...getPengawasArray(item),
+                        item.kondisiHasil,
+                        item.komponenManual,
+                        (item.checklistItems || []).join(' '),
+                        item.namaPic
+                    ].join(' ').toLowerCase();
+
+                    if (!haystack.includes(fKey)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function buildConditionBadge(cond) {
+            if (cond === 'Baik') return `<span class="cond-baik">Baik</span>`;
+            if (cond === 'Rusak Ringan') return `<span class="cond-ringan">Rusak Ringan</span>`;
+            return `<span class="cond-unsafe">Unsafe Condition</span>`;
+        }
+
+        function buildCombinedSummaryColumn(item) {
+            const countChk = Array.isArray(item.checklistItems) ? item.checklistItems.length : 0;
+            const obsRows = getObservasiRowsFromItem(item);
+            const condHtml = item.kondisiHasil ? buildConditionBadge(item.kondisiHasil) : '';
+
+            const unitBadges = obsRows.map(r => `
+                <span class="type-badge-gabungan"><i class="fa-solid fa-ship"></i> ${escapeHtml(r.jenis || 'Ketinting')} • ${escapeHtml(r.noLambung || '-')}</span>
+            `).join(' ');
+
+            return `
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    ${unitBadges}
+                    ${condHtml}
+                </div>
+                <small style="color:var(--text-muted); display:block; margin-top:4px;">
+                    Inspeksi: ${countChk} Komponen • Observasi: ${obsRows.length} Baris Unit${item.komponenManual ? ` (${escapeHtml(item.komponenManual)})` : ''}
+                </small>
+            `;
+        }
+
+        function buildPhotoThumbsCell(photos, altText) {
+            const list = Array.isArray(photos) ? photos : [];
+            if (list.length === 0) return '<span style="color:#94a3b8; font-size:0.75rem;">-</span>';
+            return `
+                <div class="eviden-thumb-row">
+                    ${list.slice(0, 3).map(src => `
+                        <img src="${src}" class="eviden-thumb" onclick="event.stopPropagation(); openPhotoLightbox('${src}')" alt="${escapeHtml(altText)}">
+                    `).join('')}
+                    ${list.length > 3 ? `<span style="font-size:0.72rem; font-weight:800; color:var(--primary-dark); align-self:center;">+${list.length - 3}</span>` : ''}
+                </div>
+            `;
+        }
+
+        function buildReviewStatusBadge(status) {
+            let cls = 'badge-pending';
+            if (status === 'APPROVED') cls = 'badge-approved';
+            if (status === 'REVISI') cls = 'badge-revisi';
+            return `<span class="status-badge ${cls}">${escapeHtml(status)}</span>`;
+        }
+
+        function renderAllViews() {
+            const scoped = getRoleScopedLogs();
+            const filtered = getFilteredLogs();
+
+            let countSB = 0;
+            let countKT = 0;
+            filtered.forEach(item => {
+                getObservasiRowsFromItem(item).forEach(r => {
+                    if ((r.jenis || '').toLowerCase() === 'speed boat') countSB += 1;
+                    else countKT += 1;
+                });
+            });
+
+            document.getElementById('kpiTotalAll').innerText = filtered.length;
+            document.getElementById('kpiTotalSpeedBoat').innerText = countSB;
+            document.getElementById('kpiTotalKetinting').innerText = countKT;
+            document.getElementById('kpiPending').innerText = filtered.filter(x => x.status !== 'APPROVED').length;
+            document.getElementById('kpiApproved').innerText = filtered.filter(x => x.status === 'APPROVED').length;
+
+            const activeQueue = filtered.filter(i => i.status !== 'APPROVED');
+            document.getElementById('badgeQueueCount').innerText = scoped.filter(i => i.status !== 'APPROVED').length;
+            document.getElementById('badgeSlideCount').innerText = filtered.length;
+            document.getElementById('badgeLogCount').innerText = scoped.length;
+
+            const qBody = document.getElementById('dashboardQueueBody');
+            if (activeQueue.length === 0) {
+                qBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            <i class="fa-solid fa-circle-check" style="font-size:1.7rem; margin-bottom:8px; display:block; color:#10b981;"></i>
+                            Tidak ada data Pelaporan Dermaga yang menunggu review/revisi.<br>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                qBody.innerHTML = activeQueue.map(item => {
+                    const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                    const jamLabel = item.jamPelaporan || '-';
+                    const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+                    const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+                    const pengawasTxt = getPengawasArray(item).join(', ') || '-';
+                    const obsRows = getObservasiRowsFromItem(item);
+                    const motorisTxt = obsRows.map(r => r.motoris).filter(Boolean).join(', ') || '-';
+                    const allPhotos = getAllEvidenPhotosFromItem(item);
+
+                    return `
+                        <tr style="cursor:pointer;" onclick="openDermagaDetailModal('${item.id}')">
+                            <td>
+                                <strong>${escapeHtml(tglLabel)}</strong>
+                                <div style="font-size:0.74rem; color:#0f172a; font-weight:700;">Pukul ${escapeHtml(jamLabel)} WITA</div>
+                                <div style="font-size:0.71rem; color:#059669; font-weight:800; margin-top:2px;">${escapeHtml(wkBadge)}</div>
+                            </td>
+                            <td>${buildWeeklyStatusBadge(wkStatus)}</td>
+                            <td><strong>Site ${escapeHtml(item.site)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(item.company)}</small></td>
+                            <td>
+                                <div style="font-size:0.78rem; color:#0284c7;"><strong>Pengawas:</strong> ${escapeHtml(pengawasTxt)}</div>
+                                <div style="font-size:0.78rem; color:#065f46; margin-top:2px;"><strong>Motoris:</strong> ${escapeHtml(motorisTxt)}</div>
+                            </td>
+                            <td>${buildCombinedSummaryColumn(item)}</td>
+                            <td>${buildPhotoThumbsCell(allPhotos, 'Dokumentasi Dermaga')}</td>
+                            <td>${buildReviewStatusBadge(item.status)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(item)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderVisualSlide(filtered);
+
+            const logBody = document.getElementById('logHistoryBody');
+            if (filtered.length === 0) {
+                logBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                            Tidak ada data Log History Dermaga yang sesuai dengan filter.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                logBody.innerHTML = filtered.map(item => {
+                    const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                    const jamLabel = item.jamPelaporan || '-';
+                    const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+                    const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+                    const pengawasTxt = getPengawasArray(item).join(', ') || '-';
+                    const obsRows = getObservasiRowsFromItem(item);
+                    const motorisTxt = obsRows.map(r => r.motoris).filter(Boolean).join(', ') || '-';
+                    const allPhotos = getAllEvidenPhotosFromItem(item);
+
+                    return `
+                        <tr style="cursor:pointer;" onclick="openDermagaDetailModal('${item.id}')">
+                            <td>
+                                <strong>${escapeHtml(item.id)}</strong><br>
+                                <small>${escapeHtml(tglLabel)} • Pukul ${escapeHtml(jamLabel)} WITA</small>
+                                <div style="font-size:0.71rem; color:#059669; font-weight:800;">${escapeHtml(wkBadge)}</div>
+                            </td>
+                            <td>${buildWeeklyStatusBadge(wkStatus)}</td>
+                            <td><strong>Site ${escapeHtml(item.site)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(item.company)}</small></td>
+                            <td>
+                                <div style="font-size:0.78rem; color:#0284c7;"><strong>Pengawas:</strong> ${escapeHtml(pengawasTxt)}</div>
+                                <div style="font-size:0.78rem; color:#065f46; margin-top:2px;"><strong>Motoris:</strong> ${escapeHtml(motorisTxt)}</div>
+                            </td>
+                            <td>${buildCombinedSummaryColumn(item)}</td>
+                            <td>${buildPhotoThumbsCell(allPhotos, 'Dokumentasi Dermaga')}</td>
+                            <td>${buildReviewStatusBadge(item.status)}</td>
+                            <td onclick="event.stopPropagation()">${buildRowActions(item)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (currentUser.role === 'ADMIN') {
+                renderCompanyStatusTable();
+            }
+        }
+
+        // =========================================================================
+        // SUB MENU STATUS PELAPORAN PERUSAHAAN (KHUSUS ADMIN - SKEMA WEEKLY)
+        // =========================================================================
+        function renderCompanyStatusTable() {
+            const tbody = document.getElementById('companyStatusTableBody');
+            if (!tbody) return;
+
+            const fDateStart = document.getElementById('filterDateStart').value;
+            const fDateEnd = document.getElementById('filterDateEnd').value;
+            const fComp = document.getElementById('filterCompany').value;
+            const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
+
+            const companyMap = new Map();
+            REGISTERED_COMPANIES.forEach(c => {
+                companyMap.set(c.company.toUpperCase(), {
+                    company: c.company.toUpperCase(),
+                    pic: c.pic
+                });
+            });
+            dermagaLogs.forEach(log => {
+                const key = (log.company || '').toUpperCase();
+                if (key && !companyMap.has(key)) {
+                    companyMap.set(key, {
+                        company: key,
+                        pic: `${log.namaPic || log.usernamePic || '-'}`
+                    });
+                }
+            });
+
+            let rows = Array.from(companyMap.values()).map(item => {
+                const matchingLogs = dermagaLogs.filter(l => {
+                    if ((l.company || '').toUpperCase() !== item.company) return false;
+                    if (fDateStart && (l.tanggal || '') < fDateStart) return false;
+                    if (fDateEnd && (l.tanggal || '') > fDateEnd) return false;
+                    return true;
+                });
+
+                const hasReported = matchingLogs.length > 0;
+                const latest = hasReported ? matchingLogs[0] : null;
+                const latestReport = latest
+                    ? `${latest.hariTanggalLabel || formatHariTanggalIndo(latest.tanggal)} • Pukul ${latest.jamPelaporan || '-'} WITA (${latest.weekLabel || getWeekInfoFromDate(latest.tanggal).label})`
+                    : '-';
+
+                const weeklyStatus = latest
+                    ? (latest.weeklyStatus || computeWeeklyReportStatus(latest.tanggal, latest.jamPelaporan).status)
+                    : 'N/A';
+
+                return {
+                    ...item,
+                    count: matchingLogs.length,
+                    latestReport,
+                    hasReported,
+                    weeklyStatus
+                };
+            });
+
+            if (fComp && fComp !== 'ALL') {
+                rows = rows.filter(r => r.company === fComp.toUpperCase());
+            }
+
+            const reportedCount = rows.filter(r => r.hasReported).length;
+            const badgeStatus = document.getElementById('badgeStatusCount');
+            if (badgeStatus) badgeStatus.innerText = `${reportedCount}/${rows.length}`;
+
+            if (fReportStatus !== 'ALL') {
+                rows = rows.filter(r => r.weeklyStatus.toUpperCase() === fReportStatus.toUpperCase());
+            }
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:28px 16px; color:var(--text-muted);">
+                            Tidak ada data perusahaan yang sesuai dengan filter status weekly.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => `
+                <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    <td><strong>${escapeHtml(r.company)}</strong></td>
+                    <td>${escapeHtml(r.pic)}</td>
+                    <td><strong>${r.count}</strong> Laporan</td>
+                    <td>${escapeHtml(r.latestReport)}</td>
+                    <td>${buildWeeklyStatusBadge(r.weeklyStatus)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================================
+        // RENDER & KONTROL SUB MENU 2: DISPLAY VISUAL SLIDE
+        // =========================================================================
+        function renderVisualSlide(filteredList) {
+            const container = document.getElementById('visualSlideContainer');
+            const dotsEl = document.getElementById('slideDotsContainer');
+            const counterEl = document.getElementById('slideCounterLabel');
+
+            if (!filteredList || filteredList.length === 0) {
+                counterEl.innerText = 'Slide 0 dari 0';
+                if (dotsEl) dotsEl.innerHTML = '';
+                container.innerHTML = `
+                    <div style="text-align:center; padding:65px 20px; color:var(--text-muted);">
+                        <i class="fa-solid fa-tv" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:12px; display:block;"></i>
+                        <strong style="font-size:1rem; color:var(--text-dark);">Belum Ada Data Slide Inspeksi & Observasi Dermaga</strong>
+                    </div>
+                `;
+                return;
+            }
+
+            if (currentSlideIndex >= filteredList.length) currentSlideIndex = 0;
+            if (currentSlideIndex < 0) currentSlideIndex = filteredList.length - 1;
+
+            const item = filteredList[currentSlideIndex];
+            const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+            const jamLabel = item.jamPelaporan || '-';
+            const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+            const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+            const pengawasTxt = getPengawasArray(item).join(', ') || '-';
+            const obsRows = getObservasiRowsFromItem(item);
+            const primaryRow = obsRows[0] || {};
+            const jenisTrans = primaryRow.jenis || item.jenisTransportasi || 'Ketinting';
+            const hullNo = primaryRow.noLambung || item.noLambung || '-';
+            const motorisTxt = obsRows.map(r => r.motoris).filter(Boolean).join(', ') || '-';
+            const condColor = item.kondisiHasil === 'Baik' ? '#059669' : (item.kondisiHasil === 'Rusak Ringan' ? '#d97706' : '#dc2626');
+            const listItems = Array.isArray(item.checklistItems) ? item.checklistItems : [];
+            const allPhotos = getAllEvidenPhotosFromItem(item);
+
+            counterEl.innerText = `Slide ${currentSlideIndex + 1} dari ${filteredList.length}`;
+
+            const obsTableSlideHtml = obsRows.map((r, rIdx) => `
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px;">
+                    <div style="font-size:0.78rem; font-weight:800; color:#1e3a8a;">
+                        Unit #${rIdx + 1}: ${escapeHtml(r.jenis || '-')} • Lambung: ${escapeHtml(r.noLambung || '-')} • Motoris: ${escapeHtml(r.motoris || '-')}
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-dark); margin-top:4px;">
+                        <strong>Hasil Observasi (${(r.hasilObservasi || []).length} item):</strong> ${escapeHtml((r.hasilObservasi || []).join('; ') || '-')}
+                    </div>
+                    ${r.catatan ? `<div style="font-size:0.74rem; color:#0284c7; margin-top:3px;"><strong>Catatan:</strong> ${escapeHtml(r.catatan)}</div>` : ''}
+                </div>
+            `).join('');
+
+            const leftDetailHtml = `
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div style="font-size:0.82rem;">
+                        <strong style="color:#0284c7;"><i class="fa-solid fa-user-shield"></i> Pengawas (Inspeksi):</strong><br>${escapeHtml(pengawasTxt)}
+                    </div>
+                    <div style="font-size:0.82rem;">
+                        <strong style="color:#059669;"><i class="fa-solid fa-id-badge"></i> Motoris (Observasi):</strong><br>${escapeHtml(motorisTxt)}
+                    </div>
+                </div>
+
+                <div class="slide-metrics-row">
+                    <div class="slide-metric-box">
+                        <span>Unit Terobservasi</span>
+                        <strong style="color:#0284c7;">${obsRows.length} Unit</strong>
+                    </div>
+                    <div class="slide-metric-box">
+                        <span>Unit Utama</span>
+                        <strong style="color:#0f172a;">${escapeHtml(jenisTrans)} (${escapeHtml(hullNo)})</strong>
+                    </div>
+                    <div class="slide-metric-box">
+                        <span>Kondisi Dermaga</span>
+                        <strong style="color:${condColor};">${escapeHtml(item.kondisiHasil || 'Baik')}</strong>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:13px; margin-bottom:12px;">
+                    <strong style="font-size:0.76rem; color:var(--primary-dark); text-transform:uppercase; display:block; margin-bottom:7px;">
+                        Checklist Komponen / Area Struktur Dermaga (${listItems.length} Item):
+                    </strong>
+                    ${listItems.length > 0
+                        ? `<ul style="padding-left:18px; font-size:0.81rem; color:var(--text-dark); line-height:1.5;">
+                               ${listItems.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+                           </ul>`
+                        : `<p style="font-size:0.81rem; color:var(--text-muted);">-</p>`
+                    }
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <strong style="font-size:0.76rem; color:#1e3a8a; text-transform:uppercase; display:block; margin-bottom:6px;">
+                        Ringkasan Tabel Observasi Dermaga:
+                    </strong>
+                    ${obsTableSlideHtml}
+                </div>
+
+                <div style="background:#f0fdf4; border-left:4px solid #10b981; padding:11px 14px; border-radius:8px;">
+                    <strong style="font-size:0.74rem; color:#065f46; text-transform:uppercase; display:block; margin-bottom:3px;">
+                        Catatan Komponen / Area Dermaga:
+                    </strong>
+                    <p style="font-size:0.82rem; color:var(--text-dark);">
+                        ${escapeHtml(item.komponenManual || 'Tidak ada catatan manual tambahan.')}
+                    </p>
+                </div>
+            `;
+
+            container.innerHTML = `
+                <div class="slide-header-bar">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                            <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(item.id)}
+                            </span>
+                            <span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px;">
+                                ${escapeHtml(wkBadge)}
+                            </span>
+                            ${buildWeeklyStatusBadge(wkStatus)}
+                            ${buildReviewStatusBadge(item.status)}
+                        </div>
+                        <h2 style="font-size:1.18rem; font-weight:800; color:var(--primary-dark);">
+                            ${escapeHtml(item.company)} — Site ${escapeHtml(item.site)} (${obsRows.length} Unit Observasi)
+                        </h2>
+                        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">
+                            <i class="fa-regular fa-calendar"></i> ${escapeHtml(tglLabel)} • Pukul <strong>${escapeHtml(jamLabel)} WITA</strong> &nbsp;|&nbsp;
+                            <i class="fa-solid fa-user-check"></i> Pelapor PIC: <strong>${escapeHtml(item.namaPic)}</strong> (${escapeHtml(item.usernamePic)})
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-grid-2">
+                    <div>${leftDetailHtml}</div>
+                    <div>
+                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:14px;">
+                            <strong style="display:block; font-size:0.76rem; color:var(--primary-dark); text-transform:uppercase; margin-bottom:10px;">
+                                <i class="fa-solid fa-camera"></i> Eviden Dokumentasi Lapangan (${allPhotos.length} Foto):
+                            </strong>
+                            <div class="slide-photo-grid">
+                                ${allPhotos.map(src => `
+                                    <img src="${src}" onclick="openPhotoLightbox('${src}')" alt="Bukti Dokumentasi Dermaga">
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (dotsEl) {
+                dotsEl.innerHTML = filteredList.map((_, idx) => `
+                    <div class="slide-dot ${idx === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${idx})"></div>
+                `).join('');
+            }
+        }
+
+        function prevSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex - 1 + filtered.length) % filtered.length;
+            renderVisualSlide(filtered);
+        }
+
+        function nextSlide() {
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) return;
+            currentSlideIndex = (currentSlideIndex + 1) % filtered.length;
+            renderVisualSlide(filtered);
+        }
+
+        function goToSlide(idx) {
+            currentSlideIndex = idx;
+            renderVisualSlide(getFilteredLogs());
+        }
+
+        function toggleAutoPlaySlide() {
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (autoSlideTimer) {
+                stopAutoPlaySlide();
+            } else {
+                autoSlideTimer = setInterval(() => {
+                    nextSlide();
+                }, 5000);
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Stop Auto';
+            }
+        }
+
+        function stopAutoPlaySlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+            const btn = document.getElementById('btnAutoPlaySlide');
+            if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> Auto Slide';
+        }
+
+        // =========================================================================
+        // POP UP & DOWNLOAD LANGSUNG PDF / EXCEL (KHUSUS ADMIN)
+        // =========================================================================
+        function openDownloadVisualModal() {
+            if (currentUser.role !== 'ADMIN') return;
+
+            const filtered = getFilteredLogs();
+            if (filtered.length === 0) {
+                showFrontNotification({
+                    type: 'warning',
+                    badge: 'DATA KOSONG',
+                    title: 'Tidak Ada Data Tersedia',
+                    message: 'Tidak ada data laporan Dermaga yang tersedia untuk didownload pada filter saat ini.'
+                });
+                return;
+            }
+
+            selectDownloadFormat('PDF');
+            document.getElementById('chkSelectAllCompanies').checked = true;
+
+            const companyCounts = {};
+            filtered.forEach(item => {
+                const c = (item.company || item.site || 'LAINNYA').toUpperCase();
+                companyCounts[c] = (companyCounts[c] || 0) + 1;
+            });
+
+            const checklistEl = document.getElementById('downloadCompanyChecklist');
+            const companies = Object.keys(companyCounts);
+
+            checklistEl.innerHTML = companies.map(comp => `
+                <label class="company-check-row">
+                    <span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);">
+                        <input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllDownloadCheckbox()" style="accent-color:#059669; width:16px; height:16px;">
+                        ${escapeHtml(comp)}
+                    </span>
+                    <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-size:0.73rem; font-weight:800; padding:2px 9px; border-radius:20px;">
+                        ${companyCounts[comp]} Laporan
+                    </span>
+                </label>
+            `).join('');
+
+            openModal('downloadVisualModal');
+        }
+
+        function selectDownloadFormat(fmt) {
+            const pdfCard = document.getElementById('cardFormatPdf');
+            const excelCard = document.getElementById('cardFormatExcel');
+            const radios = document.querySelectorAll('input[name="dlFormatType"]');
+
+            radios.forEach(r => {
+                r.checked = (r.value === fmt);
+            });
+
+            pdfCard.classList.toggle('selected', fmt === 'PDF');
+            excelCard.classList.toggle('selected', fmt === 'EXCEL');
+        }
+
+        function toggleAllDownloadCompanies(masterChk) {
+            const chks = document.querySelectorAll('.dl-company-chk');
+            chks.forEach(c => { c.checked = masterChk.checked; });
+        }
+
+        function syncSelectAllDownloadCheckbox() {
+            const chks = Array.from(document.querySelectorAll('.dl-company-chk'));
+            const allChecked = chks.length > 0 && chks.every(c => c.checked);
+            document.getElementById('chkSelectAllCompanies').checked = allChecked;
+        }
+
+        async function executeVisualDownload() {
+            const selectedFmtEl = document.querySelector('input[name="dlFormatType"]:checked');
+            const format = selectedFmtEl ? selectedFmtEl.value : 'PDF';
+
+            const selectedCompanies = Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value.toUpperCase());
+            if (selectedCompanies.length === 0) {
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'PILIHAN KOSONG',
+                    title: 'Perusahaan Belum Dipilih',
+                    message: 'Silakan centang minimal satu perusahaan yang ingin digabung dan didownload!'
+                });
+                return;
+            }
+
+            const filtered = getFilteredLogs().filter(item =>
+                selectedCompanies.includes((item.company || item.site || 'LAINNYA').toUpperCase())
+            );
+
+            if (filtered.length === 0) {
+                showFrontNotification({
+                    type: 'warning',
+                    badge: 'DATA KOSONG',
+                    title: 'Data Tidak Ditemukan',
+                    message: 'Tidak ada data laporan untuk perusahaan yang dipilih.'
+                });
+                return;
+            }
+
+            const btn = document.getElementById('btnExecuteDownload');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses File...`;
+
+            try {
+                if (format === 'PDF') {
+                    await generateDirectPdfDownload(filtered, selectedCompanies);
+                } else {
+                    generateDirectExcelDownload(filtered, selectedCompanies);
+                }
+                closeModal('downloadVisualModal');
+            } catch (err) {
+                console.error(err);
+                showFrontNotification({
+                    type: 'error',
+                    badge: 'GAGAL DOWNLOAD',
+                    title: 'Terjadi Kesalahan Pembuatan File',
+                    message: err.message
+                });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function generateDirectPdfDownload(records, selectedCompanies) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                throw new Error('Library jsPDF gagal dimuat. Periksa koneksi internet Anda.');
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 12;
+            const contentWidth = pageWidth - margin * 2;
+            const footerReserved = 13;
+
+            const C = {
+                darkGreen: [6, 78, 59],
+                midGreen: [5, 150, 105],
+                lightGreen: [16, 185, 129],
+                softGreen: [236, 253, 245],
+                borderGreen: [167, 243, 208],
+                blueDark: [30, 58, 138],
+                blueMid: [2, 132, 199],
+                softBlue: [239, 246, 255],
+                borderBlue: [191, 219, 254],
+                slate900: [15, 23, 42],
+                slate700: [51, 65, 85],
+                slate500: [100, 116, 139],
+                slate200: [226, 232, 240],
+                slate50: [248, 250, 252],
+                white: [255, 255, 255]
+            };
+
+            const getBadgeStyle = (st) => {
+                const s = (st || '').toUpperCase();
+                if (s === 'OK' || s === 'APPROVED' || s === 'BAIK') {
+                    return { bg: [209, 250, 229], fg: [6, 95, 70], text: st || s };
+                }
+                if (s === 'LATE (KUNING)' || s === 'PENDING' || s === 'RUSAK RINGAN') {
+                    return { bg: [254, 243, 199], fg: [180, 83, 9], text: st || s };
+                }
+                if (s === 'REVISI') {
+                    return { bg: [224, 242, 254], fg: [3, 105, 161], text: st || s };
+                }
+                if (s === 'LATE MERAH' || s === 'UNSAFE CONDITION') {
+                    return { bg: [254, 226, 226], fg: [185, 28, 28], text: st || s };
+                }
+                return { bg: [241, 245, 249], fg: [71, 85, 105], text: st || 'N/A' };
+            };
+
+            const getImgDim = (src) => new Promise(resolve => {
+                const imgData = typeof src === 'string' ? src : (src && src.dataUrl ? src.dataUrl : '');
+                if (!imgData) return resolve({ width: 4, height: 3, ok: false, dataUrl: '' });
+                const img = new Image();
+                img.onload = () => resolve({ width: img.naturalWidth || 4, height: img.naturalHeight || 3, ok: true, dataUrl: imgData });
+                img.onerror = () => resolve({ width: 4, height: 3, ok: false, dataUrl: '' });
+                img.src = imgData;
+            });
+
+            const fStart = document.getElementById('filterDateStart')?.value || '';
+            const fEnd = document.getElementById('filterDateEnd')?.value || '';
+            const periodeLabel = (fStart || fEnd) ? `${fStart || 'Awal'} s/d ${fEnd || 'Sekarang'}` : 'Semua Periode';
+            const compSummary = selectedCompanies.length > 2
+                ? `${selectedCompanies.length} Perusahaan Terpilih`
+                : selectedCompanies.join(', ');
+
+            const totalLaporan = records.length;
+            let totalUnitObs = 0;
+            let totalSB = 0;
+            let totalKT = 0;
+            let totalEviden = 0;
+
+            records.forEach(r => {
+                const rows = getObservasiRowsFromItem(r);
+                totalUnitObs += rows.length;
+                rows.forEach(orow => {
+                    if ((orow.jenis || '').toLowerCase() === 'speed boat') totalSB += 1;
+                    else totalKT += 1;
+                });
+                totalEviden += getAllEvidenPhotosFromItem(r).length;
+            });
+
+            // Setiap data / laporan tampil dalam bentuk CARD tersendiri dan muat dalam SATU HALAMAN penuh
+            for (let idx = 0; idx < records.length; idx++) {
+                if (idx > 0) doc.addPage();
+
+                const item = records[idx];
+                const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                const jamLabel = item.jamPelaporan || '-';
+                const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+                const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+                const siteLabel = item.site || '-';
+                const pengawasLabel = getPengawasArray(item).join(', ') || '-';
+                const obsRows = getObservasiRowsFromItem(item);
+                const motorisLabel = obsRows.map(r => r.motoris).filter(Boolean).join(', ') || '-';
+                const chkList = Array.isArray(item.checklistItems) ? item.checklistItems : [];
+                const photos = getAllEvidenPhotosFromItem(item);
+
+                const wkStyle = getBadgeStyle(wkStatus);
+                const revStyle = getBadgeStyle(item.status || 'PENDING');
+                const condStyle = getBadgeStyle(item.kondisiHasil || 'Baik');
+
+                // 1. TOP BANNER HEADER (SERAGAM DENGAN VISUAL DISPLAY FGD)
+                doc.setFillColor(...C.darkGreen);
+                doc.rect(0, 0, pageWidth, 26, 'F');
+                doc.setFillColor(...C.lightGreen);
+                doc.rect(0, 26, pageWidth, 1.2, 'F');
+
+                doc.setFillColor(...C.midGreen);
+                doc.roundedRect(pageWidth - margin - 46, 5.5, 46, 7.2, 1.8, 1.8, 'F');
+                doc.setTextColor(...C.white);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.text('#SIAGASALINGMENJAGA', pageWidth - margin - 23, 10.3, { align: 'center' });
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12.5);
+                doc.text('INSPEKSI DAN OBSERVASI DERMAGA (WEEKLY REPORT)', margin, 10.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(209, 250, 229);
+                doc.text('Visual Display Card — Pengawasan Fasilitas Dermaga & Transportasi Air', margin, 16.2);
+
+                doc.setFontSize(7.3);
+                doc.setTextColor(...C.white);
+                doc.text(`Card ${idx + 1} dari ${records.length}  |  Perusahaan: ${compSummary}  |  Periode: ${periodeLabel}`, margin, 22.2);
+
+                let y = 30.5;
+
+                // 2. RINGKASAN KPI SINGKAT DI BAGIAN ATAS CARD HALAMAN
+                const kpiItems = [
+                    { label: 'TOTAL LAPORAN', val: String(totalLaporan), sub: `${selectedCompanies.length} Perusahaan`, accent: C.midGreen, bg: [236, 253, 245] },
+                    { label: 'UNIT OBSERVASI', val: String(totalUnitObs), sub: `SB: ${totalSB} | KT: ${totalKT}`, accent: C.blueMid, bg: [240, 249, 255] },
+                    { label: 'KONDISI DERMAGA', val: item.kondisiHasil || 'Baik', sub: `Site ${siteLabel}`, accent: condStyle.fg, bg: condStyle.bg },
+                    { label: 'EVIDEN DOKUMENTASI', val: `${photos.length} / ${totalEviden}`, sub: 'Kartu Ini / Total Filter', accent: [124, 58, 237], bg: [250, 245, 255] }
+                ];
+
+                const kpiGap = 3;
+                const kpiW = (contentWidth - kpiGap * (kpiItems.length - 1)) / kpiItems.length;
+                const kpiH = 15.5;
+
+                kpiItems.forEach((k, i) => {
+                    const kx = margin + i * (kpiW + kpiGap);
+                    doc.setFillColor(...k.bg);
+                    doc.setDrawColor(...C.slate200);
+                    doc.setLineWidth(0.3);
+                    doc.roundedRect(kx, y, kpiW, kpiH, 2, 2, 'FD');
+
+                    doc.setFillColor(...k.accent);
+                    doc.rect(kx + 1.5, y, kpiW - 3, 1, 'F');
+
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(6.2);
+                    doc.setTextColor(...C.slate500);
+                    doc.text(k.label, kx + 2.5, y + 4.8);
+
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(...C.slate900);
+                    doc.text(doc.splitTextToSize(k.val, kpiW - 5)[0] || '-', kx + 2.5, y + 10.2);
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.3);
+                    doc.setTextColor(...k.accent);
+                    doc.text(k.sub, kx + 2.5, y + 13.8);
+                });
+
+                y += kpiH + 4;
+
+                // 3. KARTU UTAMA SATU HALAMAN (ONE-PAGE CARD)
+                const cardTopY = y;
+                const cardBottomLimit = pageHeight - footerReserved - 2;
+                const cardTotalH = cardBottomLimit - cardTopY;
+
+                // Outer Card Frame
+                doc.setFillColor(...C.white);
+                doc.setDrawColor(...C.borderGreen);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(margin, cardTopY, contentWidth, cardTotalH, 3, 3, 'FD');
+
+                // Card Header Strip
+                const cardHdrH = 13.5;
+                doc.setFillColor(...C.darkGreen);
+                doc.roundedRect(margin, cardTopY, contentWidth, cardHdrH, 3, 3, 'F');
+                doc.rect(margin, cardTopY + cardHdrH - 3, contentWidth, 3, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.8);
+                doc.setTextColor(...C.white);
+                doc.text(`${item.company || '-'} — Site ${siteLabel} (${obsRows.length} Unit Observasi)`, margin + 3.5, cardTopY + 5.5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.2);
+                doc.setTextColor(209, 250, 229);
+                doc.text(`ID: ${item.id || '-'}  •  ${tglLabel}  •  Jam ${jamLabel} WITA  •  ${wkBadge}  •  PIC: ${item.namaPic || item.usernamePic || '-'}`, margin + 3.5, cardTopY + 10.6);
+
+                // Status Badges on Card Header Right
+                const drawCardPill = (stObj, rightX, pillY) => {
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(6.6);
+                    const tw = doc.getTextWidth(stObj.text);
+                    const pw = tw + 5;
+                    const px = rightX - pw;
+                    doc.setFillColor(...stObj.bg);
+                    doc.roundedRect(px, pillY, pw, 4.8, 1.3, 1.3, 'F');
+                    doc.setTextColor(...stObj.fg);
+                    doc.text(stObj.text, px + 2.5, pillY + 3.4);
+                    return px - 1.8;
+                };
+
+                let pillRightX = pageWidth - margin - 3;
+                pillRightX = drawCardPill(revStyle, pillRightX, cardTopY + 4.3);
+                drawCardPill(wkStyle, pillRightX, cardTopY + 4.3);
+
+                let curY = cardTopY + cardHdrH + 3;
+                const innerPadX = margin + 3;
+                const innerW = contentWidth - 6;
+
+                // Baris Identitas Pengawas & Motoris (2 Kolom)
+                const halfW = (innerW - 3) / 2;
+                const idRowH = 12.5;
+
+                doc.setFillColor(...C.slate50);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.25);
+                doc.roundedRect(innerPadX, curY, halfW, idRowH, 1.8, 1.8, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.6);
+                doc.setTextColor(2, 132, 199);
+                doc.text('PENGAWAS (SECTION 1 - INSPEKSI)', innerPadX + 2.5, curY + 4.2);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.8);
+                doc.setTextColor(...C.slate900);
+                doc.text(doc.splitTextToSize(pengawasLabel, halfW - 5).slice(0, 2), innerPadX + 2.5, curY + 8.3);
+
+                const col2X = innerPadX + halfW + 3;
+                doc.setFillColor(...C.slate50);
+                doc.roundedRect(col2X, curY, halfW, idRowH, 1.8, 1.8, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.6);
+                doc.setTextColor(...C.midGreen);
+                doc.text('MOTORIS (SECTION 2 - OBSERVASI)', col2X + 2.5, curY + 4.2);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.8);
+                doc.setTextColor(...C.slate900);
+                doc.text(doc.splitTextToSize(motorisLabel, halfW - 5).slice(0, 2), col2X + 2.5, curY + 8.3);
+
+                curY += idRowH + 3;
+
+                // Area Konten Utama Card: Kolom Kiri (Section 1 & Section 2) + Kolom Kanan (Eviden Foto)
+                const remainingBodyH = cardBottomLimit - curY - 3;
+                const leftColW = innerW * 0.56;
+                const rightColW = innerW - leftColW - 3;
+                const rightColX = innerPadX + leftColW + 3;
+
+                // --- KOLOM KIRI: SECTION 1 (KOMPONEN DERMAGA) ---
+                const sec1H = Math.min(54, Math.max(34, remainingBodyH * 0.42));
+                doc.setFillColor(...C.softGreen);
+                doc.setDrawColor(...C.borderGreen);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(innerPadX, curY, leftColW, sec1H, 2, 2, 'FD');
+                doc.setFillColor(...C.lightGreen);
+                doc.rect(innerPadX, curY, 1.4, sec1H, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(...C.darkGreen);
+                doc.text(`SECTION 1 — KOMPONEN / AREA STRUKTUR DERMAGA (${chkList.length} ITEM)`, innerPadX + 3.5, curY + 4.5);
+
+                const chkLinesFormatted = chkList.length > 0
+                    ? chkList.map((c, ci) => `${ci + 1}. ${c}`)
+                    : ['Tidak ada komponen checklist dipilih.'];
+                if (item.komponenManual) {
+                    chkLinesFormatted.push(`Catatan Manual: ${item.komponenManual}`);
+                }
+
+                const chkTextLines = doc.splitTextToSize(chkLinesFormatted.join('  •  '), leftColW - 6);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.3);
+                doc.setTextColor(...C.slate900);
+                const maxChkLines = Math.max(2, Math.floor((sec1H - 7) / 3.5));
+                doc.text(chkTextLines.slice(0, maxChkLines), innerPadX + 3.5, curY + 9);
+
+                // --- KOLOM KIRI: SECTION 2 (TABEL OBSERVASI DERMAGA) ---
+                const sec2Y = curY + sec1H + 2.5;
+                const sec2H = Math.max(46, cardBottomLimit - sec2Y - 3);
+
+                doc.setFillColor(...C.softBlue);
+                doc.setDrawColor(...C.borderBlue);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(innerPadX, sec2Y, leftColW, sec2H, 2, 2, 'FD');
+                doc.setFillColor(...C.blueMid);
+                doc.rect(innerPadX, sec2Y, 1.4, sec2H, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(...C.blueDark);
+                doc.text(`SECTION 2 — TABEL OBSERVASI DERMAGA (${obsRows.length} UNIT)`, innerPadX + 3.5, sec2Y + 4.5);
+
+                let oY = sec2Y + 7;
+                const maxObsShow = Math.min(obsRows.length, 4);
+                const eachObsH = (sec2H - 8.5) / Math.max(1, maxObsShow);
+
+                for (let rIdx = 0; rIdx < maxObsShow; rIdx++) {
+                    const r = obsRows[rIdx];
+                    const obsItemsArr = Array.isArray(r.hasilObservasi) ? r.hasilObservasi : [];
+                    const obsSummaryShort = obsItemsArr.map(h => h.replace(/^\d+\.\s*/, '')).join(', ') || '-';
+                    const catShort = r.catatan ? ` | Cat: ${r.catatan}` : '';
+
+                    doc.setFillColor(...C.white);
+                    doc.setDrawColor(219, 234, 254);
+                    doc.setLineWidth(0.2);
+                    doc.roundedRect(innerPadX + 3, oY, leftColW - 6, Math.max(8, eachObsH - 1.2), 1.5, 1.5, 'FD');
+
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(7);
+                    doc.setTextColor(...C.slate900);
+                    doc.text(`${rIdx + 1}. ${r.jenis || 'Ketinting'} • Lambung: ${r.noLambung || '-'} • Motoris: ${r.motoris || '-'} (${obsItemsArr.length} Item)`, innerPadX + 5, oY + 3.6);
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6.6);
+                    doc.setTextColor(...C.slate700);
+                    const detailObsLines = doc.splitTextToSize(`Obs: ${obsSummaryShort}${catShort}`, leftColW - 10);
+                    doc.text(detailObsLines.slice(0, 2), innerPadX + 5, oY + 7.2);
+
+                    oY += eachObsH;
+                }
+
+                if (obsRows.length > maxObsShow) {
+                    doc.setFont('helvetica', 'italic');
+                    doc.setFontSize(6.5);
+                    doc.setTextColor(...C.blueDark);
+                    doc.text(`+${obsRows.length - maxObsShow} baris unit observasi lainnya tercatat pada laporan ini.`, innerPadX + 4, cardBottomLimit - 4.2);
+                }
+
+                // --- KOLOM KANAN: EVIDEN DOKUMENTASI LAPANGAN ---
+                doc.setFillColor(...C.slate50);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(rightColX, curY, rightColW, remainingBodyH, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.2);
+                doc.setTextColor(...C.darkGreen);
+                doc.text(`EVIDEN DOKUMENTASI LAPANGAN (${photos.length} FOTO)`, rightColX + 3, curY + 4.5);
+
+                const photoAreaTop = curY + 6.5;
+                const photoAreaH = remainingBodyH - 9;
+
+                if (photos.length === 0) {
+                    doc.setFont('helvetica', 'italic');
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(...C.slate500);
+                    doc.text('Tidak ada foto dokumentasi terlampir.', rightColX + rightColW / 2, photoAreaTop + photoAreaH / 2, { align: 'center' });
+                } else {
+                    const loadedPhotos = [];
+                    for (let p = 0; p < Math.min(photos.length, 4); p++) {
+                        const d = await getImgDim(photos[p]);
+                        if (d.ok && d.dataUrl) {
+                            loadedPhotos.push({ ...d, num: p + 1 });
+                        }
+                    }
+
+                    const cols = loadedPhotos.length === 1 ? 1 : 2;
+                    const rows = loadedPhotos.length <= 2 ? 1 : 2;
+                    const pGap = 2.5;
+                    const cellW = (rightColW - 6 - pGap * (cols - 1)) / cols;
+                    const cellH = (photoAreaH - pGap * (rows - 1)) / rows;
+
+                    loadedPhotos.forEach((pObj, pIdx) => {
+                        const cIndex = pIdx % cols;
+                        const rIndex = Math.floor(pIdx / cols);
+                        const px = rightColX + 3 + cIndex * (cellW + pGap);
+                        const py = photoAreaTop + rIndex * (cellH + pGap);
+
+                        doc.setFillColor(...C.white);
+                        doc.setDrawColor(...C.slate200);
+                        doc.setLineWidth(0.25);
+                        doc.roundedRect(px, py, cellW, cellH, 1.8, 1.8, 'FD');
+
+                        const capH = 4.2;
+                        const pad = 1.8;
+                        const maxIW = cellW - pad * 2;
+                        const maxIH = Math.max(8, cellH - pad * 2 - capH);
+                        const ratio = pObj.width / pObj.height;
+
+                        let drawW = maxIW;
+                        let drawH = drawW / ratio;
+                        if (drawH > maxIH) {
+                            drawH = maxIH;
+                            drawW = drawH * ratio;
+                        }
+
+                        const imgX = px + (cellW - drawW) / 2;
+                        const imgY = py + pad + (maxIH - drawH) / 2;
+                        const fmt = pObj.dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+
+                        try {
+                            doc.addImage(pObj.dataUrl, fmt, imgX, imgY, drawW, drawH);
+                        } catch (e) {}
+
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(6.2);
+                        doc.setTextColor(...C.slate700);
+                        doc.text(`Eviden #${pObj.num} • ${item.id}`, px + cellW / 2, py + cellH - 1.5, { align: 'center' });
+                    });
+                }
+            }
+
+            // 4. FOOTER NOMOR HALAMAN (SATU DATA = SATU HALAMAN)
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setDrawColor(...C.slate200);
+                doc.setLineWidth(0.3);
+                doc.line(margin, pageHeight - 9.5, pageWidth - margin, pageHeight - 9.5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                doc.setTextColor(...C.slate500);
+                doc.text('Inspeksi & Observasi Dermaga (Weekly Report) • #SIAGASALINGMENJAGA', margin, pageHeight - 5.5);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...C.darkGreen);
+                doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 5.5, { align: 'right' });
+            }
+
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            doc.save(`Laporan_DERMAGA_${dateStamp}.pdf`);
+        }
+
+        function generateDirectExcelDownload(records, selectedCompanies) {
+            if (typeof XLSX === 'undefined') {
+                throw new Error('Library SheetJS (XLSX) gagal dimuat. Periksa koneksi internet Anda.');
+            }
+
+            const basePageUrl = window.location.href.split('#')[0].split('?')[0];
+            const rows = [];
+            const linkCells = [];
+
+            records.forEach((item) => {
+                const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+                const jamLabel = item.jamPelaporan || '-';
+                const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+                const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+                const obsRows = getObservasiRowsFromItem(item);
+
+                obsRows.forEach((r, rIdx) => {
+                    const photos = Array.isArray(r.evidenPhotos) ? r.evidenPhotos : [];
+                    const photoLinks = photos.map((p, pIdx) => {
+                        const src = typeof p === 'string' ? p : (p && p.dataUrl ? p.dataUrl : '');
+                        if (src && (src.startsWith('http://') || src.startsWith('https://'))) return src;
+                        return `${basePageUrl}?id=${encodeURIComponent(item.id)}&unit=${rIdx + 1}&foto=${pIdx + 1}`;
+                    });
+
+                    const rowIndex = rows.length + 1;
+                    rows.push({
+                        'No': rows.length + 1,
+                        'ID Laporan': item.id,
+                        'Tanggal Pelaporan': tglLabel,
+                        'Jam Pelaporan': jamLabel,
+                        'Week Berjalan': wkBadge,
+                        'Status Weekly': wkStatus,
+                        'Perusahaan': item.company || '-',
+                        'Site': item.site || '-',
+                        'Nama Pengawas': getPengawasArray(item).join(', ') || '-',
+                        'Checklist Struktur Dermaga': (item.checklistItems || []).join(', ') || '-',
+                        'Kondisi Dermaga': item.kondisiHasil || '-',
+                        'Jenis': r.jenis || 'Ketinting',
+                        'No Lambung Unit': r.noLambung || '-',
+                        'Motoris': r.motoris || '-',
+                        'Hasil Observasi': (r.hasilObservasi || []).join(' | ') || '-',
+                        'Catatan': r.catatan || '-',
+                        'Jumlah Foto': photos.length,
+                        'Link Eviden Foto': photoLinks.length > 0 ? photoLinks.join(' | ') : '-',
+                        'Status Review': item.status,
+                        'Catatan Admin': item.catatanAdmin || '-'
+                    });
+
+                    if (photoLinks.length > 0) {
+                        linkCells.push({ r: rowIndex, c: 17, url: photoLinks[0] });
+                    }
+                });
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            linkCells.forEach(cellInfo => {
+                const cellRef = XLSX.utils.encode_cell({ r: cellInfo.r, c: cellInfo.c });
+                if (ws[cellRef]) {
+                    ws[cellRef].l = { Target: cellInfo.url, Tooltip: 'Klik untuk membuka foto dokumentasi dermaga' };
+                }
+            });
+
+            ws['!cols'] = [
+                { wch: 5 },  { wch: 13 }, { wch: 22 }, { wch: 14 }, { wch: 16 },
+                { wch: 16 }, { wch: 26 }, { wch: 10 }, { wch: 24 }, { wch: 34 },
+                { wch: 18 }, { wch: 15 }, { wch: 18 }, { wch: 22 }, { wch: 42 },
+                { wch: 26 }, { wch: 12 }, { wch: 46 }, { wch: 14 }, { wch: 28 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Inspeksi_Observasi_Dermaga');
+
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Laporan_Dermaga_${dateStamp}.xlsx`);
+        }
+
+        // =========================================================================
+        // MODAL DETAIL LENGKAP PELAPORAN DERMAGA
+        // =========================================================================
+        function openDermagaDetailModal(id) {
+            const item = dermagaLogs.find(x => x.id === id);
+            if (!item) return;
+
+            let footerHtml = '';
+            if (item.status === 'APPROVED') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; justify-content:flex-end;">
+                        <span class="approved-action-pill" style="font-size:0.84rem; padding:9px 16px;">
+                            <i class="fa-solid fa-circle-check"></i> APPROVED (Terkunci & Tersimpan di Log History)
+                        </span>
+                    </div>
+                `;
+            } else if (currentUser.role === 'PIC') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-edit" style="padding:9px 16px;" onclick="closeModal('dermagaDetailModal'); triggerEditDermaga('${item.id}')">
+                            <i class="fa-solid fa-pen"></i> Ubah Data
+                        </button>
+                        <button type="button" class="btn-table btn-delete" style="padding:9px 16px;" onclick="closeModal('dermagaDetailModal'); deleteDermagaRecord('${item.id}')">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+            } else if (currentUser.role === 'ADMIN') {
+                footerHtml = `
+                    <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn-table btn-approve" style="padding:9px 16px;" onclick="closeModal('dermagaDetailModal'); approveDermagaRecord('${item.id}')">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </button>
+                        <button type="button" class="btn-table btn-revisi" style="padding:9px 16px;" onclick="closeModal('dermagaDetailModal'); openAdminRevisiModal('${item.id}')">
+                            <i class="fa-solid fa-rotate"></i> Revisi
+                        </button>
+                    </div>
+                `;
+            }
+
+            const tglLabel = item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal);
+            const jamLabel = item.jamPelaporan || '-';
+            const wkBadge = item.weekLabel || getWeekInfoFromDate(item.tanggal).label;
+            const wkStatus = item.weeklyStatus || computeWeeklyReportStatus(item.tanggal, item.jamPelaporan).status;
+            const pengawasTxt = getPengawasArray(item).join(', ') || '-';
+            const chkList = Array.isArray(item.checklistItems) ? item.checklistItems : [];
+            const obsRows = getObservasiRowsFromItem(item);
+
+            const obsTableDetailHtml = `
+                <div class="table-responsive" style="margin-top:8px; margin-bottom:6px;">
+                    <table class="obs-table">
+                        <thead>
+                            <tr>
+                                <th>JENIS</th>
+                                <th>NO LAMBUNG UNIT</th>
+                                <th>MOTORIS</th>
+                                <th>HASIL OBSERVASI</th>
+                                <th>CATATAN</th>
+                                <th>EVIDEN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${obsRows.map(r => `
+                                <tr>
+                                    <td><strong>${escapeHtml(r.jenis || '-')}</strong></td>
+                                    <td><strong>${escapeHtml(r.noLambung || '-')}</strong></td>
+                                    <td>${escapeHtml(r.motoris || '-')}</td>
+                                    <td>
+                                        ${(r.hasilObservasi || []).length > 0
+                                            ? `<ul style="padding-left:16px; margin:0; font-size:0.76rem;">${r.hasilObservasi.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul>`
+                                            : '-'}
+                                    </td>
+                                    <td>${escapeHtml(r.catatan || '-')}</td>
+                                    <td>
+                                        <div class="preview-grid" style="margin-top:0;">
+                                            ${(r.evidenPhotos || []).map(src => `
+                                                <div class="preview-item" style="height:56px;">
+                                                    <img src="${src}" onclick="openPhotoLightbox('${src}')" style="cursor:zoom-in;">
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('dermagaDetailContent').innerHTML = `
+                <div class="detail-row"><div class="detail-label">ID Laporan:</div><div class="detail-val"><strong>${escapeHtml(item.id)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Waktu Pelaporan:</div><div class="detail-val"><strong>${escapeHtml(tglLabel)}</strong> Pukul <strong>${escapeHtml(jamLabel)} WITA</strong> — <strong style="color:#059669;">${escapeHtml(wkBadge)}</strong></div></div>
+                <div class="detail-row"><div class="detail-label">Status Pelaporan Weekly:</div><div class="detail-val">${buildWeeklyStatusBadge(wkStatus)}</div></div>
+                <div class="detail-row"><div class="detail-label">Site & Perusahaan:</div><div class="detail-val"><strong>Site ${escapeHtml(item.site)}</strong> — ${escapeHtml(item.company)}</div></div>
+                <div class="detail-row"><div class="detail-label">Pelapor PIC:</div><div class="detail-val">${escapeHtml(item.namaPic)} (${escapeHtml(item.usernamePic)})</div></div>
+
+                <div style="margin:14px 0 8px 0; padding:7px 12px; background:#ecfdf5; border-left:4px solid #059669; font-weight:800; font-size:0.8rem; color:#065f46; border-radius:6px;">
+                    SECTION 1 — INSPEKSI DERMAGA
+                </div>
+                <div class="detail-row"><div class="detail-label">Nama Pengawas:</div><div class="detail-val"><strong>${escapeHtml(pengawasTxt)}</strong></div></div>
+                <div class="detail-row">
+                    <div class="detail-label">Komponen / Area Struktur:</div>
+                    <div class="detail-val">
+                        ${chkList.length > 0
+                            ? `<ul style="padding-left:18px; margin:0;">${chkList.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>`
+                            : '-'}
+                    </div>
+                </div>
+                <div class="detail-row"><div class="detail-label">Catatan Manual Struktur:</div><div class="detail-val">${escapeHtml(item.komponenManual || '-')}</div></div>
+                <div class="detail-row"><div class="detail-label">Kondisi Hasil Pemeriksaan:</div><div class="detail-val">${buildConditionBadge(item.kondisiHasil || 'Baik')}</div></div>
+
+                <div style="margin:14px 0 8px 0; padding:7px 12px; background:#eff6ff; border-left:4px solid #0284c7; font-weight:800; font-size:0.8rem; color:#1e40af; border-radius:6px;">
+                    SECTION 2 — TABEL OBSERVASI DERMAGA
+                </div>
+                ${obsTableDetailHtml}
+
+                <div class="detail-row"><div class="detail-label">Status Review Admin:</div><div class="detail-val">${buildReviewStatusBadge(item.status)}</div></div>
+                <div class="detail-row"><div class="detail-label">Catatan Admin:</div><div class="detail-val" style="color:#0284c7; font-weight:600;">${escapeHtml(item.catatanAdmin || '-')}</div></div>
+                ${footerHtml}
+            `;
+
+            openModal('dermagaDetailModal');
+        }
+
+        function openPhotoLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightboxImgEl').src = src;
+            document.getElementById('photoLightboxModal').style.display = 'flex';
+        }
+
+        function closePhotoLightbox() {
+            document.getElementById('photoLightboxModal').style.display = 'none';
+            document.getElementById('lightboxImgEl').src = '';
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    </script>
+</body>
+</html>
