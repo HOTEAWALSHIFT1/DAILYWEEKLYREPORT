@@ -225,8 +225,39 @@
         .btn-reject { background: #ef4444; color: white; }
         .btn-edit { background: #f59e0b; color: white; }
 
-        .btn-table:hover { opacity: 0.85; transform: scale(1.03); }
+.btn-table:hover { opacity: 0.85; transform: scale(1.03); }
 
+        .bulk-admin-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            flex-wrap: wrap;
+        }
+
+        .bulk-admin-info {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .bulk-admin-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .row-check {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--primary-dark);
+        }
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -422,10 +453,24 @@
     </div>
 
     <div id="logSection">
+        <div class="bulk-admin-bar" id="bulkAdminBar">
+            <div class="bulk-admin-info" id="bulkSelectedCount">0 pengajuan dipilih</div>
+            <div class="bulk-admin-actions">
+                <button type="button" class="btn-table btn-approve" style="padding:8px 14px; font-size:0.8rem;" onclick="bulkReviewAdmin('APPROVED')">
+                    <i class="fa-solid fa-check-double"></i> ACC Semua
+                </button>
+                <button type="button" class="btn-table btn-reject" style="padding:8px 14px; font-size:0.8rem;" onclick="openBulkRejectModal()">
+                    <i class="fa-solid fa-ban"></i> Tolak Semua
+                </button>
+            </div>
+        </div>
         <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
+                        <th style="width:42px; text-align:center;">
+                            <input type="checkbox" id="selectAllLogs" class="row-check" title="Pilih semua pengajuan" onchange="toggleSelectAllLogs(this.checked)">
+                        </th>
                         <th>TANGGAL & PERUSAHAAN</th>
                         <th>KATEGORI</th>
                         <th>RINCIAN DATA PENGAJUAN</th>
@@ -669,6 +714,8 @@
         const currentUser = resolveSessionUser();
         let masterLogs = [...initialLogData];
         let isCloudSyncing = false;
+        let selectedLogIds = new Set();
+        let isBulkRejectMode = false;
 
         function normalizeLogsPayload(data) {
             if (Array.isArray(data)) return data.filter(Boolean);
@@ -769,10 +816,15 @@
             const logTbody = document.getElementById('logTableBody');
             logTbody.innerHTML = '';
 
+            const bulkBar = document.getElementById('bulkAdminBar');
+            if (bulkBar) {
+                bulkBar.style.display = currentUser.role === 'ADMIN' ? 'flex' : 'none';
+            }
+
             if (filtered.length === 0) {
                 logTbody.innerHTML = `
                     <tr>
-                        <td colspan="6" style="text-align:center; padding:24px; color:#64748b; font-weight:600;">
+                        <td colspan="7" style="text-align:center; padding:24px; color:#64748b; font-weight:600;">
                             Belum ada data pada MASTER DATA.
                         </td>
                     </tr>
@@ -783,6 +835,8 @@
                     if (item.status === 'APPROVED') badgeClass = 'badge-approved';
                     if (item.status === 'REVISI') badgeClass = 'badge-revisi';
                     if (item.status === 'REJECTED') badgeClass = 'badge-rejected';
+
+                    const isChecked = selectedLogIds.has(item.id) ? 'checked' : '';
 
                     let actionBtns = '';
                     if (currentUser.role === 'ADMIN' && item.status === 'PENDING') {
@@ -804,6 +858,9 @@
 
                     logTbody.innerHTML += `
                         <tr style="cursor:pointer;" onclick="openMasterDetailPopUp('${item.id}')">
+                            <td style="text-align:center;" onclick="event.stopPropagation()">
+                                <input type="checkbox" class="row-check log-row-check" value="${item.id}" ${isChecked} onchange="toggleSelectLog('${item.id}', this.checked)">
+                            </td>
                             <td>
                                 <strong>${item.company}</strong><br>
                                 <small class="text-muted"><i class="fa-regular fa-calendar"></i> ${item.date}</small>
@@ -817,6 +874,7 @@
                     `;
                 });
             }
+            syncSelectAllCheckboxState(filtered);
 
             const verifiedTbody = document.getElementById('verifiedTableBody');
             verifiedTbody.innerHTML = '';
@@ -1050,11 +1108,100 @@
             openModal('adminReviewModal');
         }
 
+        function toggleSelectLog(id, checked) {
+            if (checked) selectedLogIds.add(id);
+            else selectedLogIds.delete(id);
+            syncSelectAllCheckboxState(getFilteredData());
+        }
+
+        function toggleSelectAllLogs(checked) {
+            const visibleIds = getFilteredData().map(item => item.id);
+            if (checked) {
+                visibleIds.forEach(id => selectedLogIds.add(id));
+            } else {
+                visibleIds.forEach(id => selectedLogIds.delete(id));
+            }
+            document.querySelectorAll('.log-row-check').forEach(cb => {
+                cb.checked = checked;
+            });
+            updateBulkCountLabel(visibleIds);
+        }
+
+        function syncSelectAllCheckboxState(filtered) {
+            const visibleIds = filtered.map(item => item.id);
+            const checkedVisibleCount = visibleIds.filter(id => selectedLogIds.has(id)).length;
+            const selectAll = document.getElementById('selectAllLogs');
+            if (selectAll) {
+                selectAll.checked = visibleIds.length > 0 && checkedVisibleCount === visibleIds.length;
+                selectAll.indeterminate = checkedVisibleCount > 0 && checkedVisibleCount < visibleIds.length;
+            }
+            updateBulkCountLabel(visibleIds);
+        }
+
+        function updateBulkCountLabel(visibleIds) {
+            const label = document.getElementById('bulkSelectedCount');
+            if (!label) return;
+            const count = visibleIds.filter(id => selectedLogIds.has(id)).length;
+            label.innerText = `${count} pengajuan dipilih`;
+        }
+
+        function getAdminBulkTargets() {
+            if (currentUser.role !== 'ADMIN') return [];
+            const filtered = getFilteredData();
+            const picked = filtered.filter(item => selectedLogIds.has(item.id));
+            return picked.length > 0 ? picked : filtered.filter(item => item.status === 'PENDING');
+        }
+
+        function openBulkRejectModal() {
+            const targets = getAdminBulkTargets();
+            if (targets.length === 0) {
+                alert('Pilih minimal satu pengajuan atau pastikan ada data PENDING yang tampil.');
+                return;
+            }
+            isBulkRejectMode = true;
+            document.getElementById('reviewTargetId').value = '';
+            document.getElementById('reviewTargetAction').value = 'REJECTED';
+            document.getElementById('lblReviewNotes').innerText = `ALASAN TOLAK SEMUA (${targets.length} DATA)`;
+            openModal('adminReviewModal');
+        }
+
+        async function bulkReviewAdmin(status, notes = 'Data disetujui massal oleh Layer 5.') {
+            const targets = getAdminBulkTargets();
+            if (targets.length === 0) {
+                alert('Pilih minimal satu pengajuan atau pastikan ada data PENDING yang tampil.');
+                return;
+            }
+            const labelAksi = status === 'APPROVED' ? 'ACC SEMUA' : 'TOLAK SEMUA';
+            if (!confirm(`Yakin ingin ${labelAksi} untuk ${targets.length} pengajuan?`)) return;
+
+            for (const item of targets) {
+                item.status = status;
+                item.notes = notes;
+                try {
+                    await upsertCloudLog(item);
+                } catch (err) {
+                    console.error('Bulk cloud sync failed for', item.id, err);
+                }
+                selectedLogIds.delete(item.id);
+            }
+            await fetchMasterLogsFromCloud();
+            renderTableData();
+            alert(`${labelAksi} selesai (${targets.length} data diperbarui).`);
+        }
+
         async function confirmAdminReview(e) {
             e.preventDefault();
             const id = document.getElementById('reviewTargetId').value;
             const action = document.getElementById('reviewTargetAction').value;
             const notes = document.getElementById('reviewNotes').value;
+
+            if (isBulkRejectMode) {
+                isBulkRejectMode = false;
+                closeModal('adminReviewModal');
+                document.getElementById('reviewNotes').value = '';
+                await bulkReviewAdmin('REJECTED', notes);
+                return;
+            }
 
             await reviewAdmin(id, action, notes);
             closeModal('adminReviewModal');
