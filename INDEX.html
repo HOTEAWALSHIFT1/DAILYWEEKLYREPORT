@@ -22,7 +22,7 @@
             --primary-soft: #34d399;
             --gradient-accent: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%);
             --gradient-btn: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
-            --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%H);
+	    --gradient-hover: linear-gradient(135deg, #04392b 0%, #059669 100%);
             --bg-light: #f8fafc;
             --text-dark: #0f172a;
             --text-muted: #64748b;
@@ -2639,11 +2639,32 @@
         }
 
         function getUserDatabase() {
-            const baseUsers = (Array.isArray(userDatabaseCache) && userDatabaseCache.length > 0)
-                ? userDatabaseCache
-                : [...defaultUserDatabase];
+            const mergedMap = new Map();
 
-            return baseUsers.map(u => {
+            defaultUserDatabase.forEach(u => {
+                if (!u || !u.username) return;
+                const key = String(u.username).trim().toUpperCase();
+                mergedMap.set(key, { ...u });
+            });
+
+            if (Array.isArray(userDatabaseCache)) {
+                userDatabaseCache.forEach(u => {
+                    if (!u || !u.username) return;
+                    const key = String(u.username).trim().toUpperCase();
+                    const prev = mergedMap.get(key) || {};
+                    const cloudPass = (u.password !== undefined && u.password !== null)
+                        ? String(u.password).trim()
+                        : '';
+                    mergedMap.set(key, {
+                        ...prev,
+                        ...u,
+                        username: String(u.username).trim(),
+                        password: cloudPass !== '' ? cloudPass : prev.password
+                    });
+                });
+            }
+
+            return Array.from(mergedMap.values()).map(u => {
                 if (u.role !== 'PIC') return u;
                 const masterDailyKeys = parseDailyKeysFromMasterLogs(u);
                 const masterWeeklyKeys = parseWeeklyKeysFromMasterLogs(u);
@@ -2771,18 +2792,35 @@
 
         loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const usernameInput = document.getElementById('username').value.trim();
+            const usernameInput = document.getElementById('username').value.trim().toUpperCase();
             const passwordInput = document.getElementById('password').value.trim();
 
-            await syncAllCloudData();
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                await Promise.race([
+                    syncAllCloudData(),
+                    new Promise(resolve => setTimeout(resolve, 4000))
+                ]);
+            } catch (err) {
+                console.warn('Login sync fallback:', err);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+
             const db = getUserDatabase();
-            const userFound = db.find(u => u.username === usernameInput && u.password === passwordInput);
+            const userFound = db.find(u =>
+                String(u.username || '').trim().toUpperCase() === usernameInput &&
+                String(u.password || '').trim() === passwordInput
+            );
 
             if (userFound) {
                 saveSessionUser(userFound);
                 errorMessage.style.display = 'none';
                 initApp(userFound);
             } else {
+                errorMessage.querySelector('span').textContent = 'Username atau password salah!';
                 errorMessage.style.display = 'flex';
             }
         });
@@ -4133,10 +4171,23 @@
 
         // AUTO CHECK SESSION ON LOAD
         window.addEventListener('DOMContentLoaded', async () => {
-            await syncAllCloudData();
+            try {
+                await Promise.race([
+                    syncAllCloudData(),
+                    new Promise(resolve => setTimeout(resolve, 4000))
+                ]);
+            } catch (err) {
+                console.warn('Initial cloud sync fallback:', err);
+            }
+
             const savedUser = loadSessionUser();
             if (savedUser) {
-                initApp(savedUser);
+                try {
+                    initApp(savedUser);
+                } catch (err) {
+                    console.error('Init app error, clearing stale session:', err);
+                    clearSessionUser();
+                }
             }
         });
     </script>
