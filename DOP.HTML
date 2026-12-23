@@ -1801,30 +1801,41 @@
             const response = await fetch(CLOUD_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                redirect: 'follow',
                 body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
             });
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
             const text = await response.text();
-            return text ? JSON.parse(text) : {};
+            const parsed = text ? JSON.parse(text) : {};
+            if (parsed && (parsed.ok === false || parsed.status === 'error' || parsed.error)) {
+                throw new Error(parsed.error || parsed.message || 'Cloud write rejected');
+            }
+            return parsed;
         }
 
         async function fetchSheetFromCloud(sheetName) {
             const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
-            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+            const response = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const json = await response.json();
+            const text = await response.text();
+            const json = text ? JSON.parse(text) : [];
+            if (json && (json.ok === false || json.status === 'error' || json.error)) {
+                throw new Error(json.error || json.message || 'Cloud read rejected');
+            }
             return normalizeLogsPayload(json);
         }
 
         async function fetchHealthLogsFromCloud() {
-            if (isCloudSyncing) return;
+            if (isCloudSyncing) return false;
             isCloudSyncing = true;
             try {
                 healthLogs = await fetchSheetFromCloud(CLOUD_SHEET_NAME);
+                return true;
             } catch (err) {
                 console.error('Cloud fetch error (DOP):', err);
+                return false;
             } finally {
                 isCloudSyncing = false;
             }
@@ -2842,6 +2853,7 @@
         // SINKRONISASI CLOUD & MONITORING PARENT INDEX.HTML
         // =========================================================================
         async function saveAndRefresh(entryToSync, isDeleted = false) {
+            let syncOk = true;
             if (entryToSync) {
                 try {
                     if (isDeleted) {
@@ -2849,15 +2861,31 @@
                     } else {
                         await upsertCloudLog(entryToSync);
                     }
-                    await fetchHealthLogsFromCloud();
                 } catch (err) {
-                    console.error('Cloud sync failed:', err);
-                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
+                    syncOk = false;
+                    console.error('Cloud write failed (DOP):', err);
+                    showSubmitNotificationModal({
+                        success: false,
+                        title: 'Gagal Sinkronisasi Cloud',
+                        message: `Gagal menyimpan ke sheet ${CLOUD_SHEET_NAME} (${err.message}). Cek deployment Apps Script / ukuran foto.`
+                    });
                 }
+                await fetchHealthLogsFromCloud();
             }
 
             renderAllViews();
 
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+
+            return syncOk;
+        }
             try {
                 if (window.parent && window.parent !== window) {
                     if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
