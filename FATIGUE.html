@@ -1706,6 +1706,80 @@
         const CLOUD_SHEET_NAME = 'FATIGUE_TEST';
         const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
 
+        // Konfigurasi Cache & Outbox Batching (agar tidak lemot di cloud)
+        const CACHE_TTL_MS = 60 * 1000;            // Cache data FATIGUE aktif 60 detik
+        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000; // Cache Master Data aktif 5 menit
+        const FATIGUE_CACHE_KEY = 'betrnang_fatigue_cache_v1';
+        const MASTER_CACHE_KEY = 'betrnang_master_cache_v1';
+        const OUTBOX_QUEUE_KEY = 'betrnang_fatigue_outbox_v1';
+        let isFlushingOutbox = false;
+
+        function readLocalCache(key, ttlMs) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.data)) return null;
+                const isFresh = (Date.now() - (parsed.ts || 0)) < ttlMs;
+                return { data: parsed.data, ts: parsed.ts || 0, isFresh };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeLocalCache(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+            } catch (e) {
+                // Jika kuota localStorage penuh (misal banyak foto base64/TTD), tetap jalan dari memori
+            }
+        }
+
+        function getOutboxQueue() {
+            try {
+                const raw = localStorage.getItem(OUTBOX_QUEUE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOutboxQueue(list) {
+            try {
+                localStorage.setItem(OUTBOX_QUEUE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function enqueueOutboxUpsert(entry) {
+            const queue = getOutboxQueue().filter(item => String(item.id) !== String(entry.id));
+            queue.push({ id: String(entry.id), action: 'upsert', record: entry, queuedAt: Date.now() });
+            saveOutboxQueue(queue);
+        }
+
+        async function flushOutboxQueue() {
+            if (isFlushingOutbox) return;
+            const queue = getOutboxQueue();
+            if (!queue.length) return;
+            isFlushingOutbox = true;
+            try {
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await cloudRequest({
+                            action: 'upsert',
+                            id: item.id,
+                            record: item.record
+                        }, CLOUD_SHEET_NAME);
+                    } catch (err) {
+                        remaining.push(item);
+                    }
+                }
+                saveOutboxQueue(remaining);
+            } finally {
+                isFlushingOutbox = false;
+            }
+        }
+
         function resolveSessionUser() {
             const defaultUser = {
                 role: 'PIC',
@@ -1841,19 +1915,53 @@
             return text ? JSON.parse(text) : {};
         }
 
-        async function fetchFatigueLogsFromCloud() {
-            if (isCloudSyncing) return;
+        async function fetchFatigueLogsFromCloud(force = false) {
+            const cached = readLocalCache(FATIGUE_CACHE_KEY, CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                fatigueLogs = cached.data;
+                return true;
+            }
+            if (isCloudSyncing && !force) return false;
             isCloudSyncing = true;
             try {
+                // Pastikan antrean outbox terkirim dulu agar data PIC tidak tertimpa
+                await flushOutboxQueue();
                 const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
                 const response = await fetch(url, { method: 'GET', cache: 'no-store' });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const json = await response.json();
                 fatigueLogs = normalizeLogsPayload(json);
+                writeLocalCache(FATIGUE_CACHE_KEY, fatigueLogs);
+                return true;
             } catch (err) {
                 console.error('Cloud fetch error (FATIGUE_TEST):', err);
+                if (cached && cached.data.length > 0 && fatigueLogs.length === 0) {
+                    fatigueLogs = cached.data;
+                }
+                return false;
             } finally {
                 isCloudSyncing = false;
+            }
+        }
+
+        async function fetchMasterLogsFromCloud(force = false) {
+            const cached = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                masterLogsCache = cached.data;
+                return true;
+            }
+            try {
+                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(MASTER_CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+                masterLogsCache = normalizeLogsPayload(json);
+                writeLocalCache(MASTER_CACHE_KEY, masterLogsCache);
+                return true;
+            } catch (err) {
+                console.error('Cloud fetch error (MASTER_DATA):', err);
+                if (cached && cached.data.length > 0) masterLogsCache = cached.data;
+                return false;
             }
         }
 
@@ -1886,13 +1994,28 @@
 
         async function saveAndRefresh(entryToSync, isDelete = false) {
             if (entryToSync) {
+                const entryId = String(entryToSync.id || '').trim();
                 try {
                     if (isDelete) {
-                        await deleteCloudLog(entryToSync.id);
+                        await deleteCloudLog(entryId);
+                        fatigueLogs = fatigueLogs.filter(x => String(x.id).trim() !== entryId);
+                        writeLocalCache(FATIGUE_CACHE_KEY, fatigueLogs);
+                        saveOutboxQueue(getOutboxQueue().filter(item => String(item.id) !== entryId));
                     } else {
-                        await upsertCloudLog(entryToSync);
+                        // Optimistic update: langsung tampil di UI & simpan ke cache lokal
+                        const idx = fatigueLogs.findIndex(x => String(x.id).trim() === entryId);
+                        if (idx >= 0) fatigueLogs[idx] = entryToSync;
+                        else fatigueLogs.unshift(entryToSync);
+                        writeLocalCache(FATIGUE_CACHE_KEY, fatigueLogs);
+
+                        try {
+                            await upsertCloudLog(entryToSync);
+                        } catch (syncErr) {
+                            // Jika koneksi lambat/putus, simpan ke outbox agar terkirim saat online/refresh berikutnya
+                            enqueueOutboxUpsert(entryToSync);
+                            throw syncErr;
+                        }
                     }
-                    await fetchFatigueLogsFromCloud();
                 } catch (err) {
                     console.error('Cloud sync failed:', err);
                     alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
@@ -1927,12 +2050,23 @@
                 document.getElementById('tabStatusBtn').style.display = 'inline-flex';
             }
 
+            // Hydrate instan dari cache browser agar tabel & KPI langsung tampil tanpa menunggu cloud
+            const cachedFatigue = readLocalCache(FATIGUE_CACHE_KEY, CACHE_TTL_MS);
+            if (cachedFatigue && cachedFatigue.data.length > 0) {
+                fatigueLogs = cachedFatigue.data;
+            }
+            const cachedMaster = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (cachedMaster && cachedMaster.data.length > 0) {
+                masterLogsCache = cachedMaster.data;
+                loadMasterDataConnections();
+            }
+
             ensureInitialNotSendStateForToday();
             renderAllViews();
 
             await Promise.all([
-                fetchFatigueLogsFromCloud(),
-                fetchMasterLogsFromCloud()
+                fetchFatigueLogsFromCloud(false),
+                fetchMasterLogsFromCloud(false)
             ]);
 
             loadMasterDataConnections();
@@ -2682,7 +2816,13 @@
             if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
 
             if (tabName !== 'slide' && autoSlideTimer) stopAutoPlaySlide();
+            // Tampilkan data yang ada dulu agar transisi instan.
+            // fetchFatigueLogsFromCloud(false) hanya memanggil Cloud jika cache sudah lewat TTL 60 detik.
             renderAllViews();
+            fetchFatigueLogsFromCloud(false).then(() => {
+                ensureInitialNotSendStateForToday();
+                renderAllViews();
+            });
         }
 
         function resetFilters() {
