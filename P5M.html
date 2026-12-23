@@ -118,6 +118,39 @@
             transform: translateY(-2px);
         }
 
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-refresh {
+            padding: 12px 18px;
+            border: 1.5px solid #10b981;
+            border-radius: var(--radius-md);
+            background: #ecfdf5;
+            color: var(--primary-dark);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-refresh:hover:not(:disabled) {
+            background: #d1fae5;
+            transform: translateY(-2px);
+        }
+
+        .btn-refresh:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
         .btn-secondary {
             padding: 10px 16px;
             border: 1.5px solid #cbd5e1;
@@ -1058,9 +1091,14 @@
             </div>
         </div>
 
-        <button type="button" class="btn-action" id="btnOpenP5mWizard" style="display:none;" onclick="openP5mWizardModal()">
-            <i class="fa-solid fa-plus-circle"></i> INPUT DATA
-        </button>
+        <div class="header-actions">
+            <button type="button" class="btn-refresh" id="btnRefreshP5m" onclick="refreshP5mFromCloud(true)">
+                <i class="fa-solid fa-rotate" id="iconRefreshP5m"></i> REFRESH
+            </button>
+            <button type="button" class="btn-action" id="btnOpenP5mWizard" style="display:none;" onclick="openP5mWizardModal()">
+                <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+            </button>
+        </div>
     </div>
 
     <div class="sub-menu-tabs">
@@ -1460,7 +1498,7 @@
 
     <script>
         // ============================================================
-        // KONFIGURASI CLOUD STORAGE (DISESUAIKAN PERSIS DENGAN DATA.HTML)
+        // KONFIGURASI CLOUD STORAGE (SINKRON 100% DENGAN DATA.HTML)
         // ============================================================
         const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
         const CLOUD_SHEET_NAME = 'P5M_DATA';
@@ -1552,6 +1590,7 @@
         let p5mLogs = [];
         let masterLogsCache = [];
         let isCloudSyncing = false;
+        let pendingCloudFetchPromise = null;
 
         let registeredPengawasRecords = [];
         let registeredPengawasNames = [];
@@ -1578,34 +1617,51 @@
                 throw new Error(`HTTP ${response.status}`);
             }
             const text = await response.text();
-            return text ? JSON.parse(text) : {};
+            const json = text ? JSON.parse(text) : {};
+            if (json && json.ok === false) {
+                throw new Error(json.error || 'Cloud request failed');
+            }
+            return json;
         }
 
-        async function fetchP5mLogsFromCloud() {
-            if (isCloudSyncing) return;
-            isCloudSyncing = true;
-            try {
-                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
-                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const json = await response.json();
-                p5mLogs = normalizeLogsPayload(json);
-            } catch (err) {
-                console.error('Cloud fetch error (P5M):', err);
-            } finally {
-                isCloudSyncing = false;
+        async function fetchSheetListFromCloud(sheetName) {
+            const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
+            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            if (json && json.ok === false) {
+                throw new Error(json.error || `Failed to load ${sheetName}`);
             }
+            return normalizeLogsPayload(json);
+        }
+
+        async function fetchP5mLogsFromCloud(force = false) {
+            if (pendingCloudFetchPromise && !force) {
+                return pendingCloudFetchPromise;
+            }
+            isCloudSyncing = true;
+            pendingCloudFetchPromise = (async () => {
+                try {
+                    p5mLogs = await fetchSheetListFromCloud(CLOUD_SHEET_NAME);
+                    return true;
+                } catch (err) {
+                    console.error('Cloud fetch error (P5M):', err);
+                    return false;
+                } finally {
+                    isCloudSyncing = false;
+                    pendingCloudFetchPromise = null;
+                }
+            })();
+            return pendingCloudFetchPromise;
         }
 
         async function fetchMasterLogsFromCloud() {
             try {
-                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(MASTER_CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
-                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const json = await response.json();
-                masterLogsCache = normalizeLogsPayload(json);
+                masterLogsCache = await fetchSheetListFromCloud(MASTER_CLOUD_SHEET_NAME);
+                return true;
             } catch (err) {
                 console.error('Cloud fetch error (MASTER_DATA):', err);
+                return false;
             }
         }
 
@@ -1624,13 +1680,56 @@
             }, CLOUD_SHEET_NAME);
         }
 
+        async function refreshP5mFromCloud(showFeedback = false) {
+            const btn = document.getElementById('btnRefreshP5m');
+            const icon = document.getElementById('iconRefreshP5m');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const [okP5m, okMaster] = await Promise.all([
+                    fetchP5mLogsFromCloud(true),
+                    fetchMasterLogsFromCloud()
+                ]);
+                if (okMaster) loadMasterDataConnections();
+                renderAllViews();
+
+                if (showFeedback) {
+                    if (okP5m && okMaster) {
+                        showSubmitNotificationModal({
+                            success: true,
+                            title: 'Refresh Berhasil',
+                            message: 'Data P5M_DATA dan MASTER_DATA berhasil disinkronkan ulang dari Cloud.',
+                            details: {
+                                id: 'SYNC-CLOUD',
+                                company: resolvePicCompanyFromMasterData(),
+                                pic: currentUser.name || currentUser.username,
+                                date: getTodayDateString(),
+                                time: getCurrentTimeHHMM(),
+                                shiftStatus: getCompanyShiftStatusForDate(resolvePicCompanyFromMasterData(), getTodayDateString()).status
+                            }
+                        });
+                    } else {
+                        showSubmitNotificationModal({
+                            success: false,
+                            title: 'Refresh Sebagian / Gagal',
+                            message: 'Sebagian atau seluruh data cloud gagal dimuat. Periksa koneksi atau deployment Google Apps Script.'
+                        });
+                    }
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+                if (btn) btn.disabled = false;
+            }
+        }
+
         async function saveAndRefresh(entryToSync = null, deletedId = null) {
             if (deletedId) {
                 await deleteCloudLog(deletedId);
-                await fetchP5mLogsFromCloud();
+                await fetchP5mLogsFromCloud(true);
             } else if (entryToSync) {
                 await upsertCloudLog(entryToSync);
-                await fetchP5mLogsFromCloud();
+                await fetchP5mLogsFromCloud(true);
             }
 
             renderAllViews();
@@ -1644,7 +1743,6 @@
                 }
             } catch (e) {}
         }
-
         window.addEventListener('DOMContentLoaded', async () => {
             if (currentUser.role === 'PIC') {
                 document.getElementById('btnOpenP5mWizard').style.display = 'inline-flex';
@@ -1662,9 +1760,7 @@
             }
 
             renderAllViews();
-            await Promise.all([fetchP5mLogsFromCloud(), fetchMasterLogsFromCloud()]);
-            loadMasterDataConnections();
-            renderAllViews();
+            await refreshP5mFromCloud(false);
         });
 
         function resolvePicCompanyFromMasterData() {
