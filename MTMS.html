@@ -1347,8 +1347,9 @@
             <select id="filterCompany" class="filter-control" onchange="onFilterChanged()">
                 <option value="ALL">-- Semua Perusahaan --</option>
                 <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT PAMAPERSADA NUSANTARA">PT PAMAPERSADA NUSANTARA</option>
+                <option value="PT HUTAN RINDANG BANUA">PT HUTAN RINDANG BANUA</option>
                 <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
-                <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
             </select>
         </div>
 
@@ -1556,7 +1557,6 @@
                     Monitoring Kelengkapan Laporan MTMS Perusahaan
                 </h3>
                 <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
-                    Rekap status pelaporan MTMS per perusahaan beserta hari/jam pelaporan terakhir.
                 </p>
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1575,7 +1575,7 @@
                     <tr>
                         <th style="width:60px;">NO</th>
                         <th>NAMA PERUSAHAAN</th>
-                        <th>PIC TERDAFTAR</th>
+                        <th>LAST UPLOAD BY</th>
                         <th>JUMLAH LAPORAN MASUK</th>
                         <th>TOTAL UNIT DIEVALUASI</th>
                         <th>PELAPORAN TERAKHIR</th>
@@ -2021,16 +2021,70 @@
     </div>
 
     <script>
-        const REGISTERED_COMPANIES = [
-            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
-            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
-            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
-        ];
-
         const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
         const CLOUD_SHEET_NAME = 'MTMS';
         const CLOUD_MASTER_SHEET_NAME = 'MASTER_DATA';
 
+        const REGISTERED_PIC_USERS = [
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Eka Arum Saputro', username: '7OJ32' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Adityasrizki Pratama', username: 'DV9PH' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Ageng Buwana', username: 'ECQ6I' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Diyo Darma Pratama', username: 'MMR5K' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mohrial', username: 'VJ3YM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Risky Triwiditya Kusuma', username: '3Q6ZP' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Arief Widiyanto', username: '4811J' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mochamad Dimas Firdaus', username: 'NSLLM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Samsul Khairi', username: 'QXV1L' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Abdul Wahid', username: 'J5Q6N' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Aprilyanda Ary Widyanto', username: '2E3BL' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Syahru Ramadana', username: 'A2UEU' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Joshua Geraldi Simanungkalit', username: '09UOI' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Supriadi', username: 'R45TO' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Cornelius', username: '664YX' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Vega Grace Leo Mangngi', username: '84529' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Pipin Purjiono', username: 'M04JS' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Michael Novrica Stevie Pajow', username: '3S4K3' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Hilarius Grahadi Brianto', username: 'RJPXA' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Ricky Ahmad Jalary', username: 'SS0J8' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Beni Eko Susanto', username: 'W9PSW' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Erni Julianti', username: 'DLSCZ' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Muhammad Supriansyah', username: 'FCPB6' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Diaz Alvinof', username: '3FMG1' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Resky Juli Saputra', username: 'CC639' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Handoko Susilo', username: 'OTRRI' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Khurnianto', username: 'THJ86' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Syaharuddin', username: 'KVVLO' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Suyadi', username: 'JB24I' }
+        ];
+
+        function getMergedPicListByCompany() {
+            const sourceUsers = (() => {
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.getUserDatabase === 'function') {
+                        const parentUsers = window.parent.getUserDatabase().filter(u => u && u.role === 'PIC');
+                        if (parentUsers.length > 0) return parentUsers;
+                    }
+                } catch (e) {}
+                return REGISTERED_PIC_USERS;
+            })();
+
+            const grouped = new Map();
+            sourceUsers.forEach(u => {
+                const comp = (u.company || '').toUpperCase().trim();
+                if (!comp) return;
+                if (!grouped.has(comp)) grouped.set(comp, []);
+                const label = `${u.name} (${u.username})`;
+                if (!grouped.get(comp).includes(label)) grouped.get(comp).push(label);
+            });
+            return grouped;
+        }
+
+        const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).map(([company, pics]) => ({
+            company,
+            pic: pics.join(', '),
+            picCount: pics.length
+        }));
         function resolveSessionUser() {
             const defaultUser = {
                 role: 'PIC',
@@ -2131,7 +2185,26 @@
         let masterUnitsCache = [];
         let currentSlideIndex = 0;
         let autoSlideTimer = null;
+function resolveMtmsPicCompany() {
+            const userUsername = (currentUser.username || '').toUpperCase().trim();
+            const userCompany = (currentUser.company || '').toUpperCase().trim();
 
+            if (userUsername) {
+                const matchMaster = masterLogsCloudCache.find(m =>
+                    (m.usernamePic || '').toUpperCase().trim() === userUsername && m.company
+                );
+                if (matchMaster && matchMaster.company) {
+                    return matchMaster.company.toUpperCase().trim();
+                }
+                const matchPic = REGISTERED_PIC_USERS.find(u =>
+                    (u.username || '').toUpperCase().trim() === userUsername && u.company
+                );
+                if (matchPic && matchPic.company) {
+                    return matchPic.company.toUpperCase().trim();
+                }
+            }
+            return userCompany || 'PT MAJAU INTI JAYA';
+        }
         window.addEventListener('DOMContentLoaded', async () => {
             const btnWizard = document.getElementById('btnOpenMtmsWizard');
             const tabVisualBtn = document.getElementById('tabVisualBtn');
@@ -2144,8 +2217,10 @@
                 document.getElementById('lblDashboardTab').innerText = 'Dashboard PIC';
                 document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${currentUser.company}) — Evaluasi MTMS`;
 
+                const resolvedComp = resolveMtmsPicCompany();
+                currentUser.company = resolvedComp;
                 const filterComp = document.getElementById('filterCompany');
-                filterComp.value = currentUser.company;
+                filterComp.value = resolvedComp;
                 filterComp.disabled = true;
             } else {
                 if (btnWizard) btnWizard.style.display = 'none';
@@ -3994,29 +4069,47 @@
                 }
             });
 
+            const getLogTimestampMs = (log) => {
+                const isoCandidates = [log.submittedAt, log.updatedAt, log.createdAt];
+                for (const raw of isoCandidates) {
+                    if (!raw) continue;
+                    const parsed = Date.parse(raw);
+                    if (!isNaN(parsed)) return parsed;
+                }
+                const datePart = (log.tanggal || (log.tanggalWaktu || '')).slice(0, 10);
+                const timePart = extractTimeFromItem(log) || '00:00';
+                const fallback = Date.parse(`${datePart}T${timePart}:00`);
+                return isNaN(fallback) ? 0 : fallback;
+            };
+
             let rows = Array.from(companyMap.values()).map(item => {
-                const matchingLogs = mtmsLogs.filter(l => {
-                    if ((l.company || '').toUpperCase() !== item.company) return false;
-                    const itemDate = (l.tanggal || (l.tanggalWaktu || '').split('T')[0]);
-                    if (fDateStart && itemDate < fDateStart) return false;
-                    if (fDateEnd && itemDate > fDateEnd) return false;
-                    return true;
-                });
+                const matchingLogs = mtmsLogs
+                    .filter(l => {
+                        if ((l.company || '').toUpperCase() !== item.company) return false;
+                        const itemDate = (l.tanggal || (l.tanggalWaktu || '').split('T')[0]);
+                        if (fDateStart && itemDate < fDateStart) return false;
+                        if (fDateEnd && itemDate > fDateEnd) return false;
+                        return true;
+                    })
+                    .sort((a, b) => getLogTimestampMs(b) - getLogTimestampMs(a));
 
                 const hasReported = matchingLogs.length > 0;
                 const totalUnits = countUnitsInRecords(matchingLogs);
                 const latest = hasReported ? matchingLogs[0] : null;
                 let latestReport = '-';
+                let lastUploader = '-';
                 if (latest) {
                     const latestRaw = latest.tanggal || (latest.tanggalWaktu || '').split('T')[0];
                     const tglFmt = latest.hariTanggalLabel || formatHariTanggalIndo(latestRaw);
                     const jamFmt = extractTimeFromItem(latest) || '-';
                     latestReport = `${tglFmt} (${jamFmt} WITA)`;
+                    lastUploader = `${latest.namaPic || latest.usernamePic || '-'}${latest.usernamePic && latest.namaPic ? ` (${latest.usernamePic})` : ''}`;
                 }
                 const wkEval = latest ? computeWeeklyDeadlineStatus(latest) : { status: 'NOT SEND', subMeta: '' };
 
                 return {
                     ...item,
+                    lastUploader,
                     count: matchingLogs.length,
                     totalUnits,
                     latestReport,
@@ -4058,7 +4151,7 @@
                 <tr>
                     <td><strong>${idx + 1}</strong></td>
                     <td><strong>${escapeHtml(r.company)}</strong></td>
-                    <td>${escapeHtml(r.pic)}</td>
+                    <td>${r.hasReported ? `<strong>${escapeHtml(r.lastUploader)}</strong>` : `<span style="color:var(--text-muted);">-</span>`}</td>
                     <td><strong>${r.count}</strong> Laporan</td>
                     <td><strong>${r.totalUnits}</strong> Unit</td>
                     <td>${escapeHtml(r.latestReport)}</td>
@@ -4092,7 +4185,6 @@
                     <div style="text-align:center; padding:65px 20px; color:var(--text-muted);">
                         <i class="fa-solid fa-tv" style="font-size:2.4rem; color:#cbd5e1; margin-bottom:12px; display:block;"></i>
                         <strong style="font-size:1rem; color:var(--text-dark);">Belum Ada Data Slide Evaluasi MTMS</strong>
-                        <p style="font-size:0.84rem; margin-top:6px;">Data yang dikirim oleh PIC akan otomatis tampil pada Visual Display Menu ini.</p>
                     </div>
                 `;
                 return;
