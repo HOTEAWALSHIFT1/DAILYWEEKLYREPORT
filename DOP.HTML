@@ -1339,7 +1339,7 @@
             <div class="chart-card">
                 <div class="chart-title">
                     <i class="fa-solid fa-chart-line" style="color: var(--primary-mid);"></i>
-                    <span>Analisis Performa Layering Plan vs Realisasi (Ritase)</span>
+                    <span>Analisis Performa Layering Plan vs Realisasi</span>
                 </div>
                 <div class="chart-container">
                     <canvas id="ritaseChart"></canvas>
@@ -1368,14 +1368,14 @@
             <table>
                 <thead>
                     <tr>
-                        <th>HARI, TANGGAL &amp; JAM KIRIM</th>
-                        <th>PERUSAHAAN, SITE &amp; PENGAWAS</th>
-                        <th>DRIVER &amp; UNIT NO LAMBUNG</th>
-                        <th>PLAN VS ACTUAL / JARAK</th>
-                        <th>DMS / P2H / LAYERING</th>
-                        <th>EVIDEN FOTO</th>
-                        <th>STATUS WEEKLY &amp; REVIEW</th>
-                        <th>ACTION</th>
+                        <th style="width:60px;">NO</th>
+                        <th>NAMA PERUSAHAAN</th>
+                        <th>LAST UPLOAD BY</th>
+                        <th>JUMLAH LAPORAN MASUK</th>
+                        <th>TOTAL UNIT DIEVALUASI</th>
+                        <th>PELAPORAN TERAKHIR</th>
+                        <th>STATUS WEEKLY</th>
+                        <th>STATUS PELAPORAN</th>
                     </tr>
                 </thead>
                 <tbody id="dashboardQueueBody"></tbody>
@@ -1448,9 +1448,9 @@
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                 <label style="font-size:0.74rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Filter Status Pelaporan:</label>
                 <select id="filterCompanyReportStatus" class="filter-control" style="width:230px;" onchange="renderCompanyStatusTable()">
-                    <option value="ALL">-- Semua (Sudah &amp; Belum) --</option>
+                    <option value="ALL">-- SEMUA --</option>
                     <option value="SUDAH">SUDAH MELAPORKAN</option>
-                    <option value="BELUM">BELUM MELAPORKAN (NOT SEND)</option>
+                    <option value="BELUM">BELUM MELAPORKAN</option>
                 </select>
             </div>
         </div>
@@ -1461,7 +1461,7 @@
                     <tr>
                         <th style="width:60px;">NO</th>
                         <th>NAMA PERUSAHAAN</th>
-                        <th>PIC TERDAFTAR</th>
+                        <th>LAST UPLOAD BY</th>
                         <th>JUMLAH LAPORAN MASUK</th>
                         <th>TOTAL UNIT DIEVALUASI</th>
                         <th>PELAPORAN TERAKHIR</th>
@@ -1724,11 +1724,45 @@
 
         const initialLogData = [];
 
-        const REGISTERED_COMPANIES = [
-            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
-            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
-            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
+        const REGISTERED_PIC_USERS = [
+            { company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' },
+            { company: 'PT UNGGUL JAYA BERKAH', name: 'Muliyana', username: '12345' },
+            { company: 'PT PAMA PERSADA NUSANTARA', name: 'Abdul', username: '67890' }
         ];
+
+        function getMergedPicListByCompany() {
+            const grouped = new Map();
+            const addEntry = (company, name, username) => {
+                const comp = String(company || '').trim().toUpperCase();
+                if (!comp) return;
+                if (!grouped.has(comp)) grouped.set(comp, []);
+                const cleanName = String(name || '').trim();
+                const cleanUser = String(username || '').trim();
+                const label = cleanName && cleanUser
+                    ? `${cleanName} (${cleanUser})`
+                    : (cleanName || cleanUser);
+                if (!label) return;
+                const exists = grouped.get(comp).some(x => x.toLowerCase() === label.toLowerCase());
+                if (!exists) grouped.get(comp).push(label);
+            };
+
+            REGISTERED_PIC_USERS.forEach(u => addEntry(u.company, u.name, u.username));
+
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.getUserDatabase === 'function') {
+                    const db = window.parent.getUserDatabase();
+                    if (Array.isArray(db)) {
+                        db.forEach(u => {
+                            if (u && String(u.role || '').toUpperCase() === 'PIC') {
+                                addEntry(u.company, u.name || u.nama, u.username || u.user);
+                            }
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            return grouped;
+        }
 
         function resolveSessionUser() {
             const defaultUser = {
@@ -3413,41 +3447,60 @@
             const fWkStat = document.getElementById('filterWeeklyStatus').value;
             const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
 
+            const getLogSortMs = (log) => {
+                const ts = parseSubmissionWitaMs(log);
+                if (ts !== null) return ts;
+                const rawTs = Date.parse(log.updatedAt || log.createdAt || '');
+                return isNaN(rawTs) ? 0 : rawTs;
+            };
+
+            const picByCompany = getMergedPicListByCompany();
             const companyMap = new Map();
-            REGISTERED_COMPANIES.forEach(c => {
-                companyMap.set(c.company.toUpperCase(), {
-                    company: c.company.toUpperCase(),
-                    pic: c.pic
+
+            picByCompany.forEach((picList, compKey) => {
+                companyMap.set(compKey, {
+                    company: compKey,
+                    picList
                 });
             });
+
             healthLogs.forEach(log => {
-                const key = (log.company || '').toUpperCase();
+                const key = (log.company || '').trim().toUpperCase();
                 if (key && !companyMap.has(key)) {
                     companyMap.set(key, {
                         company: key,
-                        pic: `${log.namaPic || log.usernamePic || '-'}`
+                        picList: []
                     });
                 }
             });
 
             let rows = Array.from(companyMap.values()).map(item => {
-                const matchingLogs = healthLogs.filter(l => {
-                    if ((l.company || '').toUpperCase() !== item.company) return false;
-                    if (fDateStart && (l.tanggal || '') < fDateStart) return false;
-                    if (fDateEnd && (l.tanggal || '') > fDateEnd) return false;
-                    return true;
-                });
+                const matchingLogs = healthLogs
+                    .filter(l => {
+                        if ((l.company || '').trim().toUpperCase() !== item.company) return false;
+                        if (fDateStart && (l.tanggal || '') < fDateStart) return false;
+                        if (fDateEnd && (l.tanggal || '') > fDateEnd) return false;
+                        return true;
+                    })
+                    .sort((a, b) => getLogSortMs(b) - getLogSortMs(a));
 
                 const hasReported = matchingLogs.length > 0;
                 const totalUnits = matchingLogs.reduce((sum, l) => sum + ((l.units || []).length), 0);
                 const latest = hasReported ? matchingLogs[0] : null;
+                const lastUploader = latest
+                    ? (latest.namaPic && latest.usernamePic
+                        ? `${latest.namaPic} (${latest.usernamePic})`
+                        : (latest.namaPic || latest.usernamePic || '-'))
+                    : '-';
                 const latestReport = latest
                     ? `${latest.hariTanggalLabel || formatHariTanggalIndo(latest.tanggal)} (${extractTimeFromItem(latest) || '-'} WITA)`
                     : '-';
                 const wkEval = latest ? computeWeeklyDeadlineStatus(latest) : { status: 'NOT SEND', subMeta: '' };
 
                 return {
-                    ...item,
+                    company: item.company,
+                    picList: item.picList,
+                    lastUploader,
                     count: matchingLogs.length,
                     totalUnits,
                     latestReport,
@@ -3489,7 +3542,7 @@
                 <tr>
                     <td><strong>${idx + 1}</strong></td>
                     <td><strong>${escapeHtml(r.company)}</strong></td>
-                    <td>${escapeHtml(r.pic)}</td>
+                    <td>${r.hasReported ? `<strong>${escapeHtml(r.lastUploader)}</strong>` : `<span style="color:var(--text-muted);">-</span>`}</td>
                     <td><strong>${r.count}</strong> Laporan</td>
                     <td><strong>${r.totalUnits}</strong> Unit</td>
                     <td>${escapeHtml(r.latestReport)}</td>
@@ -3500,7 +3553,7 @@
                     <td>
                         ${r.hasReported
                             ? `<span class="status-badge badge-approved"><i class="fa-solid fa-circle-check"></i> SUDAH MELAPORKAN</span>`
-                            : `<span class="status-badge badge-belum"><i class="fa-solid fa-circle-xmark"></i> BELUM MELAPORKAN (NOT SEND)</span>`
+                            : `<span class="status-badge badge-belum"><i class="fa-solid fa-circle-xmark"></i> BELUM MELAPORKAN</span>`
                         }
                     </td>
                 </tr>
@@ -4075,7 +4128,7 @@
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(7.8);
                 doc.setTextColor(...C.darkGreen);
-                doc.text('Analisis Performa Layering Plan vs Realisasi (Ritase)', margin + 4, y + 5.2);
+                doc.text('Analisis Performa Layering Plan vs Realisasi', margin + 4, y + 5.2);
                 if (chartImgs.ritaseImg) {
                     try {
                         doc.addImage(chartImgs.ritaseImg, 'PNG', margin + 3, y + 7.5, leftChartW - 6, chartBoxH - 9.5);
