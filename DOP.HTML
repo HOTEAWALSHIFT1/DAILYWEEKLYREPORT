@@ -1791,9 +1791,18 @@
         let isCloudSyncing = false;
 
         function normalizeLogsPayload(data) {
-            if (Array.isArray(data)) return data.filter(Boolean);
-            if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
-            if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
+            let parsed = data;
+            if (typeof parsed === 'string') {
+                try { parsed = JSON.parse(parsed); } catch (_) { return []; }
+            }
+            if (Array.isArray(parsed)) return parsed.filter(Boolean);
+            if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.records)) return parsed.records.filter(Boolean);
+                if (Array.isArray(parsed.data)) return parsed.data.filter(Boolean);
+                if (Array.isArray(parsed.items)) return parsed.items.filter(Boolean);
+                if (Array.isArray(parsed.rows)) return parsed.rows.filter(Boolean);
+                if (parsed.data && typeof parsed.data === 'object') return normalizeLogsPayload(parsed.data);
+            }
             return [];
         }
 
@@ -1801,41 +1810,47 @@
             const response = await fetch(CLOUD_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                redirect: 'follow',
                 body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
             });
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
             const text = await response.text();
-            const parsed = text ? JSON.parse(text) : {};
-            if (parsed && (parsed.ok === false || parsed.status === 'error' || parsed.error)) {
-                throw new Error(parsed.error || parsed.message || 'Cloud write rejected');
+            const json = text ? JSON.parse(text) : {};
+            if (json && (json.ok === false || json.success === false || String(json.status || '').toLowerCase() === 'error')) {
+                throw new Error(json.error || json.message || `Cloud rejected ${sheetName}`);
             }
-            return parsed;
+            return json;
         }
 
         async function fetchSheetFromCloud(sheetName) {
             const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
-            const response = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow' });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const text = await response.text();
-            const json = text ? JSON.parse(text) : [];
-            if (json && (json.ok === false || json.status === 'error' || json.error)) {
-                throw new Error(json.error || json.message || 'Cloud read rejected');
+            let lastErr = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const text = await response.text();
+                    const json = text ? JSON.parse(text) : [];
+                    if (json && (json.ok === false || json.success === false || String(json.status || '').toLowerCase() === 'error')) {
+                        throw new Error(json.error || json.message || `Cloud read error ${sheetName}`);
+                    }
+                    return normalizeLogsPayload(json);
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt === 0) await new Promise(r => setTimeout(r, 400));
+                }
             }
-            return normalizeLogsPayload(json);
+            throw lastErr;
         }
 
         async function fetchHealthLogsFromCloud() {
-            if (isCloudSyncing) return false;
+            if (isCloudSyncing) return;
             isCloudSyncing = true;
             try {
                 healthLogs = await fetchSheetFromCloud(CLOUD_SHEET_NAME);
-                return true;
             } catch (err) {
                 console.error('Cloud fetch error (DOP):', err);
-                return false;
             } finally {
                 isCloudSyncing = false;
             }
@@ -1863,7 +1878,6 @@
                 id: id
             }, CLOUD_SHEET_NAME);
         }
-
         // -----------------------------------------------------------
         // WAKTU WITA (UTC+8) & SIKLUS ISO WEEK
         // -----------------------------------------------------------
@@ -2849,11 +2863,73 @@
             `).join('');
         }
 
-        // =========================================================================
+       // =========================================================================
         // SINKRONISASI CLOUD & MONITORING PARENT INDEX.HTML
         // =========================================================================
+        function notifyParentMonitoringSync(record, isDeleted = false) {
+            if (!record) return;
+            const dateStr = record.tanggal || record.date || getTodayDateString();
+            const timeStr = extractTimeFromItem(record) || getCurrentTimeHHMM();
+            const submittedAtIso = record.submittedAt || new Date().toISOString();
+            const [y, m, d] = String(dateStr).slice(0, 10).split('-').map(Number);
+            const dtWita = new Date(y || 2026, (m || 1) - 1, d || 1);
+            const isoInfo = getIsoWeekInfo(dtWita);
+            const runningWeek = record.runningWeek || record.weekNumber || isoInfo.week;
+            const schedule = getRunningWeekSchedule(isoInfo.year, runningWeek);
+            const reportedWeek = record.week || schedule.reportedWeek;
+            const compUpper = (record.company || currentUser.company || '').toUpperCase();
+            const picUsername = record.usernamePic || currentUser.username || '';
+            const picName = record.namaPic || currentUser.name || '';
+            const wkEval = computeWeeklyDeadlineStatus({
+                ...record,
+                tanggal: dateStr,
+                date: dateStr,
+                time: timeStr,
+                submittedAt: submittedAtIso,
+                runningWeek
+            });
+
+            const unitNames = Array.isArray(record.units)
+                ? record.units.map(u => u && u.unitName).filter(Boolean).join(', ')
+                : '';
+
+            const syncRecord = {
+                username: picUsername,
+                company: compUpper,
+                pic: picName,
+                reportKey: 'dop',
+                week: reportedWeek,
+                runningWeek,
+                date: dateStr,
+                time: timeStr,
+                submittedAt: submittedAtIso,
+                status: wkEval.status,
+                reviewStatus: record.status || 'PENDING',
+                isFraud: wkEval.status === 'N/A',
+                details: `Site ${record.site || '-'} (${unitNames || '-'})`
+            };
+
+            try {
+                if (!isDeleted && window.parent && window.parent !== window && typeof window.parent.recordWeeklyReportSubmission === 'function') {
+                    window.parent.recordWeeklyReportSubmission(syncRecord);
+                }
+            } catch (err) {
+                console.warn('Parent recordWeeklyReportSubmission skipped:', err);
+            }
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'WEEKLY_REPORT_SYNC', payload: { reportKey: 'dop', date: dateStr, time: timeStr } }, '*');
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
+        }
+
         async function saveAndRefresh(entryToSync, isDeleted = false) {
-            let syncOk = true;
+            let syncedOk = true;
             if (entryToSync) {
                 try {
                     if (isDeleted) {
@@ -2861,39 +2937,31 @@
                     } else {
                         await upsertCloudLog(entryToSync);
                     }
+                    await fetchHealthLogsFromCloud();
                 } catch (err) {
-                    syncOk = false;
-                    console.error('Cloud write failed (DOP):', err);
+                    syncedOk = false;
+                    console.error('Cloud sync failed:', err);
                     showSubmitNotificationModal({
                         success: false,
                         title: 'Gagal Sinkronisasi Cloud',
-                        message: `Gagal menyimpan ke sheet ${CLOUD_SHEET_NAME} (${err.message}). Cek deployment Apps Script / ukuran foto.`
+                        message: `Gagal sinkronisasi ke sheet ${CLOUD_SHEET_NAME}: ${err.message}`,
+                        details: {
+                            id: entryToSync.id,
+                            company: entryToSync.company,
+                            pic: entryToSync.namaPic || entryToSync.usernamePic,
+                            date: entryToSync.tanggal,
+                            time: extractTimeFromItem(entryToSync) || '-',
+                            weekStatus: computeWeeklyDeadlineStatus(entryToSync).status
+                        }
                     });
                 }
-                await fetchHealthLogsFromCloud();
             }
 
             renderAllViews();
 
-            try {
-                if (window.parent && window.parent !== window) {
-                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
-                        window.parent.refreshMonitoringViewsFromExternal();
-                    }
-                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
-                }
-            } catch (e) {}
-
-            return syncOk;
-        }
-            try {
-                if (window.parent && window.parent !== window) {
-                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
-                        window.parent.refreshMonitoringViewsFromExternal();
-                    }
-                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
-                }
-            } catch (e) {}
+            if (syncedOk && entryToSync) {
+                notifyParentMonitoringSync(entryToSync, isDeleted);
+            }
         }
 
         // SUBMIT / KIRIM EVALUASI DOP (KHUSUS PIC)
