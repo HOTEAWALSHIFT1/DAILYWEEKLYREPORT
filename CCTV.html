@@ -145,7 +145,7 @@
         .company-check-row:hover { background: #f1f5f9; border-radius: 8px; }
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
-        #submitResultModal { z-index: 3500 !important; background: rgba(15, 23, 42, 0.72); }
+        #submitResultModal { z-index: 99999 !important; background: rgba(15, 23, 42, 0.72); }
         .modal-card { background: var(--white); width: 100%; max-width: 820px; border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-lg); max-height: 94vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
         .modal-header h3 { font-size: 1.12rem; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 9px; }
@@ -257,8 +257,9 @@
             <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
                 <option value="ALL">-- Semua Perusahaan --</option>
                 <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                <option value="PT PAMAPERSADA NUSANTARA">PT PAMAPERSADA NUSANTARA</option>
+                <option value="PT HUTAN RINDANG BANUA">PT HUTAN RINDANG BANUA</option>
                 <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
-                <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
             </select>
         </div>
         <div class="filter-group">
@@ -417,7 +418,7 @@
                     <tr>
                         <th style="width:60px;">NO</th>
                         <th>NAMA PERUSAHAAN</th>
-                        <th>PIC TERDAFTAR</th>
+                        <th>LAST UPLOAD BY</th>
                         <th>JUMLAH LAPORAN MASUK</th>
                         <th>TOTAL DRIVER</th>
                         <th>PELAPORAN TERAKHIR</th>
@@ -624,27 +625,21 @@
     </div>
 
     <script>
-        // ================= CLOUD CONFIG (SERAGAM DENGAN P5M.HTML & DATA.HTML) =================
-        const CLOUD_CONFIG = {
-            ENDPOINT: 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec',
-            SHEET_CCTV: 'CCTV_RIC',
-            SHEET_MASTER: 'MASTER_DATA',
-            POLL_INTERVAL_MS: 30000
-        };
-        const CLOUD_API_URL = CLOUD_CONFIG.ENDPOINT;
-        const CLOUD_SHEET_NAME = CLOUD_CONFIG.SHEET_CCTV;
-        const MASTER_CLOUD_SHEET_NAME = CLOUD_CONFIG.SHEET_MASTER;
+        // ============================================================
+        // KONFIGURASI CLOUD STORAGE (SKEMA SINKRON 100% DENGAN P5M.HTML)
+        // ============================================================
+        const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyGWD4yh780ZJ53c-_A4dqSbKxHeGXEzlQgSyYxr-hUlb_uTIDpjaRrMGvDh82kyTAdAQ/exec';
+        const CLOUD_SHEET_NAME = 'CCTV_RIC';
+        const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
 
-        const CACHE_TTL_MS = 60 * 1000;
-        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000;
-        const CCTV_CACHE_KEY = 'betrnang_cctv_cache_v2';
-        const CCTV_LEGACY_LOG_KEYS = ['betrnang_cctv_cache_v1', 'betrnang_cctv_bootstrap_v1', 'betrnang_cctv_bootstrap_v2'];
+        // Konfigurasi Cache & Outbox Batching (identik dengan P5M.html)
+        const CACHE_TTL_MS = 60 * 1000;            // Cache data CCTV/RIC aktif 60 detik
+        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000; // Cache Master Data aktif 5 menit
+        const CCTV_CACHE_KEY = 'betrnang_cctv_cache_v1';
         const MASTER_CACHE_KEY = 'betrnang_master_cache_v1';
-        const OUTBOX_QUEUE_KEY = 'betrnang_cctv_outbox_v2';
+        const OUTBOX_QUEUE_KEY = 'betrnang_cctv_outbox_v1';
         const DELETED_TOMBSTONE_KEY = 'cctv_deleted_ids_tombstone';
-        let isCloudSyncing = false;
-        let pendingCloudFetchPromise = null;
-        let deletingCctvIds = new Set();
+        let isFlushingOutbox = false;
 
         function readLocalCache(key, ttlMs) {
             try {
@@ -652,23 +647,34 @@
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.data)) return null;
-                return { data: parsed.data, ts: parsed.ts || 0, isFresh: (Date.now() - (parsed.ts || 0)) < ttlMs };
-            } catch (e) { return null; }
+                const isFresh = (Date.now() - (parsed.ts || 0)) < ttlMs;
+                return { data: parsed.data, ts: parsed.ts || 0, isFresh };
+            } catch (e) {
+                return null;
+            }
         }
 
         function writeLocalCache(key, data) {
-            try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+            try {
+                localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+            } catch (e) {
+                // Jika kuota localStorage penuh, tetap jalan dari memori
+            }
         }
 
         function getOutboxQueue() {
             try {
                 const raw = localStorage.getItem(OUTBOX_QUEUE_KEY);
                 return raw ? JSON.parse(raw) : [];
-            } catch (e) { return []; }
+            } catch (e) {
+                return [];
+            }
         }
 
         function saveOutboxQueue(list) {
-            try { localStorage.setItem(OUTBOX_QUEUE_KEY, JSON.stringify(list)); } catch (e) {}
+            try {
+                localStorage.setItem(OUTBOX_QUEUE_KEY, JSON.stringify(list));
+            } catch (e) {}
         }
 
         function enqueueOutboxUpsert(entry) {
@@ -677,26 +683,90 @@
             saveOutboxQueue(queue);
         }
 
-        function getDeletedTombstones() {
+        async function flushOutboxQueue() {
+            if (isFlushingOutbox) return;
+            const queue = getOutboxQueue();
+            if (!queue.length) return;
+            isFlushingOutbox = true;
             try {
-                const raw = sessionStorage.getItem(DELETED_TOMBSTONE_KEY);
-                return new Set(raw ? JSON.parse(raw) : []);
-            } catch (e) { return new Set(); }
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await cloudRequest({
+                            action: 'upsert',
+                            id: item.id,
+                            record: item.record
+                        }, CLOUD_SHEET_NAME);
+                    } catch (err) {
+                        remaining.push(item);
+                    }
+                }
+                saveOutboxQueue(remaining);
+            } finally {
+                isFlushingOutbox = false;
+            }
         }
 
-        function addDeletedTombstone(id) {
-            const set = getDeletedTombstones();
-            set.add(String(id || '').trim());
-            try { sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
-            markCctvIdDeleted(id);
+        const REGISTERED_PIC_USERS = [
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Eka Arum Saputro', username: '7OJ32' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Adityasrizki Pratama', username: 'DV9PH' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Ageng Buwana', username: 'ECQ6I' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Diyo Darma Pratama', username: 'MMR5K' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mohrial', username: 'VJ3YM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Risky Triwiditya Kusuma', username: '3Q6ZP' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Arief Widiyanto', username: '4811J' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mochamad Dimas Firdaus', username: 'NSLLM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Samsul Khairi', username: 'QXV1L' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Abdul Wahid', username: 'J5Q6N' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Aprilyanda Ary Widyanto', username: '2E3BL' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Syahru Ramadana', username: 'A2UEU' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Joshua Geraldi Simanungkalit', username: '09UOI' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Supriadi', username: 'R45TO' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Cornelius', username: '664YX' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Vega Grace Leo Mangngi', username: '84529' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Pipin Purjiono', username: 'M04JS' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Michael Novrica Stevie Pajow', username: '3S4K3' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Hilarius Grahadi Brianto', username: 'RJPXA' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Ricky Ahmad Jalary', username: 'SS0J8' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Beni Eko Susanto', username: 'W9PSW' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Erni Julianti', username: 'DLSCZ' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Muhammad Supriansyah', username: 'FCPB6' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Diaz Alvinof', username: '3FMG1' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Resky Juli Saputra', username: 'CC639' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Handoko Susilo', username: 'OTRRI' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Khurnianto', username: 'THJ86' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Syaharuddin', username: 'KVVLO' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Suyadi', username: 'JB24I' }
+        ];
+
+        function getMergedPicListByCompany() {
+            const sourceUsers = (() => {
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.getUserDatabase === 'function') {
+                        const parentUsers = window.parent.getUserDatabase().filter(u => u && u.role === 'PIC');
+                        if (parentUsers.length > 0) return parentUsers;
+                    }
+                } catch (e) {}
+                return REGISTERED_PIC_USERS;
+            })();
+
+            const grouped = new Map();
+            sourceUsers.forEach(u => {
+                const comp = (u.company || '').toUpperCase().trim();
+                if (!comp) return;
+                if (!grouped.has(comp)) grouped.set(comp, []);
+                const label = `${u.name} (${u.username})`;
+                if (!grouped.get(comp).includes(label)) grouped.get(comp).push(label);
+            });
+            return grouped;
         }
 
-        function removeDeletedTombstone(id) {
-            const set = getDeletedTombstones();
-            set.delete(String(id || '').trim());
-            try { sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
-            unmarkCctvIdDeleted(id);
-        }
+        const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).map(([company, pics]) => ({
+            company,
+            pic: pics.join(', '),
+            picCount: pics.length
+        }));
 
         function resolveSessionUser() {
             const defaultUser = {
@@ -720,95 +790,11 @@
         }
 
         const currentUser = resolveSessionUser();
-
-        const REGISTERED_COMPANIES = [
-            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
-            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
-            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
-        ];
-
-        const CCTV_CACHE_TTL_MS = 60 * 1000;            // Cache data CCTV/RIC aktif 60 detik
-        const CCTV_MASTER_CACHE_TTL_MS = 5 * 60 * 1000; // Cache Master Data aktif 5 menit
-        const CCTV_BOOTSTRAP_CACHE_KEY = 'betrnang_cctv_bootstrap_v2';
-        const CCTV_LEGACY_CACHE_KEYS = ['betrnang_cctv_bootstrap_v1', 'betrnang_cctv_logs_v1'];
-        const CCTV_MASTER_CACHE_KEY = 'betrnang_master_cache_v1';
-        const CCTV_OUTBOX_QUEUE_KEY = 'betrnang_cctv_outbox_v2';
-        const CCTV_DELETED_IDS_KEY = 'betrnang_cctv_deleted_ids_v1';
-        let isFlushingCctvOutbox = false;
-
-        function getDeletedCctvIds() {
-            try {
-                const raw = localStorage.getItem(CCTV_DELETED_IDS_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr.map(String) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function markCctvIdDeleted(id) {
-            if (!id) return;
-            const set = new Set(getDeletedCctvIds());
-            set.add(String(id));
-            try { localStorage.setItem(CCTV_DELETED_IDS_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
-        }
-
-        function unmarkCctvIdDeleted(id) {
-            if (!id) return;
-            const next = getDeletedCctvIds().filter(x => x !== String(id));
-            try { localStorage.setItem(CCTV_DELETED_IDS_KEY, JSON.stringify(next)); } catch (e) {}
-        }
-
-        function mergeCctvLogsPreserveExisting(incomingList, existingList = []) {
-            const deletedSet = new Set(getDeletedCctvIds());
-            const pendingDeleteIds = new Set(
-                getCctvOutbox()
-                    .filter(item => item && item.action === 'deleteLog' && item.payload && item.payload.id)
-                    .map(item => String(item.payload.id))
-            );
-            const map = new Map();
-
-            const putItem = (item, priority) => {
-                if (!item || !item.id) return;
-                const key = String(item.id).trim();
-                if (!key || deletedSet.has(key) || pendingDeleteIds.has(key)) return;
-                const prev = map.get(key);
-                if (!prev) {
-                    map.set(key, item);
-                    return;
-                }
-                const tPrev = new Date(prev.submittedAt || prev.tanggal || 0).getTime();
-                const tCurr = new Date(item.submittedAt || item.tanggal || 0).getTime();
-                if (priority > 0 || tCurr >= tPrev) {
-                    map.set(key, Object.assign({}, prev, item));
-                }
-            };
-
-            (Array.isArray(existingList) ? existingList : []).forEach(x => putItem(x, 0));
-            (Array.isArray(incomingList) ? incomingList : []).forEach(x => putItem(x, 1));
-            return sortCctvLogs(Array.from(map.values()));
-        }
-
-        function hydrateLegacyCctvLogs() {
-            const collected = [];
-            for (const key of CCTV_LEGACY_CACHE_KEYS) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    if (!raw) continue;
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) collected.push(...parsed);
-                    else if (parsed && Array.isArray(parsed.data)) collected.push(...parsed.data);
-                    else if (parsed && parsed.data && Array.isArray(parsed.data.logs)) collected.push(...parsed.data.logs);
-                } catch (e) {}
-            }
-            return collected;
-        }
-
         let cctvLogs = [];
-        let cloudShiftStore = {};
-        let cloudWeeklyStore = {};
-        let cloudAdminLogs = [];
-        let cloudMasterLogs = [];
+        let masterLogsCache = [];
+        let isCloudSyncing = false;
+        let pendingCloudFetchPromise = null;
+        let deletingCctvIds = new Set();
 
         let registeredPengawasRecords = [];
         let registeredPengawasNames = [];
@@ -818,241 +804,91 @@
         let currentEvidenRicPhotos = [];
         let currentSlideIndex = 0;
         let autoSlideTimer = null;
-        let cloudPollTimer = null;
 
-        function readCctvCache(key, ttlMs) {
-            try {
-                const raw = localStorage.getItem(key);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !parsed.data) return null;
-                return {
-                    data: parsed.data,
-                    ts: parsed.ts || 0,
-                    isFresh: (Date.now() - (parsed.ts || 0)) < ttlMs
-                };
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function writeCctvCache(key, data) {
-            try {
-                localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
-            } catch (e) {
-                // Jika kuota localStorage penuh akibat foto base64, tetap lanjut dari memori
-            }
-        }
-
-        function getCctvOutbox() {
-            try {
-                const raw = localStorage.getItem(CCTV_OUTBOX_QUEUE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveCctvOutbox(list) {
-            try {
-                localStorage.setItem(CCTV_OUTBOX_QUEUE_KEY, JSON.stringify(list));
-            } catch (e) {}
-        }
-
-        function enqueueCctvOutbox(action, payload, dedupKey) {
-            const queue = getCctvOutbox().filter(item => item.dedupKey !== dedupKey);
-            queue.push({ action, payload, dedupKey, queuedAt: Date.now() });
-            saveCctvOutbox(queue);
-        }
-
-        function applyBootstrapSnapshot(data) {
-            if (!data) return;
-            const legacyLogs = hydrateLegacyCctvLogs();
-            const baseLogs = cctvLogs.length > 0 ? cctvLogs : legacyLogs;
-            cctvLogs = mergeCctvLogsPreserveExisting(data.logs || [], baseLogs);
-
-            cloudShiftStore = Object.assign(
-                {},
-                (cloudShiftStore && typeof cloudShiftStore === 'object') ? cloudShiftStore : {},
-                (data.shiftStore && typeof data.shiftStore === 'object') ? data.shiftStore : {}
-            );
-            cloudWeeklyStore = Object.assign(
-                {},
-                (cloudWeeklyStore && typeof cloudWeeklyStore === 'object') ? cloudWeeklyStore : {},
-                (data.weeklyStore && typeof data.weeklyStore === 'object') ? data.weeklyStore : {}
-            );
-
-            const adminMap = new Map();
-            (Array.isArray(cloudAdminLogs) ? cloudAdminLogs : []).forEach(a => { if (a && a.id) adminMap.set(String(a.id), a); });
-            (Array.isArray(data.adminLogs) ? data.adminLogs : []).forEach(a => { if (a && a.id) adminMap.set(String(a.id), a); });
-            cloudAdminLogs = Array.from(adminMap.values());
-
-            if (Array.isArray(data.masterLogs) && data.masterLogs.length > 0) {
-                cloudMasterLogs = data.masterLogs;
-                writeCctvCache(CCTV_MASTER_CACHE_KEY, cloudMasterLogs);
-            }
-        }
-
-        function snapshotBootstrapPayload() {
-            return {
-                logs: cctvLogs,
-                shiftStore: cloudShiftStore,
-                weeklyStore: cloudWeeklyStore,
-                adminLogs: cloudAdminLogs,
-                masterLogs: cloudMasterLogs
-            };
-        }
-
-        async function flushCctvOutbox() {
-            if (isFlushingCctvOutbox) return;
-            const queue = getCctvOutbox();
-            if (!queue.length) return;
-            isFlushingCctvOutbox = true;
-            try {
-                const remaining = [];
-                for (const item of queue) {
-                    try {
-                        await cloudRequest(item.action, item.payload);
-                        if (item.action === 'deleteLog' && item.payload && item.payload.id) {
-                            removeDeletedTombstone(item.payload.id);
-                        }
-                    } catch (err) {
-                        remaining.push(item);
-                    }
-                }
-                saveCctvOutbox(remaining);
-            } finally {
-                isFlushingCctvOutbox = false;
-            }
-        }
-
-        function normalizeMasterLogsPayload(data) {
+        function normalizeLogsPayload(data) {
             if (Array.isArray(data)) return data.filter(Boolean);
             if (data && Array.isArray(data.records)) return data.records.filter(Boolean);
             if (data && Array.isArray(data.data)) return data.data.filter(Boolean);
             return [];
         }
 
-        async function fetchMasterDataFromCloud(force = false) {
-            const cachedMaster = readCctvCache(CCTV_MASTER_CACHE_KEY, CCTV_MASTER_CACHE_TTL_MS);
-            if (!force && cachedMaster && cachedMaster.isFresh && Array.isArray(cachedMaster.data)) {
-                cloudMasterLogs = cachedMaster.data;
-                return cloudMasterLogs;
-            }
-            const url = `${CLOUD_CONFIG.ENDPOINT}?sheet=${encodeURIComponent(CLOUD_CONFIG.SHEET_MASTER)}&action=list&_t=${Date.now()}`;
-            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const text = await response.text();
-            const json = text ? JSON.parse(text) : {};
-            const logs = normalizeMasterLogsPayload(json);
-            cloudMasterLogs = logs;
-            writeCctvCache(CCTV_MASTER_CACHE_KEY, logs);
-            return logs;
-        }
-
-        async function cloudRequest(action, payload = {}) {
-            if (!CLOUD_CONFIG.ENDPOINT || CLOUD_CONFIG.ENDPOINT.includes('REPLACE_WITH_YOUR_DEPLOYMENT_ID')) {
-                throw new Error('URL cloud belum dikonfigurasi pada CLOUD_CONFIG.ENDPOINT.');
-            }
-            const sheet = payload.sheet || CLOUD_CONFIG.SHEET_CCTV;
-            const bodyObj = Object.assign({ sheet, action }, payload);
-            const res = await fetch(CLOUD_CONFIG.ENDPOINT, {
+        async function cloudRequest(payload, sheetName = CLOUD_SHEET_NAME) {
+            const response = await fetch(CLOUD_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(bodyObj)
+                body: JSON.stringify(Object.assign({ sheet: sheetName }, payload))
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const text = await res.text();
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const text = await response.text();
             const json = text ? JSON.parse(text) : {};
             if (json && json.ok === false) {
-                throw new Error(json.error || 'Respons cloud gagal.');
+                throw new Error(json.error || 'Cloud request failed');
             }
-            return (json && Object.prototype.hasOwnProperty.call(json, 'data')) ? json.data : json;
+            return json;
         }
 
-        function sortCctvLogs(list) {
-            return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
-                const tA = new Date(a.submittedAt || a.tanggal || 0).getTime();
-                const tB = new Date(b.submittedAt || b.tanggal || 0).getTime();
-                return tB - tA;
-            });
+        async function fetchSheetListFromCloud(sheetName) {
+            const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(sheetName)}&action=list&_t=${Date.now()}`;
+            const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const json = await response.json();
+            if (json && json.ok === false) {
+                throw new Error(json.error || `Failed to load ${sheetName}`);
+            }
+            return normalizeLogsPayload(json);
         }
 
-        async function flushOutboxQueue() {
-            if (isFlushingCctvOutbox) return;
-            const queue = getOutboxQueue();
-            if (!queue.length) return;
-            isFlushingCctvOutbox = true;
+        function getDeletedTombstones() {
             try {
-                const remaining = [];
-                for (const item of queue) {
-                    try {
-                        await cloudRequest('upsertLog', { record: item.record, sheet: CLOUD_SHEET_NAME });
-                    } catch (err) {
-                        remaining.push(item);
-                    }
-                }
-                saveOutboxQueue(remaining);
-            } finally {
-                isFlushingCctvOutbox = false;
+                const raw = sessionStorage.getItem(DELETED_TOMBSTONE_KEY);
+                return new Set(raw ? JSON.parse(raw) : []);
+            } catch (e) {
+                return new Set();
             }
         }
 
-        function readLegacyLogsForMerge() {
-            const merged = [];
-            for (const key of CCTV_LEGACY_LOG_KEYS) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    if (!raw) continue;
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) merged.push(...parsed);
-                    else if (parsed && Array.isArray(parsed.data)) merged.push(...parsed.data);
-                    else if (parsed && parsed.data && Array.isArray(parsed.data.logs)) merged.push(...parsed.data.logs);
-                } catch (e) {}
-            }
-            return merged;
+        function addDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.add(String(id || '').trim());
+            try {
+                sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
         }
 
-        async function hydrateCloudState(showErrorPopup = false, force = false) {
+        function removeDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.delete(String(id || '').trim());
+            try {
+                sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        }
+
+        async function fetchCctvLogsFromCloud(force = false) {
             const cached = readLocalCache(CCTV_CACHE_KEY, CACHE_TTL_MS);
             if (!force && cached && cached.isFresh) {
                 const tombstones = getDeletedTombstones();
-                const combined = mergeCctvLogsPreserveExisting(cached.data, cctvLogs);
-                cctvLogs = sortCctvLogs(combined.filter(item => item && !tombstones.has(String(item.id || '').trim())));
+                cctvLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
                 return true;
             }
-            if (pendingCloudFetchPromise && !force) return pendingCloudFetchPromise;
-
+            if (pendingCloudFetchPromise && !force) {
+                return pendingCloudFetchPromise;
+            }
             isCloudSyncing = true;
             pendingCloudFetchPromise = (async () => {
                 try {
                     await flushOutboxQueue();
-                    await flushCctvOutbox();
-                    const data = await cloudRequest('bootstrap');
-                    if (data) {
-                        const existingBefore = mergeCctvLogsPreserveExisting(cctvLogs, readLegacyLogsForMerge());
-                        applyBootstrapSnapshot(data);
-                        cctvLogs = mergeCctvLogsPreserveExisting(cctvLogs, existingBefore);
-                        const tombstones = getDeletedTombstones();
-                        cctvLogs = sortCctvLogs(cctvLogs.filter(item => item && !tombstones.has(String(item.id || '').trim())));
-                        writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                        writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-                    }
+                    const freshData = await fetchSheetListFromCloud(CLOUD_SHEET_NAME);
+                    const tombstones = getDeletedTombstones();
+                    cctvLogs = freshData.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
                     return true;
                 } catch (err) {
-                    console.warn('Cloud bootstrap error:', err);
-                    const fallbackLogs = mergeCctvLogsPreserveExisting(
-                        (cached && cached.data) || [],
-                        mergeCctvLogsPreserveExisting(cctvLogs, readLegacyLogsForMerge())
-                    );
-                    const tombstones = getDeletedTombstones();
-                    cctvLogs = sortCctvLogs(fallbackLogs.filter(item => item && !tombstones.has(String(item.id || '').trim())));
-                    if (showErrorPopup) {
-                        showSubmitNotificationModal({
-                            success: false,
-                            title: 'Koneksi Cloud GS.CODE Gagal',
-                            message: err.message
-                        });
+                    console.error('Cloud fetch error (CCTV_RIC):', err);
+                    if (cached && cached.data.length > 0 && cctvLogs.length === 0) {
+                        const tombstones = getDeletedTombstones();
+                        cctvLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
                     }
                     return false;
                 } finally {
@@ -1063,6 +899,44 @@
             return pendingCloudFetchPromise;
         }
 
+        async function fetchMasterLogsFromCloud(force = false) {
+            const cached = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                masterLogsCache = cached.data;
+                return true;
+            }
+            try {
+                masterLogsCache = await fetchSheetListFromCloud(MASTER_CLOUD_SHEET_NAME);
+                writeLocalCache(MASTER_CACHE_KEY, masterLogsCache);
+                return true;
+            } catch (err) {
+                console.error('Cloud fetch error (MASTER_DATA):', err);
+                if (cached && cached.data.length > 0) masterLogsCache = cached.data;
+                return false;
+            }
+        }
+
+        async function upsertCloudLog(entry) {
+            await cloudRequest({
+                action: 'upsert',
+                id: entry.id,
+                record: entry
+            }, CLOUD_SHEET_NAME);
+        }
+
+        async function deleteCloudLog(id) {
+            const cleanId = String(id || '').trim();
+            const res = await cloudRequest({
+                action: 'delete',
+                id: cleanId,
+                recordId: cleanId
+            }, CLOUD_SHEET_NAME);
+            if (res && (res.success === false || res.ok === false || res.deleted === false)) {
+                throw new Error(res.message || res.error || 'Delete ditolak oleh Apps Script');
+            }
+            return res;
+        }
+
         async function refreshCctvFromCloud(showFeedback = false) {
             const btn = document.getElementById('btnRefreshCctv');
             const icon = document.getElementById('iconRefreshCctv');
@@ -1071,11 +945,10 @@
 
             try {
                 const [okCctv, okMaster] = await Promise.all([
-                    hydrateCloudState(false, showFeedback),
-                    fetchMasterDataFromCloud(showFeedback).then(() => true).catch(() => false)
+                    fetchCctvLogsFromCloud(showFeedback),
+                    fetchMasterLogsFromCloud(showFeedback)
                 ]);
-                ensureInitialNotSendStateForToday();
-                loadMasterDataConnections();
+                if (okMaster) loadMasterDataConnections();
                 renderAllViews();
 
                 if (showFeedback) {
@@ -1110,29 +983,39 @@
         async function saveAndRefresh(entryToSync = null, deletedId = null) {
             if (deletedId) {
                 const targetId = String(deletedId).trim();
-                await cloudRequest('deleteLog', { id: targetId });
+                await deleteCloudLog(targetId);
                 addDeletedTombstone(targetId);
                 cctvLogs = cctvLogs.filter(x => String(x.id).trim() !== targetId);
                 writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
                 saveOutboxQueue(getOutboxQueue().filter(item => String(item.id) !== targetId));
             } else if (entryToSync) {
                 const entryId = String(entryToSync.id || '').trim();
                 removeDeletedTombstone(entryId);
+
+                // Optimistic update: langsung tampil di UI & simpan ke cache lokal
                 const idx = cctvLogs.findIndex(x => String(x.id).trim() === entryId);
                 if (idx >= 0) cctvLogs[idx] = entryToSync;
                 else cctvLogs.unshift(entryToSync);
-                cctvLogs = sortCctvLogs(cctvLogs);
                 writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
+
                 try {
-                    await cloudRequest('upsertLog', { record: entryToSync });
+                    await upsertCloudLog(entryToSync);
                 } catch (err) {
                     enqueueOutboxUpsert(entryToSync);
                     throw err;
                 }
             }
+
             renderAllViews();
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
+                        window.parent.refreshMonitoringViewsFromExternal();
+                    }
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                }
+            } catch (e) {}
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -1151,43 +1034,20 @@
                 document.getElementById('tabStatusBtn').style.display = 'inline-flex';
             }
 
-            const legacyLogs = hydrateLegacyCctvLogs();
-            if (legacyLogs.length > 0) {
-                cctvLogs = mergeCctvLogsPreserveExisting(legacyLogs, []);
+            // Hydrate instan dari cache browser agar tabel & KPI langsung tampil tanpa menunggu cloud
+            const cachedCctv = readLocalCache(CCTV_CACHE_KEY, CACHE_TTL_MS);
+            if (cachedCctv && cachedCctv.data.length > 0) {
+                const tombstones = getDeletedTombstones();
+                cctvLogs = cachedCctv.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
             }
-            const cachedBootstrap = readCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, CCTV_CACHE_TTL_MS);
-            if (cachedBootstrap && cachedBootstrap.data) {
-                applyBootstrapSnapshot(cachedBootstrap.data);
-            }
-            const cachedMaster = readCctvCache(CCTV_MASTER_CACHE_KEY, CCTV_MASTER_CACHE_TTL_MS);
-            if (cachedMaster && Array.isArray(cachedMaster.data) && cloudMasterLogs.length === 0) {
-                cloudMasterLogs = cachedMaster.data;
-            }
-            if (cctvLogs.length > 0) {
-                writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-            }
-
-            ensureInitialNotSendStateForToday();
-            loadMasterDataConnections();
-            renderAllViews();
-
-            await Promise.allSettled([
-                hydrateCloudState(false, false),
-                fetchMasterDataFromCloud(false)
-            ]);
-            ensureInitialNotSendStateForToday();
-            loadMasterDataConnections();
-            renderAllViews();
-
-            cloudPollTimer = setInterval(async () => {
-                if (document.hidden) return;
-                const latestCache = readLocalCache(CCTV_CACHE_KEY, CACHE_TTL_MS);
-                if (latestCache && latestCache.isFresh) return;
-                await hydrateCloudState(false, false);
+            const cachedMaster = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (cachedMaster && cachedMaster.data.length > 0) {
+                masterLogsCache = cachedMaster.data;
                 loadMasterDataConnections();
-                renderAllViews();
-            }, CLOUD_CONFIG.POLL_INTERVAL_MS);
+            }
+
+            renderAllViews();
+            await refreshCctvFromCloud(false);
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -1208,25 +1068,12 @@
                 .trim();
         }
 
-        function getMasterLogsFromDataHtml() {
-            if (Array.isArray(cloudMasterLogs) && cloudMasterLogs.length > 0) {
-                return cloudMasterLogs;
-            }
-            const cachedMaster = readCctvCache(CCTV_MASTER_CACHE_KEY, CCTV_MASTER_CACHE_TTL_MS);
-            if (cachedMaster && Array.isArray(cachedMaster.data)) {
-                cloudMasterLogs = cachedMaster.data;
-                return cloudMasterLogs;
-            }
-            return [];
-        }
-
         function resolvePicCompanyFromMasterData() {
-            const masterLogs = getMasterLogsFromDataHtml();
             const userUsername = (currentUser.username || '').toUpperCase().trim();
             const userCompany = (currentUser.company || '').toUpperCase().trim();
 
             if (userUsername) {
-                const matchByUser = masterLogs.find(m =>
+                const matchByUser = masterLogsCache.find(m =>
                     (m.usernamePic || '').toUpperCase().trim() === userUsername && m.company
                 );
                 if (matchByUser && matchByUser.company) {
@@ -1271,35 +1118,16 @@
         function getItemShiftStatus(item) {
             if (!item || !item.tanggal) return 'NOT SEND';
             const timeStr = extractTimeFromItem(item);
-            return timeStr ? computeShiftStatus(timeStr, true) : 'NOT SEND';
-        }
-
-        function ensureInitialNotSendStateForToday() {
-            const todayStr = getTodayDateString();
-            if (!cloudShiftStore[todayStr]) cloudShiftStore[todayStr] = {};
-
-            REGISTERED_COMPANIES.forEach(c => {
-                const compKey = c.company.toUpperCase();
-                const hasReportToday = cctvLogs.some(log =>
-                    log.tanggal === todayStr && (log.company || '').toUpperCase() === compKey
-                );
-                if (!hasReportToday && !cloudShiftStore[todayStr][compKey]) {
-                    cloudShiftStore[todayStr][compKey] = {
-                        company: compKey,
-                        date: todayStr,
-                        time: '',
-                        status: 'NOT SEND'
-                    };
-                }
-            });
+            return computeShiftStatus(timeStr, Boolean(timeStr));
         }
 
         function getCompanyShiftStatusForDate(companyName, targetDate) {
-            const compKey = (companyName || '').toUpperCase();
+            const compKey = normalizeCompanyName(companyName);
             const dateKey = targetDate || getTodayDateString();
             const matchingLogs = cctvLogs.filter(log =>
-                (log.company || '').toUpperCase() === compKey && log.tanggal === dateKey
+                normalizeCompanyName(log.company) === compKey && log.tanggal === dateKey
             );
+
             if (matchingLogs.length > 0) {
                 const latest = matchingLogs[0];
                 const t = extractTimeFromItem(latest);
@@ -1322,11 +1150,10 @@
             registeredDriverRecords = [];
             registeredDriverNames = [];
 
-            const masterLogs = getMasterLogsFromDataHtml();
             const userCompany = resolvePicCompanyFromMasterData();
             const userUsername = (currentUser.username || '').toUpperCase().trim();
 
-            masterLogs.forEach(item => {
+            masterLogsCache.forEach(item => {
                 const itemCompany = (item.company || '').toUpperCase().trim();
                 const itemPicUser = (item.usernamePic || '').toUpperCase().trim();
                 const isSameCompany = !userCompany || itemCompany === userCompany || (userUsername && itemPicUser === userUsername);
@@ -1453,7 +1280,7 @@
             return (!isValid || list.length === 0) ? null : list;
         }
 
-        function switchTab(tabName) {
+        async function switchTab(tabName) {
             document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
             document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
             document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
@@ -1468,11 +1295,7 @@
 
             if (tabName !== 'slide' && autoSlideTimer) stopAutoPlaySlide();
             renderAllViews();
-            hydrateCloudState(false, false).then(() => {
-                ensureInitialNotSendStateForToday();
-                loadMasterDataConnections();
-                renderAllViews();
-            });
+            refreshCctvFromCloud(false);
         }
 
         function resetFilters() {
@@ -1488,16 +1311,17 @@
             renderAllViews();
         }
 
-        function openCctvWizardModal(editItem = null) {
+        async function openCctvWizardModal(editItem = null) {
             if (editItem && editItem.status === 'APPROVED') {
                 showSubmitNotificationModal({
                     success: false,
                     title: 'Pengiriman / Perubahan Ditolak',
-                    message: 'Data pelaporan Pengawasan Berjarak - RIC ini sudah berstatus APPROVED dan tidak dapat diubah lagi.',
-                    details: { id: editItem.id, company: editItem.company, time: editItem.time || '-', shiftStatus: editItem.shiftStatus || getItemShiftStatus(editItem) }
+                    message: 'Data pelaporan Pengawasan Berjarak - RIC ini sudah berstatus APPROVED dan tidak dapat diubah lagi.'
                 });
                 return;
             }
+
+            await fetchMasterLogsFromCloud();
 
             document.getElementById('cctvWizardForm').reset();
             document.getElementById('multiTemuanContainer').innerHTML = '';
@@ -1595,7 +1419,7 @@
                 bodyEl.innerHTML = `
                     <div class="notif-banner-box notif-banner-success">
                         <div class="notif-icon-circle" style="background:#059669;"><i class="fa-solid fa-paper-plane"></i></div>
-                        <div style="flex:1;"><div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">BERHASIL DIKIRIM KE CLOUD GS.CODE</div><p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p></div>
+                        <div style="flex:1;"><div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">BERHASIL DIKIRIM</div><p style="font-size:0.83rem; line-height:1.45;">${escapeHtml(message)}</p></div>
                     </div>
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; font-size:0.82rem;">
                         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f1f5f9;"><span style="color:var(--text-muted); font-weight:700;">ID Laporan</span><strong>${escapeHtml(details.id || '-')}</strong></div>
@@ -1614,50 +1438,6 @@
                 `;
             }
             openModal('submitResultModal');
-        }
-
-        async function dispatchToPicAndAdminAccounts(record, isDeleted = false) {
-            const timeNow = record.time || getCurrentTimeHHMM();
-            const shiftStatus = computeShiftStatus(timeNow, !isDeleted);
-            const dateStr = record.tanggal || getTodayDateString();
-            const compUpper = (record.company || currentUser.company || '').toUpperCase();
-            record.shiftStatus = shiftStatus;
-
-            if (!cloudShiftStore[dateStr]) cloudShiftStore[dateStr] = {};
-            let shiftEntry = { company: compUpper, date: dateStr, time: timeNow, status: shiftStatus };
-
-            if (isDeleted) {
-                const remaining = cctvLogs.find(x => x.tanggal === dateStr && (x.company || '').toUpperCase() === compUpper);
-                if (remaining) {
-                    const remTime = extractTimeFromItem(remaining);
-                    shiftEntry = { company: compUpper, date: dateStr, time: remTime, status: computeShiftStatus(remTime, Boolean(remTime)) };
-                } else {
-                    shiftEntry = { company: compUpper, date: dateStr, time: '', status: 'NOT SEND' };
-                }
-            }
-            cloudShiftStore[dateStr][compUpper] = shiftEntry;
-            await cloudRequest('syncShiftStatus', { date: dateStr, company: compUpper, entry: shiftEntry, deleted: isDeleted });
-
-            const payload = {
-                id: record.id,
-                reportKey: 'daily_cctv',
-                reportTitle: 'PENGAWASAN BERJARAK - RISK INTERVENTION CENTRE',
-                username: record.usernamePic || currentUser.username || '',
-                company: compUpper,
-                pic: record.namaPic || currentUser.name || '',
-                date: dateStr,
-                time: timeNow,
-                submittedAt: record.submittedAt || new Date().toISOString(),
-                status: shiftStatus,
-                reviewStatus: record.status || 'PENDING',
-                shiftStatus,
-                summary: `${(record.pengawas || []).length} Pengawas, ${(record.drivers || []).length} Driver, Alert True: ${record.alertTrue || 0}, Alert False: ${record.alertFalse || 0}`
-            };
-
-            cloudAdminLogs = cloudAdminLogs.filter(item => item && item.id !== payload.id);
-            if (!isDeleted) cloudAdminLogs.unshift(payload);
-
-            await cloudRequest('syncAdminMonitoring', { payload, deleted: isDeleted });
         }
 
         async function handleCctvFormSubmit(e) {
@@ -1688,127 +1468,85 @@
             btnSubmit.disabled = true;
             btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim ke Cloud...`;
 
+            let savedRecord = null;
+            const isUpdate = Boolean(editId);
+            const temuanGabungan = temuanList.join('; ');
+
+            if (isUpdate) {
+                const existing = cctvLogs.find(x => x.id === editId);
+                if (existing && existing.status === 'APPROVED') {
+                    closeModal('cctvWizardModal');
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = origHtml;
+                    return showSubmitNotificationModal({ success: false, title: 'Data Terkunci', message: 'Data sudah berstatus APPROVED dan tidak dapat diubah.' });
+                }
+                savedRecord = Object.assign({}, existing || {}, {
+                    id: editId,
+                    tanggal: tanggalPengawasan,
+                    hariTanggalLabel: formatHariTanggalIndo(tanggalPengawasan),
+                    time: waktuInput,
+                    shiftStatus,
+                    submittedAt: new Date().toISOString(),
+                    company: perusahaan,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    pengawas: [...selectedPengawas],
+                    drivers: [...selectedDrivers],
+                    temuanList: [...temuanList],
+                    temuanSummary: temuanGabungan,
+                    alertTrue: alertTrueVal,
+                    alertFalse: alertFalseVal,
+                    catatanUmum,
+                    evidenDmsPhotos: [...currentEvidenDmsPhotos],
+                    evidenRicPhotos: [...currentEvidenRicPhotos],
+                    status: 'PENDING',
+                    catatanAdmin: 'Data diperbarui & dikirim oleh PIC. Menunggu review Layer 5.'
+                });
+            } else {
+                savedRecord = {
+                    id: `RIC-${Date.now().toString().slice(-5)}`,
+                    company: perusahaan,
+                    usernamePic: currentUser.username,
+                    namaPic: currentUser.name,
+                    tanggal: tanggalPengawasan,
+                    hariTanggalLabel: formatHariTanggalIndo(tanggalPengawasan),
+                    time: waktuInput,
+                    shiftStatus,
+                    submittedAt: new Date().toISOString(),
+                    pengawas: [...selectedPengawas],
+                    drivers: [...selectedDrivers],
+                    temuanList: [...temuanList],
+                    temuanSummary: temuanGabungan,
+                    alertTrue: alertTrueVal,
+                    alertFalse: alertFalseVal,
+                    catatanUmum,
+                    evidenDmsPhotos: [...currentEvidenDmsPhotos],
+                    evidenRicPhotos: [...currentEvidenRicPhotos],
+                    status: 'PENDING',
+                    catatanAdmin: '-'
+                };
+            }
+
             try {
-                const temuanGabungan = temuanList.join('; ');
-                const isUpdate = Boolean(editId);
-                let savedRecord = null;
-
-                if (isUpdate) {
-                    const existing = cctvLogs.find(x => x.id === editId);
-                    if (existing && existing.status === 'APPROVED') {
-                        closeModal('cctvWizardModal');
-                        return showSubmitNotificationModal({ success: false, title: 'Data Terkunci', message: 'Data sudah berstatus APPROVED dan tidak dapat diubah.' });
-                    }
-                    savedRecord = {
-                        ...(existing || {}),
-                        id: editId,
-                        tanggal: tanggalPengawasan,
-                        hariTanggalLabel: formatHariTanggalIndo(tanggalPengawasan),
-                        time: waktuInput,
-                        shiftStatus,
-                        submittedAt: new Date().toISOString(),
-                        company: perusahaan,
-                        pengawas: [...selectedPengawas],
-                        drivers: [...selectedDrivers],
-                        temuanList: [...temuanList],
-                        temuanSummary: temuanGabungan,
-                        alertTrue: alertTrueVal,
-                        alertFalse: alertFalseVal,
-                        catatanUmum,
-                        evidenDmsPhotos: [...currentEvidenDmsPhotos],
-                        evidenRicPhotos: [...currentEvidenRicPhotos],
-                        status: 'PENDING',
-                        catatanAdmin: 'Data diperbarui & dikirim oleh PIC. Menunggu review Layer 5.'
-                    };
-                } else {
-                    savedRecord = {
-                        id: `RIC-${Date.now().toString().slice(-5)}`,
-                        company: perusahaan,
-                        usernamePic: currentUser.username,
-                        namaPic: currentUser.name,
-                        tanggal: tanggalPengawasan,
-                        hariTanggalLabel: formatHariTanggalIndo(tanggalPengawasan),
-                        time: waktuInput,
-                        shiftStatus,
-                        submittedAt: new Date().toISOString(),
-                        pengawas: [...selectedPengawas],
-                        drivers: [...selectedDrivers],
-                        temuanList: [...temuanList],
-                        temuanSummary: temuanGabungan,
-                        alertTrue: alertTrueVal,
-                        alertFalse: alertFalseVal,
-                        catatanUmum,
-                        evidenDmsPhotos: [...currentEvidenDmsPhotos],
-                        evidenRicPhotos: [...currentEvidenRicPhotos],
-                        status: 'PENDING',
-                        catatanAdmin: '-'
-                    };
-                }
-
-                await saveCctvAndSyncToWeeklyAdmin(
-                    savedRecord,
-                    tanggalPengawasan,
-                    `${selectedPengawas.length} Pengawas, ${selectedDrivers.length} Driver, Alert True: ${alertTrueVal}, Alert False: ${alertFalseVal}`
-                );
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-
-                unmarkCctvIdDeleted(savedRecord.id);
-                try {
-                    const cloudRecord = await cloudRequest('upsertLog', { record: savedRecord });
-                    if (cloudRecord && cloudRecord.id) {
-                        savedRecord = cloudRecord;
-                        await saveCctvAndSyncToWeeklyAdmin(
-                            savedRecord,
-                            tanggalPengawasan,
-                            `${selectedPengawas.length} Pengawas, ${selectedDrivers.length} Driver, Alert True: ${alertTrueVal}, Alert False: ${alertFalseVal}`
-                        );
-                    }
-                    await dispatchToPicAndAdminAccounts(savedRecord, false);
-                    writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-                } catch (syncErr) {
-                    enqueueCctvOutbox('upsertLog', { record: savedRecord }, `upsert:${savedRecord.id}`);
-                    writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-                    throw syncErr;
-                }
-
+                await saveAndRefresh(savedRecord);
                 closeModal('cctvWizardModal');
                 switchTab('dashboard');
-
                 showSubmitNotificationModal({
                     success: true,
                     title: isUpdate ? 'Perubahan Berhasil Terkirim' : 'Pengiriman Berhasil',
-                    message: `Laporan Pengawasan Berjarak - Risk Intervention Centre pada ${formatHariTanggalIndo(tanggalPengawasan)} pukul ${waktuInput} tersimpan di Cloud GS.CODE.`,
+                    message: `Laporan Pengawasan Berjarak - Risk Intervention Centre pada ${formatHariTanggalIndo(tanggalPengawasan)} pukul ${waktuInput} berhasil disinkronkan ke Cloud.`,
                     details: { id: savedRecord.id, company: perusahaan, pic: currentUser.name, date: tanggalPengawasan, time: waktuInput, shiftStatus }
                 });
             } catch (err) {
-                showSubmitNotificationModal({ success: false, title: 'Gagal Mengirim ke Cloud', message: err.message });
+                console.error('Cloud sync failed:', err);
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Sinkronisasi Cloud',
+                    message: err.message || 'Periksa koneksi atau deployment Google Apps Script.'
+                });
             } finally {
                 btnSubmit.disabled = false;
                 btnSubmit.innerHTML = origHtml;
-            }
-        }
-
-        async function saveCctvAndSyncToWeeklyAdmin(savedRecord, latestDate = '', summaryLabel = '') {
-            const idx = cctvLogs.findIndex(x => x.id === savedRecord.id);
-            if (idx !== -1) cctvLogs[idx] = savedRecord;
-            else cctvLogs.unshift(savedRecord);
-            cctvLogs = sortCctvLogs(cctvLogs);
-
-            if (currentUser.role === 'PIC') {
-                const picRecords = cctvLogs.filter(x => x.usernamePic === currentUser.username);
-                const userProg = Object.assign({}, cloudWeeklyStore[currentUser.username] || {});
-                if (picRecords.length > 0) {
-                    const newest = picRecords[0];
-                    userProg['cctv'] = {
-                        status: 'OK',
-                        summary: `${picRecords.length} Laporan RIC (${summaryLabel || newest.id})`,
-                        updatedAt: latestDate || newest.tanggal || new Date().toLocaleDateString('id-ID')
-                    };
-                } else {
-                    delete userProg['cctv'];
-                }
-                cloudWeeklyStore[currentUser.username] = userProg;
-                await cloudRequest('syncWeeklyProgress', { username: currentUser.username, progress: userProg });
             }
         }
 
@@ -1819,109 +1557,82 @@
         }
 
         async function deleteCctvRecord(id) {
-            const target = cctvLogs.find(x => String(x.id) === String(id));
-            if (!target || target.status === 'APPROVED') return;
-            if (!confirm(`Hapus laporan Pelaporan Pengawasan Berjarak - RIC (${target.id})?`)) return;
+            const targetId = String(id || '').trim();
+            if (!targetId || deletingCctvIds.has(targetId)) return;
 
-            const removedObj = { ...target };
-            const targetId = String(id);
-            const dateStr = removedObj.tanggal || getTodayDateString();
-            const compUpper = (removedObj.company || currentUser.company || '').toUpperCase();
-
-            addDeletedTombstone(targetId);
-            cctvLogs = cctvLogs.filter(x => String(x.id) !== targetId);
-            cloudAdminLogs = (Array.isArray(cloudAdminLogs) ? cloudAdminLogs : []).filter(
-                item => item && String(item.id) !== targetId
-            );
-
-            const remainingSameDay = cctvLogs.find(x =>
-                x.tanggal === removedObj.tanggal &&
-                ((x.usernamePic && removedObj.usernamePic && x.usernamePic === removedObj.usernamePic) ||
-                 (x.company && removedObj.company && x.company.toUpperCase() === compUpper))
-            );
-
-            if (!cloudShiftStore[dateStr]) cloudShiftStore[dateStr] = {};
-            cloudShiftStore[dateStr][compUpper] = remainingSameDay
-                ? {
-                    company: compUpper,
-                    date: dateStr,
-                    time: extractTimeFromItem(remainingSameDay),
-                    status: computeShiftStatus(extractTimeFromItem(remainingSameDay), Boolean(extractTimeFromItem(remainingSameDay)))
-                }
-                : { company: compUpper, date: dateStr, time: '', status: 'NOT SEND' };
-
-            writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-            writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-            renderAllViews();
-
-            try {
-                await cloudRequest('deleteLog', { id: targetId });
-                removeDeletedTombstone(targetId);
-                saveOutboxQueue(getOutboxQueue().filter(item => String(item.id) !== targetId));
-
-                try {
-                    if (remainingSameDay) await dispatchToPicAndAdminAccounts(remainingSameDay, false);
-                    else await dispatchToPicAndAdminAccounts(removedObj, true);
-                } catch (syncErr) {
-                    enqueueCctvOutbox('syncShiftStatus', { date: dateStr, company: compUpper, entry: cloudShiftStore[dateStr][compUpper], deleted: !remainingSameDay }, `shift:${dateStr}:${compUpper}`);
-                    enqueueCctvOutbox('syncAdminMonitoring', { payload: { id: targetId }, deleted: true }, `admin-del:${targetId}`);
-                }
-
-                writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
+            const target = cctvLogs.find(x => String(x.id).trim() === targetId);
+            if (!target) {
+                await fetchCctvLogsFromCloud(true);
                 renderAllViews();
-
-                const currentShift = getCompanyShiftStatusForDate(removedObj.company, removedObj.tanggal);
-                showSubmitNotificationModal({
-                    success: true,
-                    title: 'Laporan Dihapus & Tersinkron',
-                    message: `Laporan ${targetId} berhasil dihapus dari Cloud GS.CODE.`,
-                    details: { id: removedObj.id, company: removedObj.company, pic: removedObj.namaPic || removedObj.usernamePic, date: removedObj.tanggal, time: currentShift.time || '-', shiftStatus: currentShift.status }
-                });
-            } catch (err) {
-                enqueueCctvOutbox('deleteLog', { id: targetId }, `delete:${targetId}`);
-                enqueueCctvOutbox('syncShiftStatus', { date: dateStr, company: compUpper, entry: cloudShiftStore[dateStr][compUpper], deleted: !remainingSameDay }, `shift:${dateStr}:${compUpper}`);
-                enqueueCctvOutbox('syncAdminMonitoring', { payload: { id: targetId }, deleted: true }, `admin-del:${targetId}`);
-                writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-                renderAllViews();
-
-                const currentShift = getCompanyShiftStatusForDate(removedObj.company, removedObj.tanggal);
+                return;
+            }
+            if (target.status === 'APPROVED') {
                 showSubmitNotificationModal({
                     success: false,
-                    title: 'Tersimpan di Outbox',
-                    message: `${err.message} — Penghapusan ${targetId} diantrekan di outbox untuk dikirim ulang otomatis saat online.`,
-                    details: { id: removedObj.id, company: removedObj.company, pic: removedObj.namaPic || removedObj.usernamePic, date: removedObj.tanggal, time: currentShift.time || '-', shiftStatus: currentShift.status }
+                    title: 'Tidak Dapat Dihapus',
+                    message: 'Laporan yang sudah APPROVED tidak boleh dihapus.'
                 });
+                return;
+            }
+            if (!confirm(`Hapus laporan Pelaporan Pengawasan Berjarak - RIC (${target.id})?`)) return;
+
+            deletingCctvIds.add(targetId);
+            renderAllViews();
+            try {
+                await saveAndRefresh(null, targetId);
+                showSubmitNotificationModal({
+                    success: true,
+                    title: 'Laporan Dihapus',
+                    message: `Laporan ${target.id} berhasil dihapus dari Cloud.`,
+                    details: {
+                        id: target.id,
+                        company: target.company,
+                        pic: target.namaPic || target.usernamePic,
+                        date: target.tanggal,
+                        time: extractTimeFromItem(target) || '-',
+                        shiftStatus: 'NOT SEND'
+                    }
+                });
+            } catch (err) {
+                console.error('Cloud delete failed:', err);
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Menghapus',
+                    message: err.message || 'Gagal menghapus data dari cloud. Cek action "delete" di Google Apps Script.'
+                });
+            } finally {
+                deletingCctvIds.delete(targetId);
+                renderAllViews();
             }
         }
 
         async function approveCctvRecord(id) {
-            const idx = cctvLogs.findIndex(x => x.id === id);
-            if (idx === -1) return;
-            const note = 'Pelaporan Pengawasan Berjarak - Risk Intervention Centre telah diverifikasi & di-APPROVE Layer 5.';
+            const target = cctvLogs.find(x => x.id === id);
+            if (!target) return;
+
+            const updated = Object.assign({}, target, {
+                status: 'APPROVED',
+                catatanAdmin: 'Pelaporan Pengawasan Berjarak - Risk Intervention Centre telah diverifikasi & di-APPROVE Layer 5.'
+            });
 
             try {
-                const updated = await cloudRequest('reviewLog', { id, status: 'APPROVED', catatanAdmin: note });
-                cctvLogs[idx] = (updated && updated.id) ? updated : { ...cctvLogs[idx], status: 'APPROVED', catatanAdmin: note };
-                try {
-                    await dispatchToPicAndAdminAccounts(cctvLogs[idx], false);
-                } catch (syncErr) {
-                    enqueueCctvOutbox('reviewLog', { id, status: 'APPROVED', catatanAdmin: note }, `review:${id}`);
-                    enqueueCctvOutbox('upsertLog', { record: cctvLogs[idx] }, `upsert:${id}`);
-                }
-                writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
-                renderAllViews();
-
+                await saveAndRefresh(updated);
                 showSubmitNotificationModal({
                     success: true,
                     title: 'Status APPROVED',
-                    message: `Pelaporan Pengawasan Berjarak - RIC ${id} telah berstatus APPROVED dan dipindahkan ke Log History Data.`,
-                    details: { id: cctvLogs[idx].id, company: cctvLogs[idx].company, pic: cctvLogs[idx].namaPic || cctvLogs[idx].usernamePic, date: cctvLogs[idx].tanggal, time: extractTimeFromItem(cctvLogs[idx]) || '-', shiftStatus: getItemShiftStatus(cctvLogs[idx]) }
+                    message: `Pelaporan Pengawasan Berjarak - RIC ${id} telah berstatus APPROVED.`,
+                    details: {
+                        id: updated.id,
+                        company: updated.company,
+                        pic: updated.namaPic || updated.usernamePic,
+                        date: updated.tanggal,
+                        time: extractTimeFromItem(updated) || '-',
+                        shiftStatus: getItemShiftStatus(updated)
+                    }
                 });
             } catch (err) {
-                showSubmitNotificationModal({ success: false, title: 'Gagal Approve', message: err.message });
+                console.error('Cloud approve failed:', err);
+                alert('Gagal sinkronisasi status ke cloud.');
             }
         }
 
@@ -1937,31 +1648,33 @@
             e.preventDefault();
             const id = document.getElementById('noteTargetId').value;
             const note = document.getElementById('inpAdminNote').value.trim();
-            const idx = cctvLogs.findIndex(x => x.id === id);
-            if (idx === -1 || cctvLogs[idx].status === 'APPROVED') return;
+            const target = cctvLogs.find(x => x.id === id);
+            if (!target || target.status === 'APPROVED') return;
+
+            const updated = Object.assign({}, target, {
+                status: 'REVISI',
+                catatanAdmin: note
+            });
 
             try {
-                const updated = await cloudRequest('reviewLog', { id, status: 'REVISI', catatanAdmin: note });
-                cctvLogs[idx] = (updated && updated.id) ? updated : { ...cctvLogs[idx], status: 'REVISI', catatanAdmin: note };
-                try {
-                    await dispatchToPicAndAdminAccounts(cctvLogs[idx], false);
-                } catch (syncErr) {
-                    enqueueCctvOutbox('reviewLog', { id, status: 'REVISI', catatanAdmin: note }, `review:${id}`);
-                    enqueueCctvOutbox('upsertLog', { record: cctvLogs[idx] }, `upsert:${id}`);
-                }
-                writeLocalCache(CCTV_CACHE_KEY, cctvLogs);
-                writeCctvCache(CCTV_BOOTSTRAP_CACHE_KEY, snapshotBootstrapPayload());
+                await saveAndRefresh(updated);
                 closeModal('adminNoteModal');
-                renderAllViews();
-
                 showSubmitNotificationModal({
                     success: true,
                     title: 'Status REVISI Dikirim',
-                    message: `Status pelaporan Pengawasan Berjarak - RIC ${id} telah diperbarui menjadi REVISI di Cloud GS.CODE.`,
-                    details: { id: cctvLogs[idx].id, company: cctvLogs[idx].company, pic: cctvLogs[idx].namaPic || cctvLogs[idx].usernamePic, date: cctvLogs[idx].tanggal, time: extractTimeFromItem(cctvLogs[idx]) || '-', shiftStatus: getItemShiftStatus(cctvLogs[idx]) }
+                    message: `Status pelaporan Pengawasan Berjarak - RIC ${id} telah diperbarui menjadi REVISI.`,
+                    details: {
+                        id: updated.id,
+                        company: updated.company,
+                        pic: updated.namaPic || updated.usernamePic,
+                        date: updated.tanggal,
+                        time: extractTimeFromItem(updated) || '-',
+                        shiftStatus: getItemShiftStatus(updated)
+                    }
                 });
             } catch (err) {
-                showSubmitNotificationModal({ success: false, title: 'Gagal Kirim Revisi', message: err.message });
+                console.error('Cloud revisi failed:', err);
+                alert('Gagal sinkronisasi revisi ke cloud.');
             }
         }
 
@@ -1971,7 +1684,8 @@
             }
             let buttons = `<button type="button" class="btn-table btn-detail" onclick="openCctvDetailModal('${item.id}')"><i class="fa-solid fa-eye"></i> Detail</button>`;
             if (currentUser.role === 'PIC') {
-                buttons += `<button type="button" class="btn-table btn-edit" onclick="triggerEditCctv('${item.id}')"><i class="fa-solid fa-pen"></i> Ubah</button><button type="button" class="btn-table btn-delete" onclick="deleteCctvRecord('${item.id}')"><i class="fa-solid fa-trash"></i> Delete</button>`;
+                const isDeleting = deletingCctvIds.has(String(item.id).trim());
+                buttons += `<button type="button" class="btn-table btn-edit" ${isDeleting ? 'disabled' : ''} onclick="triggerEditCctv('${item.id}')"><i class="fa-solid fa-pen"></i> Ubah</button><button type="button" class="btn-table btn-delete" ${isDeleting ? 'disabled' : ''} onclick="deleteCctvRecord('${item.id}')"><i class="fa-solid ${isDeleting ? 'fa-spinner fa-spin' : 'fa-trash'}"></i> ${isDeleting ? 'Menghapus...' : 'Delete'}</button>`;
             } else if (currentUser.role === 'ADMIN') {
                 buttons += `<button type="button" class="btn-table btn-approve" onclick="approveCctvRecord('${item.id}')"><i class="fa-solid fa-check"></i> Approve</button><button type="button" class="btn-table btn-revisi" onclick="openAdminRevisiModal('${item.id}')"><i class="fa-solid fa-rotate"></i> Revisi</button>`;
             }
@@ -1995,7 +1709,7 @@
             const fKey = document.getElementById('filterKeyword').value.trim().toLowerCase();
 
             return scoped.filter(item => {
-                if (fComp !== 'ALL' && (item.company || '').toUpperCase() !== fComp.toUpperCase()) return false;
+                if (fComp !== 'ALL' && normalizeCompanyName(item.company) !== normalizeCompanyName(fComp)) return false;
                 if (fDateStart && item.tanggal < fDateStart) return false;
                 if (fDateEnd && item.tanggal > fDateEnd) return false;
                 const itemShift = getItemShiftStatus(item);
@@ -2099,28 +1813,82 @@
             const fShift = document.getElementById('filterShiftStatus').value;
             const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
 
+            const groupedPics = getMergedPicListByCompany();
             const companyMap = new Map();
-            REGISTERED_COMPANIES.forEach(c => companyMap.set(c.company.toUpperCase(), { company: c.company.toUpperCase(), pic: c.pic }));
-            cctvLogs.forEach(log => {
-                const key = (log.company || '').toUpperCase();
-                if (key && !companyMap.has(key)) companyMap.set(key, { company: key, pic: `${log.namaPic || log.usernamePic || '-'}` });
+
+            groupedPics.forEach((picLabels, compKey) => {
+                companyMap.set(compKey, {
+                    company: compKey,
+                    pics: [...picLabels],
+                    pic: `${picLabels.length} PIC: ${picLabels.join(', ')}`
+                });
             });
+
+            REGISTERED_COMPANIES.forEach(c => {
+                const key = normalizeCompanyName(c.company);
+                if (key && !companyMap.has(key)) companyMap.set(key, { company: key, pics: [], pic: c.pic });
+            });
+
+            cctvLogs.forEach(log => {
+                const key = normalizeCompanyName(log.company);
+                if (!key) return;
+                const logPic = log.namaPic ? `${log.namaPic}${log.usernamePic ? ` (${log.usernamePic})` : ''}` : (log.usernamePic || '');
+                if (!companyMap.has(key)) {
+                    companyMap.set(key, { company: key, pics: logPic ? [logPic] : [], pic: logPic || '-' });
+                } else if (logPic) {
+                    const existing = companyMap.get(key);
+                    if (!existing.pics.includes(logPic)) {
+                        existing.pics.push(logPic);
+                        existing.pic = `${existing.pics.length} PIC: ${existing.pics.join(', ')}`;
+                    }
+                }
+            });
+
+            const getLogTimestampMs = (log) => {
+                const isoCandidates = [log.submittedAt, log.updatedAt, log.createdAt];
+                for (const raw of isoCandidates) {
+                    if (!raw) continue;
+                    const parsed = Date.parse(raw);
+                    if (!isNaN(parsed)) return parsed;
+                }
+                const datePart = (log.tanggal || '').slice(0, 10);
+                const timePart = extractTimeFromItem(log) || '00:00';
+                const fallback = Date.parse(`${datePart}T${timePart}:00`);
+                return isNaN(fallback) ? 0 : fallback;
+            };
 
             let rows = Array.from(companyMap.values()).map(item => {
-                const matchingLogs = cctvLogs.filter(l => {
-                    if ((l.company || '').toUpperCase() !== item.company) return false;
-                    if (fDateStart && l.tanggal < fDateStart) return false;
-                    if (fDateEnd && l.tanggal > fDateEnd) return false;
-                    return true;
-                });
+                const matchingLogs = cctvLogs
+                    .filter(l => {
+                        if (normalizeCompanyName(l.company) !== item.company) return false;
+                        if (fDateStart && l.tanggal < fDateStart) return false;
+                        if (fDateEnd && l.tanggal > fDateEnd) return false;
+                        return true;
+                    })
+                    .sort((a, b) => getLogTimestampMs(b) - getLogTimestampMs(a));
+
+                const latestLog = matchingLogs[0] || null;
                 const hasReported = matchingLogs.length > 0;
                 const totalDrivers = matchingLogs.reduce((sum, l) => sum + (Array.isArray(l.drivers) ? l.drivers.length : 0), 0);
-                const latestReport = hasReported ? `${matchingLogs[0].tanggal} (${extractTimeFromItem(matchingLogs[0]) || '-'})` : '-';
+                const latestReport = latestLog ? `${latestLog.tanggal} (${extractTimeFromItem(latestLog) || '-'})` : '-';
                 const shiftInfo = getCompanyShiftStatusForDate(item.company, todayStr);
-                return { ...item, count: matchingLogs.length, totalDrivers, latestReport, hasReported, shiftStatus: shiftInfo.status, shiftTime: shiftInfo.time };
+                const lastUploader = latestLog
+                    ? `${latestLog.namaPic || latestLog.usernamePic || '-'}${latestLog.usernamePic && latestLog.namaPic ? ` (${latestLog.usernamePic})` : ''}`
+                    : '-';
+
+                return {
+                    ...item,
+                    lastUploader,
+                    count: matchingLogs.length,
+                    totalDrivers,
+                    latestReport,
+                    hasReported,
+                    shiftStatus: shiftInfo.status,
+                    shiftTime: shiftInfo.time
+                };
             });
 
-            if (fComp !== 'ALL') rows = rows.filter(r => r.company === fComp.toUpperCase());
+            if (fComp !== 'ALL') rows = rows.filter(r => r.company === normalizeCompanyName(fComp));
             if (fShift !== 'ALL') rows = rows.filter(r => r.shiftStatus === fShift);
 
             const reportedCount = rows.filter(r => r.hasReported).length;
@@ -2139,7 +1907,7 @@
                 <tr>
                     <td><strong>${idx + 1}</strong></td>
                     <td><strong>${escapeHtml(r.company)}</strong></td>
-                    <td>${escapeHtml(r.pic)}</td>
+                    <td>${r.hasReported ? `<strong>${escapeHtml(r.lastUploader)}</strong>` : `<span style="color:var(--text-muted);">-</span>`}</td>
                     <td><strong>${r.count}</strong> Laporan</td>
                     <td><strong>${r.totalDrivers}</strong> Driver</td>
                     <td>${escapeHtml(r.latestReport)}</td>
@@ -2229,7 +1997,11 @@
             selectDownloadFormat('PDF');
             document.getElementById('chkSelectAllCompanies').checked = true;
             const companyCounts = {};
-            filtered.forEach(item => { const c = (item.company || 'LAINNYA').toUpperCase(); companyCounts[c] = (companyCounts[c] || 0) + 1; });
+            getMergedPicListByCompany().forEach((_, comp) => { companyCounts[comp] = 0; });
+            filtered.forEach(item => {
+                const c = normalizeCompanyName(item.company || 'LAINNYA');
+                companyCounts[c] = (companyCounts[c] || 0) + 1;
+            });
             document.getElementById('downloadCompanyChecklist').innerHTML = Object.keys(companyCounts).map(comp => `
                 <label class="company-check-row"><span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);"><input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllCompaniesCheckbox()" style="accent-color:#059669; width:16px; height:16px;">${escapeHtml(comp)}</span><span class="tab-count-pill" style="background:#e2e8f0; color:#0f172a;">${companyCounts[comp]} Laporan</span></label>
             `).join('');
@@ -2254,7 +2026,7 @@
             const formatType = getSelectedDownloadFormat();
             const selectedCompanies = getSelectedDownloadCompanies();
             if (selectedCompanies.length === 0) return alert('Pilih minimal 1 perusahaan terlebih dahulu!');
-            const recordsToExport = getFilteredLogs().filter(item => selectedCompanies.includes((item.company || '').toUpperCase()));
+            const recordsToExport = getFilteredLogs().filter(item => selectedCompanies.includes(normalizeCompanyName(item.company)));
             if (recordsToExport.length === 0) return alert('Tidak ada data laporan untuk perusahaan yang dipilih.');
 
             const btn = document.getElementById('btnExecuteDownload');
@@ -2436,7 +2208,13 @@
 
         function openPhotoLightbox(src) { document.getElementById('lightboxImgEl').src = src; document.getElementById('photoLightboxModal').style.display = 'flex'; }
         function closePhotoLightbox() { document.getElementById('photoLightboxModal').style.display = 'none'; document.getElementById('lightboxImgEl').src = ''; }
-        function openModal(id) { const el = document.getElementById(id); if (el) { if (id === 'submitResultModal') el.style.zIndex = '3500'; el.style.display = 'flex'; } }
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (id === 'submitResultModal') { document.body.appendChild(el); el.style.zIndex = '99999'; }
+                el.style.display = 'flex';
+            }
+        }
         function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
         function escapeHtml(str) {
             if (!str) return '';
