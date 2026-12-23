@@ -1504,6 +1504,81 @@
         const CLOUD_SHEET_NAME = 'P5M_DATA';
         const MASTER_CLOUD_SHEET_NAME = 'MASTER_DATA';
 
+        // Konfigurasi Cache & Outbox Batching (agar tidak lemot di cloud)
+        const CACHE_TTL_MS = 60 * 1000;          // Cache data P5M aktif 60 detik
+        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000; // Cache Master Data aktif 5 menit
+        const P5M_CACHE_KEY = 'betrnang_p5m_cache_v1';
+        const MASTER_CACHE_KEY = 'betrnang_master_cache_v1';
+        const OUTBOX_QUEUE_KEY = 'betrnang_p5m_outbox_v1';
+        let isFlushingOutbox = false;
+
+        function readLocalCache(key, ttlMs) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.data)) return null;
+                const isFresh = (Date.now() - (parsed.ts || 0)) < ttlMs;
+                return { data: parsed.data, ts: parsed.ts || 0, isFresh };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeLocalCache(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+            } catch (e) {
+                // Jika kuota localStorage penuh (misal banyak foto base64), tetap jalan dari memori
+            }
+        }
+
+        function getOutboxQueue() {
+            try {
+                const raw = localStorage.getItem(OUTBOX_QUEUE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveOutboxQueue(list) {
+            try {
+                localStorage.setItem(OUTBOX_QUEUE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function enqueueOutboxUpsert(entry) {
+            const queue = getOutboxQueue().filter(item => String(item.id) !== String(entry.id));
+            queue.push({ id: String(entry.id), action: 'upsert', record: entry, queuedAt: Date.now() });
+            saveOutboxQueue(queue);
+        }
+
+        async function flushOutboxQueue() {
+            if (isFlushingOutbox) return;
+            const queue = getOutboxQueue();
+            if (!queue.length) return;
+            isFlushingOutbox = true;
+            try {
+                // Kirim batch jika Apps Script mendukung; fallback aman ke upsert berurutan
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await cloudRequest({
+                            action: 'upsert',
+                            id: item.id,
+                            record: item.record
+                        }, CLOUD_SHEET_NAME);
+                    } catch (err) {
+                        remaining.push(item);
+                    }
+                }
+                saveOutboxQueue(remaining);
+            } finally {
+                isFlushingOutbox = false;
+            }
+        }
+
         const REGISTERED_PIC_USERS = [
             { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Eka Arum Saputro', username: '7OJ32' },
             { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Adityasrizki Pratama', username: 'DV9PH' },
@@ -1636,19 +1711,31 @@
         }
 
 async function fetchP5mLogsFromCloud(force = false) {
+            const cached = readLocalCache(P5M_CACHE_KEY, CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                const tombstones = getDeletedTombstones();
+                p5mLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                return true;
+            }
             if (pendingCloudFetchPromise && !force) {
                 return pendingCloudFetchPromise;
             }
             isCloudSyncing = true;
             pendingCloudFetchPromise = (async () => {
                 try {
+                    // Pastikan antrean outbox terkirim dulu agar data PIC tidak tertimpa
+                    await flushOutboxQueue();
                     const freshData = await fetchSheetListFromCloud(CLOUD_SHEET_NAME);
                     const tombstones = getDeletedTombstones();
-                    // Pastikan data yang sudah dihapus tidak pernah muncul kembali di tampilan
                     p5mLogs = freshData.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    writeLocalCache(P5M_CACHE_KEY, p5mLogs);
                     return true;
                 } catch (err) {
                     console.error('Cloud fetch error (P5M):', err);
+                    if (cached && cached.data.length > 0 && p5mLogs.length === 0) {
+                        const tombstones = getDeletedTombstones();
+                        p5mLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    }
                     return false;
                 } finally {
                     isCloudSyncing = false;
@@ -1658,16 +1745,22 @@ async function fetchP5mLogsFromCloud(force = false) {
             return pendingCloudFetchPromise;
         }
 
-        async function fetchMasterLogsFromCloud() {
+        async function fetchMasterLogsFromCloud(force = false) {
+            const cached = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                masterLogsCache = cached.data;
+                return true;
+            }
             try {
                 masterLogsCache = await fetchSheetListFromCloud(MASTER_CLOUD_SHEET_NAME);
+                writeLocalCache(MASTER_CACHE_KEY, masterLogsCache);
                 return true;
             } catch (err) {
                 console.error('Cloud fetch error (MASTER_DATA):', err);
+                if (cached && cached.data.length > 0) masterLogsCache = cached.data;
                 return false;
             }
         }
-
         async function upsertCloudLog(entry) {
             await cloudRequest({
                 action: 'upsert',
@@ -1685,9 +1778,11 @@ async function fetchP5mLogsFromCloud(force = false) {
             if (icon) icon.classList.add('fa-spin');
 
             try {
+                // Jika user klik tombol REFRESH (showFeedback = true), paksa tarik baru dari cloud.
+                // Jika otomatis (DOMContentLoaded / pindah tab / focus), hormati TTL cache.
                 const [okP5m, okMaster] = await Promise.all([
-                    fetchP5mLogsFromCloud(true),
-                    fetchMasterLogsFromCloud()
+                    fetchP5mLogsFromCloud(showFeedback),
+                    fetchMasterLogsFromCloud(showFeedback)
                 ]);
                 if (okMaster) loadMasterDataConnections();
                 renderAllViews();
@@ -1767,22 +1862,28 @@ async function fetchP5mLogsFromCloud(force = false) {
             if (deletedId) {
                 const targetId = String(deletedId).trim();
                 await deleteCloudLog(targetId);
-                // Tandai ID sebagai terhapus & langsung hapus dari state lokal
                 addDeletedTombstone(targetId);
                 p5mLogs = p5mLogs.filter(x => String(x.id).trim() !== targetId);
-                // Beri jeda singkat agar Google Sheets selesai commit sebelum fetch ulang
-                await new Promise(resolve => setTimeout(resolve, 400));
-                await fetchP5mLogsFromCloud(true);
+                writeLocalCache(P5M_CACHE_KEY, p5mLogs);
+                // Hapus dari outbox jika sempat mengantre
+                saveOutboxQueue(getOutboxQueue().filter(item => String(item.id) !== targetId));
             } else if (entryToSync) {
                 const entryId = String(entryToSync.id || '').trim();
                 removeDeletedTombstone(entryId);
-                await upsertCloudLog(entryToSync);
-                // Update lokal seketika agar UI langsung responsif
+
+                // Optimistic update: langsung tampil di UI & simpan ke cache lokal
                 const idx = p5mLogs.findIndex(x => String(x.id).trim() === entryId);
                 if (idx >= 0) p5mLogs[idx] = entryToSync;
                 else p5mLogs.unshift(entryToSync);
-                // Fetch ulang dari cloud untuk memastikan sinkron
-                await fetchP5mLogsFromCloud(true);
+                writeLocalCache(P5M_CACHE_KEY, p5mLogs);
+
+                try {
+                    await upsertCloudLog(entryToSync);
+                } catch (err) {
+                    // Jika koneksi lambat/putus, simpan ke outbox agar terkirim saat online/refresh berikutnya
+                    enqueueOutboxUpsert(entryToSync);
+                    throw err;
+                }
             }
 
             renderAllViews();
@@ -1810,6 +1911,18 @@ async function fetchP5mLogsFromCloud(force = false) {
                 document.getElementById('headerSubInfo').innerText = `Mode Administrator (${currentUser.name}) — Pelaporan P5M Semua PIC`;
                 document.getElementById('btnAdminVisualDownload').style.display = 'inline-flex';
                 document.getElementById('tabStatusBtn').style.display = 'inline-flex';
+            }
+
+            // Hydrate instan dari cache browser agar tabel & KPI langsung tampil tanpa menunggu cloud
+            const cachedP5m = readLocalCache(P5M_CACHE_KEY, CACHE_TTL_MS);
+            if (cachedP5m && cachedP5m.data.length > 0) {
+                const tombstones = getDeletedTombstones();
+                p5mLogs = cachedP5m.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+            }
+            const cachedMaster = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (cachedMaster && cachedMaster.data.length > 0) {
+                masterLogsCache = cachedMaster.data;
+                loadMasterDataConnections();
             }
 
             renderAllViews();
@@ -2062,9 +2175,10 @@ async function fetchP5mLogsFromCloud(force = false) {
 
             if (tabName !== 'slide' && autoSlideTimer) stopAutoPlaySlide();
             
-            // Tampilkan data yang ada dulu agar transisi cepat, lalu sinkronisasi cloud di latar belakang
+            // Tampilkan data yang ada dulu agar transisi instan.
+            // refreshP5mFromCloud(false) hanya memanggil Cloud jika cache sudah lewat TTL 60 detik.
             renderAllViews();
-            await refreshP5mFromCloud(false);
+            refreshP5mFromCloud(false);
         }
 
         function resetFilters() {
@@ -2822,20 +2936,48 @@ async function fetchP5mLogsFromCloud(force = false) {
 
         function openDownloadVisualModal() {
             if (currentUser.role !== 'ADMIN') return;
+
             const filtered = getFilteredLogs();
-            if (!filtered.length) return alert('Tidak ada data untuk didownload.');
+            if (filtered.length === 0) {
+                alert('Tidak ada data laporan P5M yang tersedia untuk didownload pada filter saat ini.');
+                return;
+            }
+
             selectDownloadFormat('PDF');
             document.getElementById('chkSelectAllCompanies').checked = true;
-            const counts = {};
-            getMergedPicListByCompany().forEach((_, comp) => { counts[comp] = 0; });
-            filtered.forEach(item => { const c = (item.company || 'LAINNYA').toUpperCase().trim(); counts[c] = (counts[c] || 0) + 1; });
-            document.getElementById('downloadCompanyChecklist').innerHTML = Object.keys(counts).map(comp => `
+
+            const companyCounts = {};
+            getMergedPicListByCompany().forEach((_, comp) => {
+                companyCounts[comp] = 0;
+            });
+            filtered.forEach(item => {
+                const c = (item.company || 'LAINNYA').toUpperCase().trim();
+                companyCounts[c] = (companyCounts[c] || 0) + 1;
+            });
+
+            const checklistEl = document.getElementById('downloadCompanyChecklist');
+            const companies = Object.keys(companyCounts);
+
+            checklistEl.innerHTML = companies.map(comp => `
                 <label class="company-check-row">
-                    <span><input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllCompaniesCheckbox()"> ${escapeHtml(comp)}</span>
-                    <span class="tab-count-pill">${counts[comp]} Laporan</span>
+                    <span style="display:flex; align-items:center; gap:9px; font-weight:700; color:var(--text-dark);">
+                        <input type="checkbox" class="dl-company-chk" value="${escapeHtml(comp)}" checked onchange="syncSelectAllCompaniesCheckbox()" style="accent-color:#059669; width:16px; height:16px;">
+                        ${escapeHtml(comp)}
+                    </span>
+                    <span class="tab-count-pill" style="background:#e2e8f0; color:#0f172a;">${companyCounts[comp]} Laporan</span>
                 </label>
             `).join('');
+
             openModal('downloadVisualModal');
+        }
+
+        function getSelectedDownloadFormat() {
+            const selected = Array.from(document.getElementsByName('dlFormatType')).find(r => r.checked);
+            return selected ? selected.value : 'PDF';
+        }
+
+        function getSelectedDownloadCompanies() {
+            return Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value);
         }
 
         function selectDownloadFormat(fmt) {
@@ -2855,43 +2997,241 @@ async function fetchP5mLogsFromCloud(force = false) {
         }
 
         async function executeVisualDownload() {
-            const fmt = Array.from(document.getElementsByName('dlFormatType')).find(r => r.checked)?.value || 'PDF';
-            const selectedCompanies = Array.from(document.querySelectorAll('.dl-company-chk:checked')).map(c => c.value);
-            if (!selectedCompanies.length) return alert('Pilih minimal 1 perusahaan.');
-            const records = getFilteredLogs().filter(item => selectedCompanies.includes((item.company || '').toUpperCase()));
-            if (!records.length) return alert('Tidak ada data.');
+            const formatType = getSelectedDownloadFormat();
+            const selectedCompanies = getSelectedDownloadCompanies();
 
-            if (fmt === 'PDF') {
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                doc.setFontSize(13);
-                doc.text(`LAPORAN PELAPORAN P5M (${selectedCompanies.join(', ')})`, 14, 18);
-                let y = 28;
-                records.forEach((item, i) => {
-                    doc.setFontSize(9);
-                    doc.text(`${i + 1}. ${item.id} | ${item.tanggal} | ${item.company} | ${item.status}`, 14, y);
-                    y += 7;
-                });
-                doc.save(`Pelaporan_P5M_${getTodayDateString()}.pdf`);
-            } else {
-                const rows = records.map((item, i) => ({
-                    No: i + 1,
-                    ID: item.id,
-                    Tanggal: item.tanggal,
-                    Jam: extractTimeFromItem(item) || '-',
-                    Perusahaan: item.company,
-                    PIC: item.namaPic || item.usernamePic,
-                    Pengawas: (item.pengawas || []).join(', '),
-                    Driver: (item.drivers || []).join(', '),
-                    Temuan: (item.temuanList || []).join(' | '),
-                    Status: item.status
-                }));
-                const ws = XLSX.utils.json_to_sheet(rows);
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'P5M');
-                XLSX.writeFile(wb, `Pelaporan_P5M_${getTodayDateString()}.xlsx`);
+            if (selectedCompanies.length === 0) {
+                alert('Pilih minimal 1 perusahaan terlebih dahulu!');
+                return;
             }
-            closeModal('downloadVisualModal');
+
+            const recordsToExport = getFilteredLogs().filter(item =>
+                selectedCompanies.includes((item.company || '').toUpperCase().trim())
+            );
+
+            if (recordsToExport.length === 0) {
+                alert('Tidak ada data laporan untuk perusahaan yang dipilih.');
+                return;
+            }
+
+            const btn = document.getElementById('btnExecuteDownload');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses...`;
+            }
+
+            try {
+                if (formatType === 'PDF') {
+                    await generateVisualPdfReport(recordsToExport, selectedCompanies);
+                } else {
+                    await generateVisualExcelReport(recordsToExport, selectedCompanies);
+                }
+                closeModal('downloadVisualModal');
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan saat membuat file download: ' + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        function getImageDimensions(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve({ width: img.naturalWidth || 4, height: img.naturalHeight || 3, ok: true });
+                img.onerror = () => resolve({ width: 4, height: 3, ok: false });
+                img.src = dataUrl;
+            });
+        }
+
+        async function generateVisualPdfReport(records, selectedCompanies) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 14;
+            const contentWidth = pageWidth - margin * 2;
+            let y = 16;
+
+            doc.setFillColor(6, 78, 59);
+            doc.rect(0, 0, pageWidth, 28, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text('LAPORAN PELAPORAN P5M ', margin, 12);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text(`Perusahaan: ${selectedCompanies.join(', ')}`, margin, 19);
+            doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')} | Total Laporan: ${records.length}`, margin, 24.5);
+
+            y = 35;
+            doc.setTextColor(15, 23, 42);
+
+            for (let idx = 0; idx < records.length; idx++) {
+                const item = records[idx];
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+                const temuanList = Array.isArray(item.temuanList) && item.temuanList.length > 0
+                    ? item.temuanList
+                    : (item.catatan ? [item.catatan] : []);
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const shiftSt = getItemShiftStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+
+                if (y > pageHeight - 55) {
+                    doc.addPage();
+                    y = 16;
+                }
+
+                doc.setFillColor(240, 253, 244);
+                doc.setDrawColor(16, 185, 129);
+                doc.roundedRect(margin, y, contentWidth, 8, 2, 2, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(6, 78, 59);
+                doc.text(`${idx + 1}. ${item.id} — ${item.company} (${item.tanggal} ${jamStr} | ${shiftSt} | ${item.status})`, margin + 3, y + 5.3);
+                y += 12;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(15, 23, 42);
+
+                const infoLines = [
+                    `Hari/Tanggal: ${item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal)} | Jam: ${jamStr} | Status Shift: ${shiftSt} | PIC: ${item.namaPic || item.usernamePic || '-'}`,
+                    `Nama Pengawas (${pngList.length}): ${pngList.join(', ') || '-'}`,
+                    `Nama Driver (${drvList.length}): ${drvList.join(', ') || '-'}`,
+                    `Catatan / Temuan (${temuanList.length}): ${temuanList.map((t, i) => `[${i + 1}] ${t}`).join(' ; ') || '-'}`
+                ];
+
+                infoLines.forEach(line => {
+                    const wrapped = doc.splitTextToSize(line, contentWidth - 4);
+                    if (y + wrapped.length * 4.5 > pageHeight - 16) {
+                        doc.addPage();
+                        y = 16;
+                    }
+                    doc.text(wrapped, margin + 2, y);
+                    y += wrapped.length * 4.5 + 1.5;
+                });
+
+                if (photos.length > 0) {
+                    const colCount = 2;
+                    const gap = 5;
+                    const cellW = (contentWidth - gap * (colCount - 1)) / colCount;
+                    const maxImgH = 44;
+
+                    let col = 0;
+                    let rowMaxH = 0;
+
+                    for (let pIdx = 0; pIdx < photos.length; pIdx++) {
+                        const dataUrl = photos[pIdx];
+                        const dim = await getImageDimensions(dataUrl);
+                        if (!dim.ok) continue;
+
+                        const ratio = dim.width / dim.height;
+                        let drawW = cellW;
+                        let drawH = drawW / ratio;
+                        if (drawH > maxImgH) {
+                            drawH = maxImgH;
+                            drawW = drawH * ratio;
+                        }
+
+                        if (col === 0 && y + maxImgH + 8 > pageHeight - 14) {
+                            doc.addPage();
+                            y = 16;
+                        }
+
+                        const xPos = margin + col * (cellW + gap);
+                        const fmt = dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+                        try {
+                            doc.addImage(dataUrl, fmt, xPos, y, drawW, drawH);
+                            rowMaxH = Math.max(rowMaxH, drawH);
+                        } catch (e) {}
+
+                        col++;
+                        if (col >= colCount) {
+                            col = 0;
+                            y += rowMaxH + 5;
+                            rowMaxH = 0;
+                        }
+                    }
+
+                    if (col > 0) {
+                        y += rowMaxH + 5;
+                    }
+                }
+
+                y += 4;
+            }
+
+            const fileCompanySlug = selectedCompanies.length === 1
+                ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_')
+                : 'Multi_Perusahaan';
+            doc.save(`Pelaporan_P5M_${fileCompanySlug}_${getTodayDateString()}.pdf`);
+        }
+
+        function persistExportedPhotoLabel(src, prefixName) {
+            if (typeof src === 'string' && src.startsWith('http')) return src;
+            try {
+                const key = `p5m_export_${prefixName}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+                localStorage.setItem(key, src);
+                return `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}#photo=${encodeURIComponent(key)}`;
+            } catch (e) {
+                return `Foto_Eviden_${prefixName} (Tersedia di Cloud / Aplikasi P5M)`;
+            }
+        }
+
+        async function generateVisualExcelReport(records, selectedCompanies) {
+            const rows = [];
+
+            records.forEach((item, idx) => {
+                const pngList = Array.isArray(item.pengawas) ? item.pengawas : [];
+                const drvList = Array.isArray(item.drivers) ? item.drivers : [];
+                const temuanList = Array.isArray(item.temuanList) && item.temuanList.length > 0
+                    ? item.temuanList
+                    : (item.catatan ? [item.catatan] : []);
+                const photos = Array.isArray(item.evidenPhotos) ? item.evidenPhotos : [];
+                const shiftSt = getItemShiftStatus(item);
+                const jamStr = extractTimeFromItem(item) || '-';
+
+                const photoLinks = photos.map((src, pIdx) =>
+                    persistExportedPhotoLabel(src, `${item.id}_Eviden_${pIdx + 1}`)
+                );
+
+                rows.push({
+                    'No': idx + 1,
+                    'ID Laporan': item.id || '-',
+                    'Tanggal Pengawasan': item.tanggal || '-',
+                    'Jam Kirim': jamStr,
+                    'Hari / Tanggal': item.hariTanggalLabel || formatHariTanggalIndo(item.tanggal),
+                    'Perusahaan': item.company || '-',
+                    'Nama PIC': item.namaPic || item.usernamePic || '-',
+                    'Status Waktu Shift': shiftSt,
+                    'Jumlah Pengawas': pngList.length,
+                    'Nama Pengawas': pngList.join(', ') || '-',
+                    'Jumlah Driver': drvList.length,
+                    'Nama Driver': drvList.join(', ') || '-',
+                    'Jumlah Catatan / Temuan': temuanList.length,
+                    'Catatan / Temuan': temuanList.map((t, i) => `${i + 1}. ${t}`).join(' | ') || '-',
+                    'Status Review': item.status || '-',
+                    'Catatan Admin': item.catatanAdmin || '-',
+                    'Jumlah Eviden': photos.length,
+                    'Link Foto Eviden': photoLinks.join(' ; ') || '-'
+                });
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Pelaporan P5M');
+
+            const fileCompanySlug = selectedCompanies.length === 1
+                ? selectedCompanies[0].replace(/[^A-Z0-9]+/gi, '_')
+                : 'Multi_Perusahaan';
+            XLSX.writeFile(workbook, `Pelaporan_P5M_${fileCompanySlug}_${getTodayDateString()}.xlsx`);
         }
 
         function openP5mDetailModal(id) {
