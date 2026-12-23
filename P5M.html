@@ -1635,14 +1635,17 @@
             return normalizeLogsPayload(json);
         }
 
-        async function fetchP5mLogsFromCloud(force = false) {
+async function fetchP5mLogsFromCloud(force = false) {
             if (pendingCloudFetchPromise && !force) {
                 return pendingCloudFetchPromise;
             }
             isCloudSyncing = true;
             pendingCloudFetchPromise = (async () => {
                 try {
-                    p5mLogs = await fetchSheetListFromCloud(CLOUD_SHEET_NAME);
+                    const freshData = await fetchSheetListFromCloud(CLOUD_SHEET_NAME);
+                    const tombstones = getDeletedTombstones();
+                    // Pastikan data yang sudah dihapus tidak pernah muncul kembali di tampilan
+                    p5mLogs = freshData.filter(item => item && !tombstones.has(String(item.id || '').trim()));
                     return true;
                 } catch (err) {
                     console.error('Cloud fetch error (P5M):', err);
@@ -1673,12 +1676,7 @@
             }, CLOUD_SHEET_NAME);
         }
 
-        async function deleteCloudLog(id) {
-            await cloudRequest({
-                action: 'delete',
-                id
-            }, CLOUD_SHEET_NAME);
-        }
+        
 
         async function refreshP5mFromCloud(showFeedback = false) {
             const btn = document.getElementById('btnRefreshP5m');
@@ -1723,12 +1721,67 @@
             }
         }
 
+        let deletingP5mIds = new Set();
+        // Menyimpan sementara ID yang sudah dihapus agar tidak muncul kembali karena cache/delay Apps Script
+        const DELETED_TOMBSTONE_KEY = 'p5m_deleted_ids_tombstone';
+
+        function getDeletedTombstones() {
+            try {
+                const raw = sessionStorage.getItem(DELETED_TOMBSTONE_KEY);
+                return new Set(raw ? JSON.parse(raw) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function addDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.add(String(id || '').trim());
+            try {
+                sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        }
+
+        function removeDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.delete(String(id || '').trim());
+            try {
+                sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        }
+
+        async function deleteCloudLog(id) {
+            const cleanId = String(id || '').trim();
+            const res = await cloudRequest({
+                action: 'delete',
+                id: cleanId,
+                recordId: cleanId
+            }, CLOUD_SHEET_NAME);
+            if (res && (res.success === false || res.ok === false || res.deleted === false)) {
+                throw new Error(res.message || res.error || 'Delete ditolak oleh Apps Script');
+            }
+            return res;
+        }
+
         async function saveAndRefresh(entryToSync = null, deletedId = null) {
             if (deletedId) {
-                await deleteCloudLog(deletedId);
+                const targetId = String(deletedId).trim();
+                await deleteCloudLog(targetId);
+                // Tandai ID sebagai terhapus & langsung hapus dari state lokal
+                addDeletedTombstone(targetId);
+                p5mLogs = p5mLogs.filter(x => String(x.id).trim() !== targetId);
+                // Beri jeda singkat agar Google Sheets selesai commit sebelum fetch ulang
+                await new Promise(resolve => setTimeout(resolve, 400));
                 await fetchP5mLogsFromCloud(true);
             } else if (entryToSync) {
+                const entryId = String(entryToSync.id || '').trim();
+                removeDeletedTombstone(entryId);
                 await upsertCloudLog(entryToSync);
+                // Update lokal seketika agar UI langsung responsif
+                const idx = p5mLogs.findIndex(x => String(x.id).trim() === entryId);
+                if (idx >= 0) p5mLogs[idx] = entryToSync;
+                else p5mLogs.unshift(entryToSync);
+                // Fetch ulang dari cloud untuk memastikan sinkron
                 await fetchP5mLogsFromCloud(true);
             }
 
@@ -1761,6 +1814,17 @@
 
             renderAllViews();
             await refreshP5mFromCloud(false);
+        });
+
+        // Otomatis tarik data terbaru dari Cloud setiap kali halaman/tab kembali aktif
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                refreshP5mFromCloud(false);
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            refreshP5mFromCloud(false);
         });
 
         function resolvePicCompanyFromMasterData() {
@@ -1983,7 +2047,7 @@
             return (!isValid || list.length === 0) ? null : list;
         }
 
-        function switchTab(tabName) {
+        async function switchTab(tabName) {
             document.getElementById('tabDashboardBtn').classList.toggle('active', tabName === 'dashboard');
             document.getElementById('tabSlideBtn').classList.toggle('active', tabName === 'slide');
             document.getElementById('tabLogBtn').classList.toggle('active', tabName === 'log');
@@ -1997,7 +2061,10 @@
             if (secStatus) secStatus.style.display = tabName === 'status' ? 'block' : 'none';
 
             if (tabName !== 'slide' && autoSlideTimer) stopAutoPlaySlide();
+            
+            // Tampilkan data yang ada dulu agar transisi cepat, lalu sinkronisasi cloud di latar belakang
             renderAllViews();
+            await refreshP5mFromCloud(false);
         }
 
         function resetFilters() {
@@ -2265,16 +2332,33 @@
         }
 
         async function deleteP5mRecord(id) {
-            const target = p5mLogs.find(x => x.id === id);
-            if (!target || target.status === 'APPROVED') return;
+            const targetId = String(id || '').trim();
+            if (!targetId || deletingP5mIds.has(targetId)) return;
+
+            const target = p5mLogs.find(x => String(x.id).trim() === targetId);
+            if (!target) {
+                await fetchP5mLogsFromCloud(true);
+                renderAllViews();
+                return;
+            }
+            if (target.status === 'APPROVED') {
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Tidak Dapat Dihapus',
+                    message: 'Laporan yang sudah APPROVED tidak boleh dihapus.'
+                });
+                return;
+            }
             if (!confirm(`Hapus laporan Pelaporan P5M (${target.id})?`)) return;
 
+            deletingP5mIds.add(targetId);
+            renderAllViews();
             try {
-                await saveAndRefresh(null, id);
+                await saveAndRefresh(null, targetId);
                 showSubmitNotificationModal({
                     success: true,
                     title: 'Laporan Dihapus',
-                    message: `Laporan ${id} berhasil dihapus dari Cloud.`,
+                    message: `Laporan ${target.id} berhasil dihapus dari Cloud.`,
                     details: {
                         id: target.id,
                         company: target.company,
@@ -2286,7 +2370,14 @@
                 });
             } catch (err) {
                 console.error('Cloud delete failed:', err);
-                alert('Gagal menghapus data dari cloud.');
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Menghapus',
+                    message: err.message || 'Gagal menghapus data dari cloud. Cek action "delete" di Google Apps Script.'
+                });
+            } finally {
+                deletingP5mIds.delete(targetId);
+                renderAllViews();
             }
         }
 
@@ -2373,9 +2464,10 @@
             }
             let buttons = `<button type="button" class="btn-table btn-detail" onclick="openP5mDetailModal('${item.id}')"><i class="fa-solid fa-eye"></i> Detail</button>`;
             if (currentUser.role === 'PIC') {
+                const isDeleting = deletingP5mIds.has(String(item.id).trim());
                 buttons += `
-                    <button type="button" class="btn-table btn-edit" onclick="triggerEditP5m('${item.id}')"><i class="fa-solid fa-pen"></i> Ubah</button>
-                    <button type="button" class="btn-table btn-delete" onclick="deleteP5mRecord('${item.id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                    <button type="button" class="btn-table btn-edit" ${isDeleting ? 'disabled' : ''} onclick="triggerEditP5m('${item.id}')"><i class="fa-solid fa-pen"></i> Ubah</button>
+                    <button type="button" class="btn-table btn-delete" ${isDeleting ? 'disabled' : ''} onclick="deleteP5mRecord('${item.id}')"><i class="fa-solid ${isDeleting ? 'fa-spinner fa-spin' : 'fa-trash'}"></i> ${isDeleting ? 'Menghapus...' : 'Delete'}</button>
                 `;
             } else if (currentUser.role === 'ADMIN') {
                 buttons += `
