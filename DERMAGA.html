@@ -1287,8 +1287,9 @@
                 <select id="filterCompany" class="filter-control" onchange="renderAllViews()">
                     <option value="ALL">-- Semua Perusahaan --</option>
                     <option value="PT MAJAU INTI JAYA">PT MAJAU INTI JAYA</option>
+                    <option value="PT PAMAPERSADA NUSANTARA">PT PAMAPERSADA NUSANTARA</option>
+                    <option value="PT HUTAN RINDANG BANUA">PT HUTAN RINDANG BANUA</option>
                     <option value="PT UNGGUL JAYA BERKAH">PT UNGGUL JAYA BERKAH</option>
-                    <option value="PT PAMA PERSADA NUSANTARA">PT PAMA PERSADA NUSANTARA</option>
                 </select>
             </div>
 
@@ -1448,7 +1449,6 @@
                         Monitoring Kelengkapan Laporan Weekly Dermaga Perusahaan
                     </h3>
                     <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
-                        Skema Weekly: OK (&le; Rabu 17:00), LATE (KUNING) (Rabu &gt; 17:00 - 23:59), LATE MERAH (Kamis - Minggu), N/A (Lewat Minggu 23:59)
                     </p>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1469,7 +1469,7 @@
                         <tr>
                             <th style="width:60px;">NO</th>
                             <th>NAMA PERUSAHAAN</th>
-                            <th>PIC TERDAFTAR</th>
+                            <th>LAST UPLOAD BY</th>
                             <th>JUMLAH LAPORAN</th>
                             <th>WAKTU PELAPORAN TERAKHIR</th>
                             <th>STATUS WEEKLY</th>
@@ -1770,12 +1770,66 @@
             '10. Motoris memiliki lisensi/kewenangan & memakai APD lengkap'
         ];
 
-        // DAFTAR PERUSAHAAN & PIC TERDAFTAR UNTUK MONITORING KELENGKAPAN PELAPORAN WEEKLY
-        const REGISTERED_COMPANIES = [
-            { company: 'PT MAJAU INTI JAYA', pic: 'Adil Mursidi Goran (ODJ39)' },
-            { company: 'PT UNGGUL JAYA BERKAH', pic: 'Muliyana (12345)' },
-            { company: 'PT PAMA PERSADA NUSANTARA', pic: 'Abdul (67890)' }
+        const REGISTERED_PIC_USERS = [
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Eka Arum Saputro', username: '7OJ32' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Adityasrizki Pratama', username: 'DV9PH' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Ageng Buwana', username: 'ECQ6I' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Diyo Darma Pratama', username: 'MMR5K' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mohrial', username: 'VJ3YM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Risky Triwiditya Kusuma', username: '3Q6ZP' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Arief Widiyanto', username: '4811J' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Mochamad Dimas Firdaus', username: 'NSLLM' },
+            { role: 'PIC', company: 'PT PAMAPERSADA NUSANTARA', name: 'Samsul Khairi', username: 'QXV1L' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Abdul Wahid', username: 'J5Q6N' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Aprilyanda Ary Widyanto', username: '2E3BL' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Syahru Ramadana', username: 'A2UEU' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Joshua Geraldi Simanungkalit', username: '09UOI' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Supriadi', username: 'R45TO' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Cornelius', username: '664YX' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Vega Grace Leo Mangngi', username: '84529' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Pipin Purjiono', username: 'M04JS' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Michael Novrica Stevie Pajow', username: '3S4K3' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Hilarius Grahadi Brianto', username: 'RJPXA' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Ricky Ahmad Jalary', username: 'SS0J8' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Beni Eko Susanto', username: 'W9PSW' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Erni Julianti', username: 'DLSCZ' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Muhammad Supriansyah', username: 'FCPB6' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Diaz Alvinof', username: '3FMG1' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Resky Juli Saputra', username: 'CC639' },
+            { role: 'PIC', company: 'PT HUTAN RINDANG BANUA', name: 'Handoko Susilo', username: 'OTRRI' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Khurnianto', username: 'THJ86' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Syaharuddin', username: 'KVVLO' },
+            { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Suyadi', username: 'JB24I' }
         ];
+
+        function getMergedPicListByCompany() {
+            const sourceUsers = (() => {
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.getUserDatabase === 'function') {
+                        const parentUsers = window.parent.getUserDatabase().filter(u => u && u.role === 'PIC');
+                        if (parentUsers.length > 0) return parentUsers;
+                    }
+                } catch (e) {}
+                return REGISTERED_PIC_USERS;
+            })();
+
+            const grouped = new Map();
+            sourceUsers.forEach(u => {
+                const comp = (u.company || '').toUpperCase().trim();
+                if (!comp) return;
+                if (!grouped.has(comp)) grouped.set(comp, []);
+                const label = `${u.name} (${u.username})`;
+                if (!grouped.get(comp).includes(label)) grouped.get(comp).push(label);
+            });
+            return grouped;
+        }
+
+        const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).map(([company, pics]) => ({
+            company,
+            pic: pics.join(', '),
+            picCount: pics.length
+        }));
 
         // RESOLVE SESI USER AKTIF (SELARAS DENGAN DATA.HTML)
         function resolveSessionUser() {
@@ -3121,33 +3175,67 @@
             const fComp = document.getElementById('filterCompany').value;
             const fReportStatus = document.getElementById('filterCompanyReportStatus').value;
 
+            const groupedPics = getMergedPicListByCompany();
             const companyMap = new Map();
-            REGISTERED_COMPANIES.forEach(c => {
-                companyMap.set(c.company.toUpperCase(), {
-                    company: c.company.toUpperCase(),
-                    pic: c.pic
+
+            groupedPics.forEach((picLabels, compKey) => {
+                companyMap.set(compKey, {
+                    company: compKey,
+                    pics: [...picLabels],
+                    pic: `${picLabels.length} PIC: ${picLabels.join(', ')}`
                 });
             });
-            dermagaLogs.forEach(log => {
-                const key = (log.company || '').toUpperCase();
+
+            REGISTERED_COMPANIES.forEach(c => {
+                const key = (c.company || '').toUpperCase().trim();
                 if (key && !companyMap.has(key)) {
-                    companyMap.set(key, {
-                        company: key,
-                        pic: `${log.namaPic || log.usernamePic || '-'}`
-                    });
+                    companyMap.set(key, { company: key, pics: [c.pic], pic: c.pic });
                 }
             });
 
+            dermagaLogs.forEach(log => {
+                const key = (log.company || '').toUpperCase().trim();
+                if (!key) return;
+                const logPic = log.namaPic ? `${log.namaPic}${log.usernamePic ? ` (${log.usernamePic})` : ''}` : (log.usernamePic || '');
+                if (!companyMap.has(key)) {
+                    companyMap.set(key, { company: key, pics: logPic ? [logPic] : [], pic: logPic || '-' });
+                } else if (logPic) {
+                    const existing = companyMap.get(key);
+                    if (!existing.pics.includes(logPic)) {
+                        existing.pics.push(logPic);
+                        existing.pic = `${existing.pics.length} PIC: ${existing.pics.join(', ')}`;
+                    }
+                }
+            });
+
+            const getLogTimestampMs = (log) => {
+                const isoCandidates = [log.submittedAt, log.updatedAt, log.createdAt];
+                for (const raw of isoCandidates) {
+                    if (!raw) continue;
+                    const parsed = Date.parse(raw);
+                    if (!isNaN(parsed)) return parsed;
+                }
+                const datePart = (log.tanggal || '').slice(0, 10);
+                const timePart = (log.jamPelaporan || '00:00').slice(0, 5);
+                const fallback = Date.parse(`${datePart}T${timePart}:00`);
+                return isNaN(fallback) ? 0 : fallback;
+            };
+
             let rows = Array.from(companyMap.values()).map(item => {
-                const matchingLogs = dermagaLogs.filter(l => {
-                    if ((l.company || '').toUpperCase() !== item.company) return false;
-                    if (fDateStart && (l.tanggal || '') < fDateStart) return false;
-                    if (fDateEnd && (l.tanggal || '') > fDateEnd) return false;
-                    return true;
-                });
+                const matchingLogs = dermagaLogs
+                    .filter(l => {
+                        if ((l.company || '').toUpperCase() !== item.company) return false;
+                        if (fDateStart && (l.tanggal || '') < fDateStart) return false;
+                        if (fDateEnd && (l.tanggal || '') > fDateEnd) return false;
+                        return true;
+                    })
+                    .sort((a, b) => getLogTimestampMs(b) - getLogTimestampMs(a));
 
                 const hasReported = matchingLogs.length > 0;
                 const latest = hasReported ? matchingLogs[0] : null;
+                const lastUploader = latest
+                    ? `${latest.namaPic || latest.usernamePic || '-'}${latest.usernamePic && latest.namaPic ? ` (${latest.usernamePic})` : ''}`
+                    : '-';
                 const latestReport = latest
                     ? `${latest.hariTanggalLabel || formatHariTanggalIndo(latest.tanggal)} • Pukul ${latest.jamPelaporan || '-'} WITA (${latest.weekLabel || getWeekInfoFromDate(latest.tanggal).label})`
                     : '-';
@@ -3158,13 +3246,13 @@
 
                 return {
                     ...item,
+                    lastUploader,
                     count: matchingLogs.length,
                     latestReport,
                     hasReported,
                     weeklyStatus
                 };
             });
-
             if (fComp && fComp !== 'ALL') {
                 rows = rows.filter(r => r.company === fComp.toUpperCase());
             }
@@ -3192,7 +3280,7 @@
                 <tr>
                     <td><strong>${idx + 1}</strong></td>
                     <td><strong>${escapeHtml(r.company)}</strong></td>
-                    <td>${escapeHtml(r.pic)}</td>
+                    <td>${r.hasReported ? `<strong>${escapeHtml(r.lastUploader)}</strong>` : `<span style="color:var(--text-muted);">-</span>`}</td>
                     <td><strong>${r.count}</strong> Laporan</td>
                     <td>${escapeHtml(r.latestReport)}</td>
                     <td>${buildWeeklyStatusBadge(r.weeklyStatus)}</td>
@@ -3412,8 +3500,11 @@
             document.getElementById('chkSelectAllCompanies').checked = true;
 
             const companyCounts = {};
+            getMergedPicListByCompany().forEach((_, comp) => {
+                companyCounts[comp] = 0;
+            });
             filtered.forEach(item => {
-                const c = (item.company || item.site || 'LAINNYA').toUpperCase();
+                const c = (item.company || item.site || 'LAINNYA').toUpperCase().trim();
                 companyCounts[c] = (companyCounts[c] || 0) + 1;
             });
 
