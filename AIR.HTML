@@ -119,6 +119,39 @@
             transform: translateY(-2px);
         }
 
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-refresh {
+            padding: 12px 18px;
+            border: 1.5px solid #10b981;
+            border-radius: var(--radius-md);
+            background: #ecfdf5;
+            color: var(--primary-dark);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-refresh:hover:not(:disabled) {
+            background: #d1fae5;
+            transform: translateY(-2px);
+        }
+
+        .btn-refresh:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
         .btn-secondary {
             padding: 10px 16px;
             border: 1.5px solid #cbd5e1;
@@ -702,7 +735,8 @@
         }
 
         #submitResultModal {
-            z-index: 1850 !important;
+            z-index: 99999 !important;
+            background: rgba(15, 23, 42, 0.72);
         }
 
         .modal-card {
@@ -1106,9 +1140,14 @@
             </div>
         </div>
 
-        <button type="button" class="btn-action" id="btnOpenAirWizard" style="display:none;" onclick="openAirWizardModal()">
-            <i class="fa-solid fa-plus-circle"></i> INPUT DATA
-        </button>
+        <div class="header-actions">
+            <button type="button" class="btn-refresh" id="btnRefreshAir" onclick="refreshAirFromCloud(true)">
+                <i class="fa-solid fa-rotate" id="iconRefreshAir"></i> REFRESH
+            </button>
+            <button type="button" class="btn-action" id="btnOpenAirWizard" style="display:none;" onclick="openAirWizardModal()">
+                <i class="fa-solid fa-plus-circle"></i> INPUT DATA
+            </button>
+        </div>
     </div>
 
     <!-- SUB MENU TABS -->
@@ -1610,6 +1649,78 @@
         const CLOUD_SHEET_NAME = 'AIR_DATA';
         const CLOUD_MASTER_SHEET_NAME = 'MASTER_DATA';
 
+        const CACHE_TTL_MS = 60 * 1000;
+        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000;
+        const AIR_CACHE_KEY = 'betrnang_air_cache_v1';
+        const MASTER_CACHE_KEY = 'betrnang_master_cache_v1';
+        const OUTBOX_QUEUE_KEY = 'betrnang_air_outbox_v1';
+        const DELETED_TOMBSTONE_KEY = 'air_deleted_ids_tombstone';
+        let isFlushingOutbox = false;
+
+        function readLocalCache(key, ttlMs) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.data)) return null;
+                return { data: parsed.data, ts: parsed.ts || 0, isFresh: (Date.now() - (parsed.ts || 0)) < ttlMs };
+            } catch (e) { return null; }
+        }
+
+        function writeLocalCache(key, data) {
+            try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+        }
+
+        function getOutboxQueue() {
+            try { return JSON.parse(localStorage.getItem(OUTBOX_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+        }
+
+        function saveOutboxQueue(list) {
+            try { localStorage.setItem(OUTBOX_QUEUE_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function enqueueOutboxUpsert(entry) {
+            const queue = getOutboxQueue().filter(item => String(item.id) !== String(entry.id));
+            queue.push({ id: String(entry.id), action: 'upsert', record: entry, queuedAt: Date.now() });
+            saveOutboxQueue(queue);
+        }
+
+        async function flushOutboxQueue() {
+            if (isFlushingOutbox) return;
+            const queue = getOutboxQueue();
+            if (!queue.length) return;
+            isFlushingOutbox = true;
+            try {
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await cloudRequest({ action: 'upsert', id: item.id, record: item.record }, CLOUD_SHEET_NAME);
+                    } catch (err) {
+                        remaining.push(item);
+                    }
+                }
+                saveOutboxQueue(remaining);
+            } finally {
+                isFlushingOutbox = false;
+            }
+        }
+
+        function getDeletedTombstones() {
+            try { return new Set(JSON.parse(sessionStorage.getItem(DELETED_TOMBSTONE_KEY) || '[]')); } catch (e) { return new Set(); }
+        }
+
+        function addDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.add(String(id || '').trim());
+            try { sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+        }
+
+        function removeDeletedTombstone(id) {
+            const set = getDeletedTombstones();
+            set.delete(String(id || '').trim());
+            try { sessionStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+        }
+
         function resolveSessionUser() {
             const defaultUser = { role: 'PIC', company: 'PT MAJAU INTI JAYA', name: 'Adil Mursidi Goran', username: 'ODJ39' };
             try {
@@ -1711,6 +1822,8 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
         let airLogs = [];
         let masterLogsCache = [];
         let isCloudSyncing = false;
+        let pendingCloudFetchPromise = null;
+        let deletingAirIds = new Set();
 
         let registeredPengawasRecords = [];
         let registeredPengawasNames = [];
@@ -1742,47 +1855,120 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
             return text ? JSON.parse(text) : {};
         }
 
-        async function fetchAirLogsFromCloud() {
-            if (isCloudSyncing) return;
-            isCloudSyncing = true;
-            try {
-                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
-                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const json = await response.json();
-                airLogs = normalizeLogsPayload(json);
-            } catch (err) {
-                console.error('Cloud fetch error:', err);
-            } finally {
-                isCloudSyncing = false;
-            }
+        function normalizeCompanyName(name) {
+            return String(name || '')
+                .toUpperCase()
+                .replace(/\s+/g, ' ')
+                .replace('PAMAPERSADA', 'PAMA PERSADA')
+                .trim();
         }
 
-        async function fetchMasterLogsFromCloud() {
+        async function fetchAirLogsFromCloud(force = false) {
+            const cached = readLocalCache(AIR_CACHE_KEY, CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                const tombstones = getDeletedTombstones();
+                airLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                return true;
+            }
+            if (pendingCloudFetchPromise && !force) return pendingCloudFetchPromise;
+
+            isCloudSyncing = true;
+            pendingCloudFetchPromise = (async () => {
+                try {
+                    await flushOutboxQueue();
+                    const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                    const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const json = await response.json();
+                    if (json && json.ok === false) throw new Error(json.error || 'Failed to load AIR_DATA');
+                    const freshData = normalizeLogsPayload(json);
+                    const tombstones = getDeletedTombstones();
+                    airLogs = freshData.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    writeLocalCache(AIR_CACHE_KEY, airLogs);
+                    return true;
+                } catch (err) {
+                    console.error('Cloud fetch error:', err);
+                    if (cached && cached.data.length > 0 && airLogs.length === 0) {
+                        const tombstones = getDeletedTombstones();
+                        airLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    }
+                    return false;
+                } finally {
+                    isCloudSyncing = false;
+                    pendingCloudFetchPromise = null;
+                }
+            })();
+            return pendingCloudFetchPromise;
+        }
+
+        async function fetchMasterLogsFromCloud(force = false) {
+            const cached = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                masterLogsCache = cached.data;
+                return true;
+            }
             try {
                 const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_MASTER_SHEET_NAME)}&action=list&_t=${Date.now()}`;
                 const response = await fetch(url, { method: 'GET', cache: 'no-store' });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const json = await response.json();
+                if (json && json.ok === false) throw new Error(json.error || 'Failed to load MASTER_DATA');
                 masterLogsCache = normalizeLogsPayload(json);
+                writeLocalCache(MASTER_CACHE_KEY, masterLogsCache);
+                return true;
             } catch (err) {
                 console.error('Cloud master fetch error:', err);
+                if (cached && cached.data.length > 0) masterLogsCache = cached.data;
+                return false;
             }
         }
 
         async function upsertCloudLog(entry) {
-            await cloudRequest({
-                action: 'upsert',
-                id: entry.id,
-                record: entry
-            }, CLOUD_SHEET_NAME);
+            await cloudRequest({ action: 'upsert', id: entry.id, record: entry }, CLOUD_SHEET_NAME);
         }
 
         async function deleteCloudLog(id) {
-            await cloudRequest({
-                action: 'delete',
-                id: id
-            }, CLOUD_SHEET_NAME);
+            const cleanId = String(id || '').trim();
+            const res = await cloudRequest({ action: 'delete', id: cleanId, recordId: cleanId }, CLOUD_SHEET_NAME);
+            if (res && (res.success === false || res.ok === false || res.deleted === false)) {
+                throw new Error(res.message || res.error || 'Delete ditolak oleh Apps Script');
+            }
+            return res;
+        }
+
+        async function refreshAirFromCloud(showFeedback = false) {
+            const btn = document.getElementById('btnRefreshAir');
+            const icon = document.getElementById('iconRefreshAir');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('fa-spin');
+            try {
+                const [okAir, okMaster] = await Promise.all([
+                    fetchAirLogsFromCloud(showFeedback),
+                    fetchMasterLogsFromCloud(showFeedback)
+                ]);
+                if (okMaster) loadMasterDataConnections();
+                renderAllViews();
+                if (showFeedback) {
+                    showSubmitNotificationModal({
+                        success: okAir && okMaster,
+                        title: (okAir && okMaster) ? 'Refresh Berhasil' : 'Refresh Sebagian / Gagal',
+                        message: (okAir && okMaster)
+                            ? 'Data AIR_DATA dan MASTER_DATA berhasil disinkronkan ulang dari Cloud.'
+                            : 'Sebagian atau seluruh data cloud gagal dimuat.',
+                        details: {
+                            id: 'SYNC-CLOUD',
+                            company: resolvePicCompanyFromMasterData(),
+                            pic: currentUser.name || currentUser.username,
+                            date: getTodayDateString(),
+                            time: getCurrentTimeHHMM(),
+                            shiftStatus: getCompanyShiftStatusForDate(resolvePicCompanyFromMasterData(), getTodayDateString()).status
+                        }
+                    });
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+                if (btn) btn.disabled = false;
+            }
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -1801,14 +1987,25 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
                 document.getElementById('tabStatusBtn').style.display = 'inline-flex';
             }
 
+            const cachedAir = readLocalCache(AIR_CACHE_KEY, CACHE_TTL_MS);
+            if (cachedAir && cachedAir.data.length > 0) {
+                const tombstones = getDeletedTombstones();
+                airLogs = cachedAir.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+            }
+            const cachedMaster = readLocalCache(MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (cachedMaster && cachedMaster.data.length > 0) {
+                masterLogsCache = cachedMaster.data;
+                loadMasterDataConnections();
+            }
+
             renderAllViews();
-            await Promise.all([
-                fetchMasterLogsFromCloud(),
-                fetchAirLogsFromCloud()
-            ]);
-            loadMasterDataConnections();
-            renderAllViews();
+            await refreshAirFromCloud(false);
         });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') refreshAirFromCloud(false);
+        });
+        window.addEventListener('focus', () => refreshAirFromCloud(false));
 
         function getMasterLogsFromDataHtml() {
             return Array.isArray(masterLogsCache) ? masterLogsCache : [];
@@ -2331,6 +2528,7 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
         }
 
         async function saveAndRefresh(entryToSync, actionType = 'upsert') {
+            let syncOk = true;
             if (entryToSync) {
                 try {
                     if (actionType === 'delete') {
@@ -2340,6 +2538,7 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
                     }
                     await fetchAirLogsFromCloud();
                 } catch (err) {
+                    syncOk = false;
                     console.error('Cloud sync failed:', err);
                     alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
                 }
@@ -2350,9 +2549,10 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
                     if (typeof window.parent.refreshMonitoringViewsFromExternal === 'function') {
                         window.parent.refreshMonitoringViewsFromExternal();
                     }
-                    window.parent.postMessage({ type: 'REFRESH_MONITORING' }, '*');
+                    window.parent.postMessage({ type: 'REFRESH_MONITORING', module: 'AIR', status: syncOk ? 'SYNCED' : 'FAILED' }, '*');
                 }
             } catch (e) {}
+            return syncOk;
         }
 
         async function handleAirFormSubmit(e) {
@@ -2529,7 +2729,21 @@ const REGISTERED_COMPANIES = Array.from(getMergedPicListByCompany().entries()).m
                 airLogs.unshift(savedRecord);
             }
 
-            await saveAndRefresh(savedRecord, 'upsert');
+            const submitBtn = document.getElementById('btnSubmitAirForm');
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...`;
+            }
+
+            try {
+                await saveAndRefresh(savedRecord, 'upsert');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            }
 
             closeModal('airWizardModal');
             switchTab('dashboard');
@@ -2968,7 +3182,7 @@ const getLogTimestampMs = (log) => {
     const timePart = extractTimeFromItem(log) || '00:00';
     const fallback = Date.parse(`${datePart}T${timePart}:00`);
     return isNaN(fallback) ? 0 : fallback;
-};;
+};
 
             let rows = Array.from(companyMap.values()).map(item => {
     const matchingLogs = airLogs
