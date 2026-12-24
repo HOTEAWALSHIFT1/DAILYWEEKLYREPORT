@@ -1866,9 +1866,69 @@
             'Driver kedapatan menggunakan handphone saat unit berhenti sementara / antre loading tanpa izin'
         ];
 
+        const CACHE_TTL_MS = 60 * 1000;
+        const MASTER_CACHE_TTL_MS = 5 * 60 * 1000;
+        const BOX_CACHE_KEY = 'betrnang_box_cache_v1';
+        const BOX_MASTER_CACHE_KEY = 'betrnang_box_master_cache_v1';
+        const BOX_OUTBOX_QUEUE_KEY = 'betrnang_box_outbox_v1';
+        const BOX_DELETED_TOMBSTONE_KEY = 'box_deleted_ids_tombstone';
+        let isFlushingBoxOutbox = false;
+        let pendingBoxFetchPromise = null;
+        let deletingBoxIds = new Set();
+
         let boxLogs = [];
         let masterLogsCache = [];
         let isCloudSyncing = false;
+
+        function readLocalCache(key, ttlMs) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.data)) return null;
+                return { data: parsed.data, ts: parsed.ts || 0, isFresh: (Date.now() - (parsed.ts || 0)) < ttlMs };
+            } catch (e) { return null; }
+        }
+
+        function writeLocalCache(key, data) {
+            try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+        }
+
+        function getBoxOutboxQueue() {
+            try {
+                const raw = localStorage.getItem(BOX_OUTBOX_QUEUE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function saveBoxOutboxQueue(list) {
+            try { localStorage.setItem(BOX_OUTBOX_QUEUE_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function enqueueBoxOutboxUpsert(entry) {
+            const queue = getBoxOutboxQueue().filter(item => String(item.id) !== String(entry.id));
+            queue.push({ id: String(entry.id), action: 'upsert', record: entry, queuedAt: Date.now() });
+            saveBoxOutboxQueue(queue);
+        }
+
+        function getBoxDeletedTombstones() {
+            try {
+                const raw = sessionStorage.getItem(BOX_DELETED_TOMBSTONE_KEY);
+                return new Set(raw ? JSON.parse(raw) : []);
+            } catch (e) { return new Set(); }
+        }
+
+        function addBoxDeletedTombstone(id) {
+            const set = getBoxDeletedTombstones();
+            set.add(String(id || '').trim());
+            try { sessionStorage.setItem(BOX_DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+        }
+
+        function removeBoxDeletedTombstone(id) {
+            const set = getBoxDeletedTombstones();
+            set.delete(String(id || '').trim());
+            try { sessionStorage.setItem(BOX_DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+        }
 
         let registeredPengawasRecords = [];
         let registeredPengawasNames = [];
@@ -1900,40 +1960,94 @@
             return text ? JSON.parse(text) : {};
         }
 
-        async function fetchBoxLogsFromCloud() {
-            if (isCloudSyncing) return;
-            isCloudSyncing = true;
+        async function flushBoxOutboxQueue() {
+            if (isFlushingBoxOutbox) return;
+            const queue = getBoxOutboxQueue();
+            if (!queue.length) return;
+            isFlushingBoxOutbox = true;
             try {
-                const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
-                const response = await fetch(url, { method: 'GET', cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const json = await response.json();
-                boxLogs = normalizeLogsPayload(json);
-            } catch (err) {
-                console.error('Cloud fetch error (BOX_HP):', err);
-            } finally {
-                isCloudSyncing = false;
-            }
+                const remaining = [];
+                for (const item of queue) {
+                    try {
+                        await cloudRequest({ action: 'upsert', id: item.id, record: item.record }, CLOUD_SHEET_NAME);
+                    } catch (err) { remaining.push(item); }
+                }
+                saveBoxOutboxQueue(remaining);
+            } finally { isFlushingBoxOutbox = false; }
         }
 
-        async function fetchMasterLogsFromCloud() {
+        async function fetchBoxLogsFromCloud(force = false) {
+            const cached = readLocalCache(BOX_CACHE_KEY, CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                const tombstones = getBoxDeletedTombstones();
+                boxLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                return true;
+            }
+            if (pendingBoxFetchPromise && !force) return pendingBoxFetchPromise;
+            isCloudSyncing = true;
+            pendingBoxFetchPromise = (async () => {
+                try {
+                    await flushBoxOutboxQueue();
+                    const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_SHEET_NAME)}&action=list&_t=${Date.now()}`;
+                    const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const json = await response.json();
+                    const freshData = normalizeLogsPayload(json);
+                    const tombstones = getBoxDeletedTombstones();
+                    boxLogs = freshData.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    writeLocalCache(BOX_CACHE_KEY, boxLogs);
+                    return true;
+                } catch (err) {
+                    console.error('Cloud fetch error (BOX_HP):', err);
+                    if (cached && cached.data.length > 0 && boxLogs.length === 0) {
+                        const tombstones = getBoxDeletedTombstones();
+                        boxLogs = cached.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+                    }
+                    return false;
+                } finally {
+                    isCloudSyncing = false;
+                    pendingBoxFetchPromise = null;
+                }
+            })();
+            return pendingBoxFetchPromise;
+        }
+
+        async function fetchMasterLogsFromCloud(force = false) {
+            const cached = readLocalCache(BOX_MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (!force && cached && cached.isFresh) {
+                masterLogsCache = cached.data;
+                return true;
+            }
             try {
                 const url = `${CLOUD_API_URL}?sheet=${encodeURIComponent(CLOUD_MASTER_SHEET_NAME)}&action=list&_t=${Date.now()}`;
                 const response = await fetch(url, { method: 'GET', cache: 'no-store' });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const json = await response.json();
                 masterLogsCache = normalizeLogsPayload(json);
+                writeLocalCache(BOX_MASTER_CACHE_KEY, masterLogsCache);
+                return true;
             } catch (err) {
                 console.error('Cloud fetch error (MASTER_DATA):', err);
+                if (cached && cached.data.length > 0) masterLogsCache = cached.data;
+                return false;
             }
         }
 
         async function upsertCloudLog(entry) {
-            await cloudRequest({
-                action: 'upsert',
-                id: entry.id,
-                record: entry
-            }, CLOUD_SHEET_NAME);
+            const res = await cloudRequest({ action: 'upsert', id: entry.id, record: entry }, CLOUD_SHEET_NAME);
+            if (res && (res.success === false || res.ok === false)) {
+                throw new Error(res.message || res.error || 'Upsert ditolak oleh Apps Script');
+            }
+            return res;
+        }
+
+        async function deleteCloudLog(id) {
+            const cleanId = String(id || '').trim();
+            const res = await cloudRequest({ action: 'delete', id: cleanId, recordId: cleanId }, CLOUD_SHEET_NAME);
+            if (res && (res.success === false || res.ok === false || res.deleted === false)) {
+                throw new Error(res.message || res.error || 'Delete ditolak oleh Apps Script');
+            }
+            return res;
         }
 
         async function deleteCloudLog(id) {
@@ -1959,8 +2073,19 @@
                 document.getElementById('tabStatusBtn').style.display = 'inline-flex';
             }
 
+            const cachedBox = readLocalCache(BOX_CACHE_KEY, CACHE_TTL_MS);
+            if (cachedBox && cachedBox.data.length > 0) {
+                const tombstones = getBoxDeletedTombstones();
+                boxLogs = cachedBox.data.filter(item => item && !tombstones.has(String(item.id || '').trim()));
+            }
+            const cachedMaster = readLocalCache(BOX_MASTER_CACHE_KEY, MASTER_CACHE_TTL_MS);
+            if (cachedMaster && cachedMaster.data.length > 0) {
+                masterLogsCache = cachedMaster.data;
+                loadMasterDataConnections();
+            }
+
             renderAllViews();
-            await Promise.all([fetchMasterLogsFromCloud(), fetchBoxLogsFromCloud()]);
+            await Promise.all([fetchMasterLogsFromCloud(false), fetchBoxLogsFromCloud(false)]);
             if (currentUser.role === 'PIC') {
                 const resolvedComp = resolvePicCompanyFromMasterData();
                 document.getElementById('headerSubInfo').innerText = `Akun PIC: ${currentUser.name} (${resolvedComp})`;
@@ -1968,6 +2093,22 @@
             }
             loadMasterDataConnections();
             renderAllViews();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                Promise.all([fetchMasterLogsFromCloud(false), fetchBoxLogsFromCloud(false)]).then(() => {
+                    loadMasterDataConnections();
+                    renderAllViews();
+                });
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            Promise.all([fetchMasterLogsFromCloud(false), fetchBoxLogsFromCloud(false)]).then(() => {
+                loadMasterDataConnections();
+                renderAllViews();
+            });
         });
 
         function getMasterLogsFromDataHtml() {
@@ -2515,16 +2656,25 @@
 
         async function saveAndRefresh(entryToSync, isDelete = false) {
             if (entryToSync) {
-                try {
-                    if (isDelete) {
-                        await deleteCloudLog(entryToSync.id);
-                    } else {
+                const entryId = String(entryToSync.id || '').trim();
+                if (isDelete) {
+                    await deleteCloudLog(entryId);
+                    addBoxDeletedTombstone(entryId);
+                    boxLogs = boxLogs.filter(x => String(x.id).trim() !== entryId);
+                    writeLocalCache(BOX_CACHE_KEY, boxLogs);
+                    saveBoxOutboxQueue(getBoxOutboxQueue().filter(item => String(item.id) !== entryId));
+                } else {
+                    removeBoxDeletedTombstone(entryId);
+                    const idx = boxLogs.findIndex(x => String(x.id).trim() === entryId);
+                    if (idx >= 0) boxLogs[idx] = entryToSync;
+                    else boxLogs.unshift(entryToSync);
+                    writeLocalCache(BOX_CACHE_KEY, boxLogs);
+                    try {
                         await upsertCloudLog(entryToSync);
+                    } catch (err) {
+                        enqueueBoxOutboxUpsert(entryToSync);
+                        throw err;
                     }
-                    await fetchBoxLogsFromCloud();
-                } catch (err) {
-                    console.error('Cloud sync failed:', err);
-                    alert('Gagal sinkronisasi ke cloud. Periksa koneksi atau deployment Google Apps Script.');
                 }
             }
             renderAllViews();
@@ -2713,9 +2863,25 @@
 
             if (!confirm(`Hapus laporan Pelaporan Limitasi Handphone (${target.id})?`)) return;
 
+            const targetId = String(id || '').trim();
+            if (deletingBoxIds.has(targetId)) return;
+            deletingBoxIds.add(targetId);
+            renderAllViews();
             const removedObj = { ...target };
-            boxLogs = boxLogs.filter(x => x.id !== id);
-            await saveAndRefresh(removedObj, true);
+            try {
+                await saveAndRefresh(removedObj, true);
+            } catch (err) {
+                console.error('Cloud delete failed:', err);
+                showSubmitNotificationModal({
+                    success: false,
+                    title: 'Gagal Menghapus',
+                    message: err.message || 'Gagal menghapus data dari cloud. Cek action "delete" di Google Apps Script.'
+                });
+                deletingBoxIds.delete(targetId);
+                renderAllViews();
+                return;
+            }
+            deletingBoxIds.delete(targetId);
 
             const currentShift = getCompanyShiftStatusForDate(removedObj.company, removedObj.tanggal);
             showSubmitNotificationModal({
@@ -2834,9 +3000,9 @@
                     <button type="button" class="btn-table btn-edit" onclick="triggerEditBox('${item.id}')">
                         <i class="fa-solid fa-pen"></i> Ubah
                     </button>
-                    <button type="button" class="btn-table btn-delete" onclick="deleteBoxRecord('${item.id}')">
-                        <i class="fa-solid fa-trash"></i> Delete
-                    </button>
+                    <button type="button" class="btn-table btn-delete" ${deletingBoxIds.has(String(item.id).trim()) ? 'disabled' : ''} onclick="deleteBoxRecord('${item.id}')">
+                            <i class="fa-solid ${deletingBoxIds.has(String(item.id).trim()) ? 'fa-spinner fa-spin' : 'fa-trash'}"></i> ${deletingBoxIds.has(String(item.id).trim()) ? 'Menghapus...' : 'Delete'}
+                        </button>
                 `;
             } else if (currentUser.role === 'ADMIN') {
                 buttons += `
